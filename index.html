@@ -1568,6 +1568,26 @@ body.cyp-commenting .hd #fbbtn.cyp-appbar__action{visibility:hidden}
 .st-nav2 .st-navl{color:var(--on-dark);opacity:.85;min-width:10em;padding:0 var(--space-3) 0 0;font-size:12px}
 .st-nav2 a{white-space:nowrap}
 @media (max-width:899.98px){.st-nav2 .st-navl{flex-basis:100%;padding-top:var(--space-2)}}
+/* weekend programme (beta 1.9): one line for each activity, six fields as in the Word template. The form is a table of the day: it keeps the wide measure */
+.main form.wkform{max-width:none;display:flex;flex-direction:column;gap:var(--space-4)}
+.wkrows{display:flex;flex-direction:column;margin-bottom:var(--space-3)}
+.wkrow,.wkhead{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.4fr) minmax(0,.7fr) minmax(0,.7fr) 96px;gap:var(--space-2);align-items:start}
+.wkrow{padding:var(--space-2) 0;border-bottom:1px solid var(--line)}
+.wkhead{padding:var(--space-2) 0;border-bottom:1px solid var(--line-strong);font:var(--type-label-caps) var(--font-display);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink)}
+.wkrow textarea{min-height:var(--touch-min);resize:vertical}.wkrow .wkrm{min-height:var(--touch-min)}
+.wkrow .f>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wkend{display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap}
+.wktab td.wka{font-weight:600;min-width:14em}.wksent{margin:0 0 var(--space-3)}
+.wkwho{flex-direction:column;gap:var(--space-2)}.wkwho label{min-height:var(--touch-min)}
+.wkc .cyp-disc,.wkc .cyp-swatch{flex:none}
+.joinc .cyp-table td:first-child{color:var(--ink-muted)}
+.stafft .snick{display:block;margin-top:var(--space-1)}
+@media (max-width:899.98px){
+  .wkhead{display:none}
+  .wkrow{grid-template-columns:1fr 1fr;padding:var(--space-3) 0}.wkrow .wka,.wkrow .wks,.wkrow .wkrm{grid-column:1/-1}.wkrow .wkrm{justify-self:start}
+  .wkrow .f>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .wkend .btn{width:100%}.csort .cwide{grid-column:1/-1}
+}
 
 
 </style>
@@ -1583,8 +1603,8 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.8.1';
-const BUILD_DATE = '2026-11-24'; /* the day this version was made: a device with an earlier date has a wrong clock */
+const VERSION = 'beta 1.9';
+const BUILD_DATE = '2026-11-30'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
   UCC:    { phase: 2, centre: 'Minsundu', label: 'Minsundu · UCC',            color: '#ECC000', ink: '#14213D' },
@@ -2484,7 +2504,7 @@ function vHome(r) {
 }
 
 function filteredChildren(q) {
-  const sec = q.get('section'), st = q.get('status') || 'open', res = q.get('res'), sx = q.get('sex'), issue = q.get('issue'), who = q.get('who'), grp = q.get('grp'), ageB = AGE_BANDS.find(x => x[0] === q.get('age')), edu = q.get('edu'), hv = q.get('hv'), cs = q.get('cs') || 'name', m3 = addDays(today(), -92);
+  const sec = q.get('section'), st = q.get('status') || 'open', res = q.get('res'), sx = q.get('sex'), issue = q.get('issue'), who = q.get('who'), grp = q.get('grp'), ageB = AGE_BANDS.find(x => x[0] === q.get('age')), edu = q.get('edu'), hv = q.get('hv'), cs = q.get('cs') || 'name', m3 = addDays(today(), -92), cat = catFilter(q);
   const term = (UI.q || '').trim().toLowerCase();
   return S.children.filter(c => {
     if (sec && !secList(sec).includes(c.section)) return false;
@@ -2493,6 +2513,7 @@ function filteredChildren(q) {
     if (STATUSES.includes(st) && c.status !== st) return false;
     if (res && c.residence !== res) return false;
     if (sx && c.sex !== sx) return false;
+    if (cat && (cat === 'none' ? !!c.streetCat : c.streetCat !== cat)) return false;
     if (who && c.responsible !== who) return false;
     if (issue && !(issue === 'dob' ? !c.dob : issuesOf(c).includes(issue))) return false;
     if (grp && !inGroup(c, grp)) return false;
@@ -2506,7 +2527,11 @@ function filteredChildren(q) {
 /* Children list: the columns sort and filter like a sheet */
 const AGE_BANDS = [['u10', 'Under 10', 0, 9], ['10', '10 to 13', 10, 13], ['14', '14 to 17', 14, 17], ['18', '18 and over', 18, 200], ['none', 'Age not written']];
 const CHILD_SORTS = [['name', 'Name, A to Z'], ['name-desc', 'Name, Z to A'], ['age', 'Age, youngest first'], ['age-desc', 'Age, oldest first'], ['hv', 'Home visit, longest ago first'], ['hv-desc', 'Home visit, most recent first'], ['centre', 'Centre'], ['status', 'Status'], ['edu', 'Education'], ['id', 'ID']];
-function childFiltersOn(q) { return ['age', 'edu', 'hv', 'sex', 'res', 'section'].some(k => q.get(k)) || (q.get('cs') || 'name') !== 'name' || (q.get('status') || 'open') !== 'open'; }
+/* street situation (A sleeps on the street, B street connected): a filter of the Luigi children (comment of Mauro, 25/11) */
+function catOn(q) { return secList(q.get('section')).includes('Luigi'); }
+function catFilter(q) { return catOn(q) ? q.get('cat') || '' : ''; }
+function catSelect(q, cls) { return catOn(q) ? `<label class="f${cls ? ' ' + cls : ''}">Street situation<select class="in" data-filter="cat">${opt([{ v: 'A', l: STREET_CATS.A }, { v: 'B', l: STREET_CATS.B }, { v: 'none', l: 'Not written' }], q.get('cat'), 'A and B')}</select></label>` : ''; }
+function childFiltersOn(q) { return ['age', 'edu', 'hv', 'sex', 'res', 'section'].some(k => q.get(k)) || !!catFilter(q) || (q.get('cs') || 'name') !== 'name' || (q.get('status') || 'open') !== 'open'; }
 function childSorter(cs) {
   const desc = /-desc$/.test(cs), k = cs.replace(/-desc$/, ''), nm = (a, b) => fullName(a).localeCompare(fullName(b));
   const val = { id: c => String(c.id), sex: c => c.sex || '', age: c => curAge(c), edu: c => dayLabel(dayType(c)) || '', centre: c => SECTIONS[c.section] ? SECTIONS[c.section].label : '', res: c => c.residence || '', status: c => c.status || '', hv: c => visitInfo(c).last || '' }[k];
@@ -2515,10 +2540,11 @@ function childSorter(cs) {
 }
 function childRows(list) {
   const q = route().q, cs = q.get('cs') || 'name', th = (k, l, cls) => `<th class="${cls || ''}"${cs.replace(/-desc$/, '') === k ? ` aria-sort="${/-desc$/.test(cs) ? 'descending' : 'ascending'}"` : ''}><a href="#" class="sortth" data-q="cs=${cs === k ? k + '-desc' : k}" title="Sort by this column">${l}<span class="sarr">${cs === k ? ' ▲' : cs === k + '-desc' ? ' ▼' : ' ↕'}</span></a></th>`;
+  const luigiOn = catOn(q);
   const fs = (name, options, label) => `<select class="in fsel" data-filter="${name}" aria-label="Filter: ${label}">${options}</select>`, secs = secList(q.get('section'));
   const frow = `<tr class="frow"><td class="mh"></td><td class="ph"></td><td></td><td class="mh">${fs('sex', opt([{ v: 'M', l: 'M' }, { v: 'F', l: 'F' }], q.get('sex'), 'All'), 'sex')}</td><td class="mh">${fs('age', opt(AGE_BANDS.map(x => ({ v: x[0], l: x[1] })), q.get('age'), 'All'), 'age')}</td><td class="mh">${fs('edu', opt(uniq(S.children.map(c => dayType(c)).filter(Boolean)).sort((x, y) => dayLabel(x).localeCompare(dayLabel(y))).map(x => ({ v: x, l: dayLabel(x) })).concat([{ v: 'none', l: 'Not written' }]), q.get('edu'), 'All'), 'education')}</td><td>${fs('section', opt([{ v: 'Luigi', l: 'Luigi' }, { v: 'Minsundu', l: 'Minsundu' }, { v: 'UCC', l: 'Minsundu · UCC' }, { v: 'Youth', l: 'Minsundu · Youth' }, { v: 'Nkwazi', l: 'Nkwazi Centre' }], secs.length === 1 ? secs[0] : secs.join(',') === 'UCC,Youth' ? 'Minsundu' : '', secs.length > 1 && secs.join(',') !== 'UCC,Youth' ? 'Several' : 'All'), 'centre')}</td><td class="mh">${fs('res', opt(RES3, q.get('res'), 'All'), 'resident or not')}</td><td>${fs('status', opt([{ v: 'open', l: 'Open files' }, { v: 'current', l: 'Active and semi-active' }].concat(STATUSES.map(s => ({ v: s, l: STATUS_LABEL[s] }))).concat([{ v: 'all', l: 'All' }]), q.get('status') || 'open'), 'status')}</td><td class="mh">${fs('hv', opt([{ v: 'none', l: 'Never' }, { v: 'old', l: 'More than 3 months ago' }, { v: 'new', l: 'In the last 3 months' }], q.get('hv'), 'All'), 'last home visit')}</td><td class="cyp-table__go"></td></tr>`;
-  return `${childFiltersOn(q) ? '<p class="sub chint"><a class="btn sm" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=">Clear filters and order</a></p>' : ''}<div class="tw"><table class="ctable"><thead><tr>${th('id', 'ID', 'mh')}<th class="ph"><span class="vh">Photo</span></th>${th('name', 'Name')}${th('sex', 'Sex', 'mh')}${th('age', 'Age', 'n mh')}${th('edu', 'Education', 'mh')}${th('centre', 'Centre')}${th('res', 'Resident', 'mh')}${th('status', 'Status')}${th('hv', 'Last home visit', 'mh')}<th class="cyp-table__go"><span class="vh">Open</span></th></tr>${frow}</thead><tbody>${list.length ? '' : '<tr><td colspan="11"><p class="empty">No child matches.</p></td></tr>'}
-  ${(isPhone() && q.get('call') !== '1' ? list.slice(0, 40) : list).map(c => { const vi = visitInfo(c); return `<tr class="click cyp-tr--link" data-href="#/child/${esc(c.id)}"><td class="mh">${esc(c.id)}</td><td class="ph">${dsAvatar(c)}</td><td><a class="cname" href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>${c.nickname ? ` <span class="sub">"${esc(c.nickname)}"</span>` : ''}<div class="sub mo">ID ${esc(c.id)} · ${esc(c.sex || '')}${curAge(c) !== '' ? ' · ' + esc(curAge(c)) + ' years' : ''}</div></td><td class="mh">${esc(c.sex || '')}</td><td class="n mh">${esc(curAge(c))}</td><td class="mh edu">${eduCell(c)}</td><td>${secChip(c.section)}${c.sectionToCheck ? ' <span class="sub" title="Proposed from age at import">?</span>' : ''}</td><td class="mh">${esc(c.residence || '')}</td><td>${chip(c.status)}</td><td class="mh">${vi.last ? esc(fmtDate(vi.last)) : '<span class="sub">none</span>'}</td><td class="cyp-table__go">${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</td></tr>`; }).join('')}
+  return `${childFiltersOn(q) ? '<p class="sub chint"><a class="btn sm" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=&cat=">Clear filters and order</a></p>' : ''}<div class="tw"><table class="ctable"><thead><tr>${th('id', 'ID', 'mh')}<th class="ph"><span class="vh">Photo</span></th>${th('name', 'Name')}${th('sex', 'Sex', 'mh')}${th('age', 'Age', 'n mh')}${th('edu', 'Education', 'mh')}${th('centre', 'Centre')}${th('res', 'Resident', 'mh')}${th('status', 'Status')}${th('hv', 'Last home visit', 'mh')}<th class="cyp-table__go"><span class="vh">Open</span></th></tr>${frow}</thead><tbody>${list.length ? '' : '<tr><td colspan="11"><p class="empty">No child matches.</p></td></tr>'}
+  ${(isPhone() && q.get('call') !== '1' ? list.slice(0, 40) : list).map(c => { const vi = visitInfo(c); return `<tr class="click cyp-tr--link" data-href="#/child/${esc(c.id)}"><td class="mh">${esc(c.id)}</td><td class="ph">${dsAvatar(c)}</td><td><a class="cname" href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>${c.nickname ? ` <span class="sub">"${esc(c.nickname)}"</span>` : ''}<div class="sub mo">ID ${esc(c.id)} · ${esc(c.sex || '')}${curAge(c) !== '' ? ' · ' + esc(curAge(c)) + ' years' : ''}</div></td><td class="mh">${esc(c.sex || '')}</td><td class="n mh">${esc(curAge(c))}</td><td class="mh edu">${eduCell(c)}</td><td>${secChip(c.section)}${c.sectionToCheck ? ' <span class="sub" title="Proposed from age at import">?</span>' : ''}${luigiOn && c.section === 'Luigi' && c.streetCat ? `<div class="sub">${esc(STREET_CATS[c.streetCat].split(' (')[0])}</div>` : ''}</td><td class="mh">${esc(c.residence || '')}</td><td>${chip(c.status)}</td><td class="mh">${vi.last ? esc(fmtDate(vi.last)) : '<span class="sub">none</span>'}</td><td class="cyp-table__go">${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</td></tr>`; }).join('')}
   </tbody></table></div>${isPhone() && q.get('call') !== '1' && list.length > 40 ? `<p style="margin:12px 4px 6px"><a class="btn" href="#" data-q="call=1" style="width:100%">Show all ${list.length} children</a></p><p class="sub" style="margin:0 6px 8px">The first 40 are shown. Type a name above to find a child.</p>` : ''}`;
 }
 function vChildren(r) {
@@ -2531,11 +2557,12 @@ function vChildren(r) {
     ${sel('status', opt([{ v: 'open', l: 'Open files' }, { v: 'current', l: 'Active and semi-active' }].concat(STATUSES.map(s => ({ v: s, l: STATUS_LABEL[s] }))).concat([{ v: 'all', l: 'All, including closed' }]), q.get('status') || 'open'), '', 'Status', 'mo')}
     ${sel('res', opt(RES3, q.get('res'), 'All'), '', 'Residence', 'mo')}
     ${sel('sex', opt([{ v: 'M', l: 'Boys' }, { v: 'F', l: 'Girls' }], q.get('sex'), 'All'), '', 'Sex', 'mo')}
+    ${catSelect(q, 'mh')}
     ${sel('who', opt(S.staff.map(s => ({ v: s.id, l: s.name })), q.get('who'), 'Anyone'), '', 'Followed by')}
     ${sel('grp', opt(GROUPS.map(([k, l]) => ({ v: k, l })), q.get('grp'), 'All children'), '', 'Group')}
     ${sel('issue', opt(Object.entries(ISSUES).map(([k, l]) => ({ v: k, l })), q.get('issue'), 'Any'), '', 'Missing information')}
   </div>
-  <div class="card csort"><label class="f">Age<select class="in" data-filter="age">${opt(AGE_BANDS.map(x => ({ v: x[0], l: x[1] })), q.get('age'), 'All ages')}</select></label><label class="f">Sort by<select class="in" data-filter="cs">${opt(CHILD_SORTS.map(x => ({ v: x[0], l: x[1] })), /^(sex|res)/.test(q.get('cs') || '') ? '' : q.get('cs') || 'name')}</select></label>${childFiltersOn(q) ? '<a class="btn" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=">Clear filters and order</a>' : ''}</div>
+  <div class="card csort"><label class="f">Age<select class="in" data-filter="age">${opt(AGE_BANDS.map(x => ({ v: x[0], l: x[1] })), q.get('age'), 'All ages')}</select></label><label class="f">Sort by<select class="in" data-filter="cs">${opt(CHILD_SORTS.map(x => ({ v: x[0], l: x[1] })), /^(sex|res)/.test(q.get('cs') || '') ? '' : q.get('cs') || 'name')}</select></label>${catSelect(q, 'cwide')}${childFiltersOn(q) ? '<a class="btn" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=&cat=">Clear filters and order</a>' : ''}</div>
   ${recordsPanel()}
   ${q.get('issue') === 'section' && list.length ? `<div class="note" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span>At import, children under 18 went to UCC and the others to the Youth Centre. Move the ones that are wrong (open the profile, then "Change status or centre"), then confirm the rest.</span><button class="btn" data-act="confirmall">Confirm UCC or Youth for these ${list.length}</button></div>` : ''}
   <div class="card" style="padding:6px 8px" id="childTable">${childRows(list)}</div>`;
@@ -2624,6 +2651,7 @@ function vChild(r) {
   if (r.sub === 'edit') return vChildForm(c);
   if (r.sub === 'status') return vStatus(c);
   if (r.sub === 'refer') return vRefer(c);
+  if (r.sub === 'join') return vJoin(c, r);
   if (r.sub === 'edu') return vEduForm(c);
   if (r.sub === 'player') return vPlayerForm(c, r.q);
   if (r.sub === 'term') return vTerm(c);
@@ -2711,6 +2739,7 @@ function vStatus(c) {
       <div class="fs two">${field('Now', 'to', '', 'select', { req: true, options: opt([{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }, { v: 'facility', l: 'Transferred to another facility (closes the file)' }], c.residence) })}${field('Date', 'date', today(), 'date', { req: true })}${field('Note (which facility)', 'note', '', 'text', { wide: true })}</div><button class="btn pri" style="margin-top:12px">Save</button></form>` : ''}
     <form class="card" data-form="move"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Move to another centre</h2><p class="sub"></p>
       <div class="fs two">${field('New section', 'to', '', 'select', { options: opt(SECTION_KEYS.filter(k => k !== c.section).map(k => ({ v: k, l: SECTIONS[k].label }))) })}${field('Date', 'date', today(), 'date', { req: true })}${field('Where the child sleeps', 'residence', '', 'select', { options: opt([{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }], c.residence) })}${field('Education: by day goes to', 'schoolType', '', 'select', { options: opt(dayOpts(), dayType(c), 'Not written'), hint: '' })}${field('Note', 'note', '')}</div><button class="btn pri" style="margin-top:12px">Move</button></form>
+    ${typeof joinCan === 'function' && joinCan() ? `<section class="card"><h2>Two files, one child</h2><p class="sub">When the same child has a second file under another ID.</p><a class="btn" style="margin-top:12px" href="#/child/${esc(c.id)}/join">Join with the other file</a></section>` : ''}
     <form class="card" data-form="activity"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Active or semi-active</h2><p class="sub"></p>
       <div class="fs two">${field('Status', 'status', '', 'select', { options: opt(['Active', 'Semi-active'], c.status === 'Semi-active' ? 'Semi-active' : 'Active') })}${field('Date', 'date', today(), 'date')}</div><button class="btn" style="margin-top:12px">Save</button></form>
     ${c.status !== 'Follow-up' ? `<form class="card" data-form="reintegrate"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Reintegrated with the family</h2><p class="sub"></p>
@@ -2971,6 +3000,7 @@ function vStaff(r) {
     <form class="card" data-form="handover"><h2>Hand over children</h2><p class="sub"></p>
       <div class="fs two">${field('From', 'from', '', 'select', { options: opt(S.staff.map(s => ({ v: s.id, l: s.name + ' (' + S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length + ')' })), '', '') })}${field('To', 'to', '', 'select', { options: opt(activeStaff().map(s => ({ v: s.id, l: s.name })), '', '') })}</div><button class="btn pri" style="margin-top:12px">Move the children</button></form>
   </div>
+  ${wkAdminCard()}
   ${fbAdminCard()}
   ${IS_DEMO || !isSite() ? '' : `<form class="card" data-form="pin"><h2>PIN for the staff</h2><p class="sub">One PIN for all staff. Guest does not need it.</p>
     <div class="fs">${field('New PIN (4 to 8 digits)', 'pin', '', 'text', { attrs: ' inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="off"', req: true })}</div><button class="btn" style="margin-top:12px">Change the PIN</button></form>`}
@@ -3124,7 +3154,7 @@ const XL = {
 };
 
 /* ---------- render ---------- */
-function render() { _SI = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled();
+function render() { _SI = null; if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save();
   const app = $('#app');
   if (!USER) { app.innerHTML = vLogin(); linkKeep(true); return; }
   const r = route();
@@ -3159,6 +3189,8 @@ function render() { _SI = null; UI.staleView = false; document.body.classList.to
       case 'case': body = r.id === 'new' || r.sub === 'edit' ? vCaseForm(r) : vCase(r); active = 'children'; break;
       case 'cases': body = vCases(r); active = 'children'; break;
       case 'story': body = vStory(r); active = 'reports'; break;
+      case 'weekend': body = vWeekend(r); active = 'more'; break;
+      case 'quiet': body = vQuiet(r); active = 'children'; break;
       case 'monthly': body = vMonthly(r); active = 'children'; break;
       case 'review': body = vReview(); active = 'pending'; break;
       case 'paths': body = vPaths(r); active = 'children'; break;
@@ -4217,6 +4249,9 @@ function staffAreas(s) {
   if (Array.isArray(s.areas)) return s.areas;
   const a = []; if (s.admin) a.push('Admin'); if (LEGACY_AREA[s.section]) a.push(LEGACY_AREA[s.section]); return a;
 }
+/* the nickname goes in brackets after name and surname: Webby Chanda (Chiwala). Mauro, 30/11 */
+function staffNick(s) { const m = /\(([^)]*)\)\s*$/.exec((s && s.name) || ''); return m ? m[1].trim() : ''; }
+function staffBase(s) { return String((s && s.name) || '').replace(/\s*\([^)]*\)\s*$/, '').trim(); }
 function hasFlag(f, s) { return staffAreas(s || USER).includes(f); }
 /* until somebody has the Site box ticked, the Education office keeps the site admin rights (no lock-out on a new database or before the update) */
 function anySite() { return (S.staff || []).some(x => x.active !== false && staffAreas(x).includes('Site')); }
@@ -4246,7 +4281,7 @@ function flagChecks(s, self) { return STAFF_FLAGS.map(([k]) => `<td style="text-
 function staffTable() {
   const list = S.staff.slice().sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
   return `<div class="tw"><table class="stafft"><thead><tr><th>Name and role</th>${STAFF_FLAGS.map(([k, l]) => `<th style="text-align:center;white-space:normal;max-width:84px">${esc(l)}</th>`).join('')}<th style="text-align:center;white-space:normal;max-width:96px">Confidential (all centres)</th><th class="n">Children followed</th><th>Status</th></tr></thead><tbody>
-  ${list.map(s => `<tr style="${s.active ? '' : 'opacity:.55'}"><td><b>${esc(s.name)}</b><input class="in" style="min-height:30px;padding:3px 8px;margin-top:4px;font-size:13px" data-staff="role" data-id="${esc(s.id)}" value="${esc(s.role || '')}" placeholder="Role" aria-label="Role of ${esc(s.name)}"></td>${flagChecks(s, s.id === USER.id)}<td style="text-align:center"><input type="checkbox" data-staff="conf" data-id="${esc(s.id)}" aria-label="Sees confidential information of all centres"${['Admin', 'Site', 'Mgmt', 'Counseling'].some(k => staffAreas(s).includes(k)) ? ' checked disabled title="Education office, administration, site admins and counsellors always see it"' : s.conf ? ' checked' : ''}></td><td class="n"><a href="#/children?who=${esc(s.id)}">${S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length}</a></td><td><button class="btn sm" data-act="staffactive" data-id="${esc(s.id)}"${s.id === USER.id ? ' disabled' : ''}>${s.active ? 'Active · set as left' : 'Left · set as active'}</button></td></tr>`).join('')}
+  ${list.map(s => `<tr style="${s.active ? '' : 'opacity:.55'}"><td><b>${esc(s.name)}</b><input class="in" style="min-height:30px;padding:3px 8px;margin-top:4px;font-size:13px" data-staff="role" data-id="${esc(s.id)}" value="${esc(s.role || '')}" placeholder="Role" aria-label="Role of ${esc(s.name)}"><input class="in snick" style="min-height:30px;padding:3px 8px;font-size:13px" data-staff="nick" data-id="${esc(s.id)}" value="${esc(staffNick(s))}" placeholder="Nickname" aria-label="Nickname of ${esc(s.name)}"></td>${flagChecks(s, s.id === USER.id)}<td style="text-align:center"><input type="checkbox" data-staff="conf" data-id="${esc(s.id)}" aria-label="Sees confidential information of all centres"${['Admin', 'Site', 'Mgmt', 'Counseling'].some(k => staffAreas(s).includes(k)) ? ' checked disabled title="Education office, administration, site admins and counsellors always see it"' : s.conf ? ' checked' : ''}></td><td class="n"><a href="#/children?who=${esc(s.id)}">${S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length}</a></td><td><button class="btn sm" data-act="staffactive" data-id="${esc(s.id)}"${s.id === USER.id ? ' disabled' : ''}>${s.active ? 'Active · set as left' : 'Left · set as active'}</button></td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function loginTiles() {
@@ -4261,6 +4296,8 @@ document.addEventListener('change', e => {
   if (el.dataset.staff === 'flag') { if (ACCESS_FLAGS.includes(el.dataset.flag) && !isSite()) { el.checked = !el.checked; return toast('Only a site admin gives this access'); } const a = new Set(staffAreas(s)); if (el.checked) a.add(el.dataset.flag); else a.delete(el.dataset.flag); s.areas = STAFF_FLAGS.map(x => x[0]).filter(k => a.has(k)); s.admin = s.areas.includes('Admin'); s.section = mainFlag(s) || 'Other'; save(); }
   else if (el.dataset.staff === 'role') { s.role = el.value.trim(); save(); }
   else if (el.dataset.staff === 'conf') { s.conf = !!el.checked; save(); }
+  else if (el.dataset.staff === 'prog') { s.prog = !!el.checked; save(); }
+  else if (el.dataset.staff === 'nick') { const v = el.value.replace(/[()]/g, '').trim(); s.name = staffBase(s) + (v ? ' (' + v + ')' : ''); save(); render(); }
 });
 /* ---------- choosing children: one way everywhere (beta 1.5, comment of Mauro of 24/11 on the group session) ----------
    Filters from the database (register, sex) and a search by name, then ticks. The ticked children stay on top whatever the filter.
@@ -4478,11 +4515,11 @@ function overviewData() {
       const a2 = acts('Luigi'); if (a2) lines.push(L(a2, 'actions from Luigi visits still open', '#/visits?vt=Luigi&vtab=actions'));
       lines.push(...planLines('Luigi'));
     }
-    referLine(lines, 'Luigi'); backLine(lines, 'Luigi'); cards.push({ k: 'Luigi', title: 'Luigi Drop-in', color: SECTIONS.Luigi.color, lines, empty: !kids.length ? 'No children recorded yet.' : '' }); }
+    referLine(lines, 'Luigi'); backLine(lines, 'Luigi'); wkLine(lines, 'Luigi'); cards.push({ k: 'Luigi', title: 'Luigi Drop-in', color: SECTIONS.Luigi.color, lines, empty: !kids.length ? 'No children recorded yet.' : '' }); }
   for (const centre of ['Minsundu', 'Nkwazi']) { const n = S.children.filter(c => isCurrent(c) && centreOf(c) === centre).length;
     const gl = n ? gapLines(centre) : [];
     if (centre === 'Minsundu') { const t0 = addDays(today(), -6), ids = new Set(); for (const d of Object.keys(S.attendance)) if (d >= t0 && d <= today()) for (const [id, v] of Object.entries(S.attendance[d] || {})) if (v === 'T') ids.add(String(id)); if (ids.size) gl.unshift(L(ids.size, 'children marked Street in the last 7 days', '#/attendance?c=Minsundu&g=All&av=month')); }
-    cards.push({ k: centre, title: centre, color: CENTRE_COLOR[centre], lines: referLine(monthlyLine(gl, centre), centre), empty: n ? '' : 'No children recorded yet.' }); }
+    cards.push({ k: centre, title: centre, color: CENTRE_COLOR[centre], lines: wkLine(referLine(monthlyLine(n ? quietLine(gl, centre) : gl, centre), centre), centre), empty: n ? '' : 'No children recorded yet.' }); }
   // Family
   { const lines = [], d2 = P.due.length, nv = P.never.length;
     if (d2) lines.push(L(d2, 'home visits late', '#/visits?vt=Family&vtab=need'));
@@ -4623,6 +4660,7 @@ function vMore() {
     ${out('school') ? item('#/school', 'Pupils by school', 'School visits and results per term') : ''}
     ${item('#/cases', 'Case studies', 'Background, change and outcome of a child, in six parts')}
     ${item('#/groups', 'Group activities', 'Workshops, parents meetings, Girl Child Program, school materials')}
+    ${item('#/weekend', 'Weekend programme', 'Saturday and Sunday in each centre')}
     ${item('#/referrals', 'Referrals', 'Between sections')}
     ${item('#/monthly', 'Monthly reports', 'Minsundu key child form')}
     <a class="mitem" href="#/sync"><span><b>Shared database</b><small>${syncOn() ? (SY.state === 'off' ? 'No connection: saved here, sent later' : 'Connected: sent and received by itself') : 'Not connected yet'}</small></span>${syncOn() && pendingCount() ? '<span class="chip c-blue">Sending</span>' : ''}<i aria-hidden="true">›</i></a>
@@ -5066,7 +5104,7 @@ function attIn(c, centre, grp) {
 function attGroups(centre) { return centre === 'Minsundu' ? [['UCC', 'UCC'], ['Youth', 'Youth'], ['Non-resident', 'Non-residents'], ['All', 'Everyone']] : [['All', 'Everyone'], ['Resident', 'Residents'], ['Non-resident', 'Non-residents']]; }
 function grpText(grp) { return grp === 'All' ? 'everyone' : grp === 'Resident' ? 'residents' : grp === 'Non-resident' ? 'non-residents' : grp; }
 /* the marks of each register, as on the paper ones: at Minsundu a resident is present, at home (H) or at boarding school */
-function attMarks(centre, grp) { return centre !== 'Minsundu' ? ['P', 'A', 'S', 'E'] : grp === 'Non-resident' ? ['P', 'A'] : grp === 'All' ? ['P', 'H', 'B', 'T', 'A'] : ['P', 'H', 'B', 'T']; }
+function attMarks(centre, grp) { return centre !== 'Minsundu' ? ['P', 'A', 'S', 'E'] : grp === 'Non-resident' ? ['P', 'A', 'T'] /* beta 1.9: Street also for the non-residents, as Max advised: a non-resident found back on the street */ : grp === 'All' ? ['P', 'H', 'B', 'T', 'A'] : ['P', 'H', 'B', 'T']; }
 function attOpts(c, centre) { return attMarks(centre, centre === 'Minsundu' && !sleepsHere(c) ? 'Non-resident' : 'UCC').map(k => [k, ATT_L[k]]); }
 function sleepsText(c) {
   if (c.residence === 'Resident') return 'At Minsundu Centre (resident)';
@@ -6029,7 +6067,7 @@ function dropCancelled() {
   for (const k of ['visits', 'sessions', 'moves', 'events']) if ((S[k] || []).some(x => gone.has(x.id))) S[k] = S[k].filter(x => !gone.has(x.id));
 }
 /* every line written by mistake can be cancelled by who wrote it or by a supervisor; a line stays in the history */
-const KEEP_EV = VISIT_EV.concat(CANCEL_EV, ['Referral closed']);
+const KEEP_EV = VISIT_EV.concat(CANCEL_EV, ['Referral closed', 'Files joined', 'Weekend programme']);
 function lastOfType(c, type) { let last = null; S.moves.forEach(m => { if (String(m.childId) === String(c.id) && m.type === type && (!last || (m.date || '') >= (last.date || ''))) last = m; }); return last; }
 function moveCan(m) {
   const c = child(m.childId); if (!c || m.src) return false; const last = lastOfType(c, m.type); if (!last || last.id !== m.id) return false;
@@ -6562,6 +6600,239 @@ FORMS.player = function (o) {
   const c = child(o.childId); if (c && !actOf(c).includes(o.sport)) { c.activities = actOf(c).concat(o.sport); c.updatedAt = today(); }
   S.events.push(e); save(); toast('Profile saved'); go('#/child/' + o.childId);
 };
+
+/* ---------- Weekend programme (beta 1.9, 30/11/2026) ----------
+   Mauro, 30/11, and the comment of 28/11 written from the account of Lewis: the supervisor of a centre writes the programme of Saturday and Sunday
+   in the app, on the Word template of Minsundu (activity, time, venue, staff, time in, time out), and it goes straight to the Education office and
+   the Administration (their Overview page). From Thursday the programme not sent yet is a line in the To do of the centre.
+   Stored as an event: type "Weekend programme", childId '', ref = centre|Saturday, days = two lists of rows. A change is a new event with the same ref: the last one counts. */
+const WK_CENTRES = ['Minsundu', 'Luigi', 'Nkwazi'];
+const WK_COLS = [['a', 'Activity'], ['t', 'Time'], ['v', 'Venue'], ['s', 'Staff'], ['i', 'Time in'], ['o', 'Time out']];
+function wkSat(d) { return addDays(weekStart(d || today()), 5); }
+function wkOkSat(w) { return /^\d{4}-\d{2}-\d{2}$/.test(w || '') && new Date(w + 'T12:00:00').getDay() === 6 ? w : wkSat(); }
+function wkDate(d, o) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', o); }
+function wkDayLong(d) { return wkDate(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+function wkLabel(sat) { const sun = addDays(sat, 1), same = sat.slice(0, 7) === sun.slice(0, 7); return 'Sat ' + Number(sat.slice(8)) + (same ? '' : ' ' + wkDate(sat, { month: 'short' })) + ' and Sun ' + Number(sun.slice(8)) + ' ' + wkDate(sun, { month: 'short', year: 'numeric' }); }
+function wkAll() { return (S.events || []).filter(e => e.type === 'Weekend programme'); }
+function wkOf(centre, sat) { return wkAll().filter(e => e.ref === centre + '|' + sat).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
+function wkGet(centre, sat) { return wkOf(centre, sat).pop() || null; }
+function wkBefore(centre, sat) { return wkAll().filter(e => e.centre === centre && e.date < sat).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0)).pop() || null; }
+/* who writes it: the supervisor of the centre (the head, at Luigi) and the people ticked in Admin; the Education office and the site admins can always correct it */
+function wkWriter(s, centre) { return !!s && staffAreas(s).includes(centre) && (!!s.prog || /supervisor|head of luigi/i.test(s.role || '')); }
+function wkCan(centre) { return !!USER && !GUEST && WK_CENTRES.includes(centre) && (!!USER.admin || isSite() || wkWriter(USER, centre)); }
+function wkRows(e, i) { return ((e && e.days && e.days[i] && e.days[i].rows) || []); }
+function wkCount(e) { return wkRows(e, 0).length + wkRows(e, 1).length; }
+function wkBlank(n) { return Array.from({ length: n }, () => ({ a: '', t: '', v: '', s: '', i: '', o: '' })); }
+function wkClean(r) { const o = {}; for (const [k] of WK_COLS) o[k] = String(r[k] == null ? '' : r[k]).replace(/[ \t]+/g, ' ').trim(); return o; }
+/* rows in order of time: a row without a time stays after the row it was written under */
+function wkSort(rows) { let last = -1; return rows.map((r, n) => { const m = /(\d{1,2})\s*[:.h]\s*(\d{2})/.exec(r.t || ''); if (m) last = Number(m[1]) * 60 + Number(m[2]); return { r, k: last, n }; }).sort((x, y) => x.k - y.k || x.n - y.n).map(x => x.r); }
+function wkSentLine(centre, sat) { const all = wkOf(centre, sat); if (!all.length) return ''; const f = all[0], l = all[all.length - 1]; return 'Sent by ' + staffName(f.by) + ', ' + wkDate(f.day || sat, { weekday: 'short', day: 'numeric', month: 'short' }) + (all.length > 1 ? ' · changed ' + wkDate(l.day || sat, { weekday: 'short', day: 'numeric', month: 'short' }) + (l.by !== f.by ? ' by ' + staffName(l.by) : '') : ''); }
+/* the weekday decides how the programme not sent yet is shown: Monday to Wednesday nothing, Thursday and Friday soon, Saturday and Sunday late */
+function wkStage(sat) { const t = today(); if (sat !== wkSat(t)) return sat < t ? 'late' : ''; const k = new Date(t + 'T12:00:00').getDay(); return k === 4 || k === 5 ? 'soon' : k === 6 || k === 0 ? 'late' : ''; }
+function wkTag(e, sat) { if (e) return `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Sent</span>`; const st = wkStage(sat); return `<span class="cyp-tag${st === 'late' ? ' cyp-tag--danger' : st === 'soon' ? ' cyp-tag--warn' : ''}">Not sent</span>`; }
+/* To do of a centre, from Thursday: for who writes the programme and for who sees the whole programme */
+function wkLine(lines, centre) {
+  if (!USER || GUEST || !(seesOverview() || wkWriter(USER, centre))) return lines;
+  const sat = wkSat(), st = wkStage(sat); if (!st || wkGet(centre, sat)) return lines;
+  lines.unshift({ n: '', text: 'Weekend programme of ' + wkLabel(sat) + ': not sent', href: '#/weekend/' + centre + (wkWriter(USER, centre) ? '/edit' : '') + '?w=' + sat, lvl: st === 'late' ? 'red' : 'orange' }); return lines;
+}
+
+function wkPager(sat) { const next = addDays(sat, 7), max = addDays(wkSat(), 28); return `<div class="cyp-pager" role="group" aria-label="Weekend"><a class="cyp-btn" href="#" data-q="w=${addDays(sat, -7)}">${dsIcon('left')}Before</a><span class="cyp-pager__now">${esc(wkLabel(sat))}</span>${next <= max ? `<a class="cyp-btn" href="#" data-q="w=${next}">After${dsIcon('right')}</a>` : `<button class="cyp-btn" disabled>After${dsIcon('right')}</button>`}</div>`; }
+function vWeekend(r) {
+  const sat = wkOkSat(r.q.get('w'));
+  if (r.id && WK_CENTRES.includes(r.id)) return r.sub === 'edit' ? vWeekendEdit(r.id, sat) : vWeekendOne(r.id, sat);
+  const mine = USER && !GUEST ? WK_CENTRES.filter(c => wkWriter(USER, c)) : [];
+  const row = c => { const e = wkGet(c, sat); return `<a class="cyp-row cyp-row--link wkc" href="#/weekend/${c}?w=${sat}">${keyMark(c)}<span class="cyp-row__text"><b>${esc(CENTRE_LABEL[c])}</b><span>${e ? esc(wkSentLine(c, sat)) + ' · ' + wkCount(e) + ' activities' : 'No programme for this weekend'}</span></span>${wkTag(e, sat)}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`; };
+  const todo = mine.filter(c => !wkGet(c, sat));
+  return `<div class="top"><div><h1>Weekend programme</h1></div>${todo.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${todo.map(c => `<a class="btn pri" href="#/weekend/${c}/edit?w=${sat}">Write the programme${mine.length > 1 ? ' of ' + esc(CENTRE_LABEL[c]) : ''}</a>`).join('')}</div>` : ''}</div>
+  ${wkPager(sat)}
+  <section class="card" style="padding:0"><div class="cyp-rows">${WK_CENTRES.map(row).join('')}</div></section>`;
+}
+function wkTable(rows) {
+  return `<div class="tw"><table class="cyp-table otab wktab"><thead><tr>${WK_COLS.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td class="wka">${esc(r.a).replace(/\n/g, '<br>')}</td>${WK_COLS.slice(1).map(([k, l]) => `<td data-l="${l}">${esc(r[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function vWeekendOne(centre, sat) {
+  const e = wkGet(centre, sat), can = wkCan(centre), days = [sat, addDays(sat, 1)];
+  const head = `<div class="top"><div><h1 class="keyh">${keyMark(centre)}${esc(CENTRE_LABEL[centre])} · Weekend programme</h1><p class="lead">${esc(wkLabel(sat))}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/weekend?w=${sat}">Back</a>${e ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${sat}">Download in Word</button>` : ''}${can ? `<a class="btn${e ? '' : ' pri'}" href="#/weekend/${centre}/edit?w=${sat}">${e ? 'Change the programme' : 'Write the programme'}</a>` : ''}</div></div>`;
+  if (!e) return head + `<section class="card"><p class="empty">No programme sent for this weekend.</p></section>`;
+  return head + `<p class="sub wksent">${esc(wkSentLine(centre, sat))}. It is with the Education office and the Administration.</p>
+  ${days.map((d, i) => `<section class="card"><h2>${esc(wkDayLong(d))}</h2>${wkRows(e, i).length ? wkTable(wkRows(e, i)) : '<p class="empty">Nothing written for this day.</p>'}</section>`).join('')}`;
+}
+
+/* the form: one block for each day, one line for each activity. What is typed stays on the device until the programme is sent */
+const WK_DRAFT = 'cyp-wkdraft';
+function wkDraftGet(key) { try { const d = JSON.parse(lsGet(WK_DRAFT) || 'null'); return d && d.key === key && USER && d.by === USER.id && Date.now() - d.at < 7 * 864e5 ? d : null; } catch (e) { return null; } }
+function wkState(centre, sat) {
+  const key = centre + '|' + sat; if (UI.wk && UI.wk.key === key) return UI.wk;
+  const d = wkDraftGet(key); if (d) return (UI.wk = { key, days: d.days, from: d.from || '', back: 1 });
+  const e = wkGet(centre, sat); if (e) return (UI.wk = { key, days: [0, 1].map(i => wkRows(e, i).map(wkClean)), from: '' });
+  const p = wkBefore(centre, sat); if (p) return (UI.wk = { key, days: [0, 1].map(i => wkRows(p, i).map(wkClean)), from: p.date });
+  return (UI.wk = { key, days: [wkBlank(4), wkBlank(4)], from: '' });
+}
+function wkRowHtml(r, di, n) {
+  const inp = (k, l, ph) => k === 'a' ? `<label class="f wka"><span>${l}</span><textarea class="in" rows="2" data-k="a" aria-label="${l}, line ${n + 1}">${esc(r.a)}</textarea></label>` : `<label class="f${k === 's' ? ' wks' : ''}"><span>${l}</span><input class="in" data-k="${k}" value="${esc(r[k])}"${ph ? ` placeholder="${ph}"` : ''}${k === 't' || k === 'i' || k === 'o' ? ' inputmode="text" autocomplete="off"' : ''} aria-label="${l}, line ${n + 1}"></label>`;
+  return `<div class="wkrow" data-day="${di}" data-n="${n}">${inp('a', 'Activity')}${inp('t', 'Time', '08:00-09:00')}${inp('v', 'Venue')}${inp('s', 'Staff')}${inp('i', 'Time in')}${inp('o', 'Time out')}<button type="button" class="btn sm wkrm" data-wact="rm" data-day="${di}" data-n="${n}" aria-label="Remove line ${n + 1}">Remove</button></div>`;
+}
+function vWeekendEdit(centre, sat) {
+  if (!wkCan(centre)) return vWeekendOne(centre, sat);
+  const st = wkState(centre, sat), days = [sat, addDays(sat, 1)], was = wkGet(centre, sat);
+  return `<div class="top"><div><h1 class="keyh">${keyMark(centre)}${esc(CENTRE_LABEL[centre])} · Weekend programme</h1><p class="lead">${esc(wkLabel(sat))}</p></div><a class="btn" href="#/weekend/${centre}?w=${sat}">Back</a></div>
+  ${st.from ? `<div class="note">Copied from the weekend of ${esc(wkLabel(st.from))}. Change what is different.</div>` : ''}
+  <form data-form="weekend" class="wkform"><input type="hidden" name="centre" value="${centre}"><input type="hidden" name="sat" value="${sat}"><input type="hidden" name="rev" value="0">
+  ${days.map((d, i) => `<section class="card wkday"><h2>${esc(wkDayLong(d))}</h2><div class="wkrows"><div class="wkhead" aria-hidden="true">${WK_COLS.map(([k, l]) => `<span>${l}</span>`).join('')}<span></span></div>${st.days[i].map((r, n) => wkRowHtml(r, i, n)).join('')}</div><button type="button" class="btn" data-wact="add" data-day="${i}">Add an activity</button></section>`).join('')}
+  <div class="wkend"><button class="btn pri">${was ? 'Send the changed programme' : 'Send the programme'}</button><span class="sub">Goes to the Education office and the Administration. The lines go in order of time.</span></div></form>`;
+}
+function wkRead() {
+  const f = document.querySelector('form[data-form="weekend"]'); if (!f || !UI.wk) return null;
+  const days = [[], []];
+  for (const row of f.querySelectorAll('.wkrow')) { const o = {}; for (const el of row.querySelectorAll('[data-k]')) o[el.dataset.k] = el.value; days[Number(row.dataset.day)].push(Object.assign({ a: '', t: '', v: '', s: '', i: '', o: '' }, o)); }
+  UI.wk.days = days; if (f.elements.rev) f.elements.rev.value = JSON.stringify(days).length + ':' + Date.now(); /* the form is not the same as the one sent a moment ago */ return days;
+}
+function wkDraftSave() { if (!UI.wk || !USER || GUEST) return; lsSet(WK_DRAFT, JSON.stringify({ key: UI.wk.key, by: USER.id, at: Date.now(), from: UI.wk.from || '', days: UI.wk.days })); }
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('form[data-form="weekend"]')) { wkRead(); wkDraftSave(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-wact]'); if (!b) return; const act = b.dataset.wact;
+  if (act === 'word') { e.preventDefault(); return wkWord(b.dataset.c, b.dataset.w); }
+  if (act === 'add' || act === 'rm') { e.preventDefault(); if (!wkRead()) return; const di = Number(b.dataset.day), L = UI.wk.days[di];
+    if (act === 'add') L.push(wkBlank(1)[0]); else { L.splice(Number(b.dataset.n), 1); if (!L.length) L.push(wkBlank(1)[0]); }
+    wkDraftSave(); const y = window.scrollY; render(); window.scrollTo(0, y);
+    if (act === 'add') { const rows = document.querySelectorAll('.wkrow[data-day="' + di + '"]'), last = rows[rows.length - 1]; if (last) { last.querySelector('textarea').focus(); } } }
+});
+FORMS.weekend = function (o) {
+  const centre = o.centre, sat = o.sat; if (!wkCan(centre)) return toast('Only the supervisor of the centre writes the programme');
+  const days = wkRead(); if (!days) return;
+  const out = [];
+  for (let i = 0; i < 2; i++) { const rows = days[i].map(wkClean).filter(r => WK_COLS.some(([k]) => r[k]));
+    const bad = rows.findIndex(r => !r.a); if (bad >= 0) { toast('Write the activity on every line'); const el = [...document.querySelectorAll('.wkrow[data-day="' + i + '"] textarea')].find(x => !x.value.trim() && [...x.closest('.wkrow').querySelectorAll('input')].some(y => y.value.trim())); if (el) el.focus(); return; }
+    out.push({ d: addDays(sat, i), rows: wkSort(rows) }); }
+  if (!out[0].rows.length && !out[1].rows.length) return toast('Write at least one activity');
+  S.events.push({ id: uid('e'), childId: '', type: 'Weekend programme', centre, ref: centre + '|' + sat, date: sat, day: today(), days: out, ts: Date.now(), by: USER.id });
+  UI.wk = null; lsSet(WK_DRAFT, null); save(); toast('Programme sent'); go('#/weekend/' + centre + '?w=' + sat);
+};
+/* the Word file: the columns of the Minsundu template (date, activity, time, venue, staff, time in, time out), one table for each day */
+function wkWord(centre, sat) {
+  const e = wkGet(centre, sat); if (!e) return;
+  const blocks = [{ doc: { title: CENTRE_LABEL[centre] + ' · Weekend programme', facts: [['Section', CENTRE_LABEL[centre]], ['Period', wkLabel(sat)], ['Made by', 'CYP EDU']] } }];
+  [sat, addDays(sat, 1)].forEach((d, i) => { const rows = wkRows(e, i);
+    blocks.push({ h: 3, t: wkDayLong(d) });
+    if (!rows.length) return blocks.push({ p: 'Nothing written for this day.', small: true });
+    blocks.push({ table: { head: 1, widths: [14, 27, 14, 14, 14, 8.5, 8.5], rows: [['Date', 'Activity', 'Time', 'Venue', 'Staff', 'Time in', 'Time out']].concat(rows.map((r, n) => [n ? '' : wkDate(d, { weekday: 'long' }) + '\n' + dxDate(d), r.a, r.t, r.v, r.s, r.i, r.o].map(t => ({ t })))) } }); });
+  blocks.push({ p: wkSentLine(centre, sat) + '.', small: true });
+  docxDownload('Weekend-programme-' + centre + '-' + sat, blocks);
+}
+/* Overview of the Education office and the Administration: the programme of the three centres for this weekend */
+function wkOfficeCard() {
+  const sat = wkSat();
+  const row = c => { const e = wkGet(c, sat), href = '#/weekend/' + c + '?w=' + sat; return `<tr class="cyp-tr--link" data-href="${href}"><td><span class="oreg">${placeSwatch(c)}${esc(CENTRE_LABEL[c])}</span></td><td>${wkTag(e, sat)}</td><td data-l="Activities">${e ? wkCount(e) : ''}</td><td>${e ? esc(wkSentLine(c, sat)) : ''}</td><td class="cyp-table__go"><a href="${href}" aria-label="Open the weekend programme of ${esc(CENTRE_LABEL[c])}">${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a></td></tr>`; };
+  return `<section class="card ocard" id="wkoffice"><div class="ohead"><h2>Weekend programme · ${esc(wkLabel(sat))}</h2><a class="btn sm" href="#/weekend">Other weekends</a></div>
+    <div class="tw"><table class="cyp-table otab"><thead><tr><th>Centre</th><th>Programme</th><th>Activities</th><th>Sent</th><th></th></tr></thead><tbody>${WK_CENTRES.map(row).join('')}</tbody></table></div></section>`;
+}
+/* Admin: who writes the programme of each centre */
+function wkAdminCard() {
+  const col = c => { const l = activeStaff().filter(s => staffAreas(s).includes(c)).sort((a, b) => a.name.localeCompare(b.name)); return `<div><p class="sec keyh" style="margin:0 0 6px">${keyMark(c)}${esc(CENTRE_LABEL[c])}</p><div class="checks wkwho">${l.map(s => { const sup = /supervisor|head of luigi/i.test(s.role || ''); return `<label><input type="checkbox" data-staff="prog" data-id="${esc(s.id)}"${sup || s.prog ? ' checked' : ''}${sup ? ' disabled' : ''}>${esc(s.name)}</label>`; }).join('') || '<span class="sub">Nobody works here yet.</span>'}</div></div>`; };
+  return `<section class="card" id="wkadmin"><h2>Weekend programme</h2><p class="sub">Who writes it. The supervisor of the centre always can.</p><div class="grid g3" style="align-items:start;margin-top:10px">${WK_CENTRES.map(col).join('')}</div></section>`;
+}
+
+/* ---------- Two files, one child (beta 1.9, 30/11/2026) ----------
+   Comment of 28/11 written from the account of Lewis: a child is a non-resident of Minsundu under one ID and on the registers of Luigi under another ID.
+   One file stays; visits, attendance, sessions, documents and history of the other file move into it.
+   With the shared database a file cannot simply be removed on one device: the join is an event ("Files joined", keep, drop)
+   and every device does the same join when it draws a page (as dropCancelled does for the cancelled lines).
+   A device with an older version keeps showing the two files until it is updated. */
+var JOIN_DIRTY = true;
+function joinMark() { JOIN_DIRTY = true; }
+function joinEvents() { return (S.events || []).filter(e => e.type === 'Files joined' && e.keep && e.drop).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
+/* drop -> the file that stays, following the chain when the file that stayed was itself joined later */
+function joinMap() { const m = new Map(); for (const e of joinEvents()) { const k = String(e.keep), d = String(e.drop); if (k === d) continue; m.set(d, k); } for (const d of m.keys()) { let k = m.get(d), n = 0; while (m.has(k) && n++ < 20) k = m.get(k); if (k === d) m.delete(d); else m.set(d, k); } return m; }
+function joinGone(id) { return typeof S === 'object' && !!S && (S.events || []).some(e => e.type === 'Files joined' && String(e.drop) === String(id)); }
+const JOIN_TEXT = ['notes', 'objectives', 'familyBackground', 'medical', 'disabilities', 'otherRelatives'];
+function joinFiles(keepId, dropId) {
+  const keep = rawChild(keepId), drop = rawChild(dropId); if (!keep || !drop || keep === drop) return false;
+  for (const k of JOIN_TEXT) { const a = String(keep[k] || '').trim(), b = String(drop[k] || '').trim(); if (b && a && !a.includes(b)) keep[k] = a + '\nFrom file ' + drop.id + ': ' + b; }
+  const j = joinKidLists(keep, drop, false); putKidLists(keep, j, drop);
+  for (const k of ['programmes', 'support']) if ((drop[k] || []).length) keep[k] = uniq((keep[k] || []).concat(drop[k]));
+  return mergeChildren(keepId, dropId);
+}
+/* records that still carry the ID of a file that was joined (they came from a device that had not done the join yet) */
+function joinSweep(map) {
+  const sw = x => map.has(String(x)) ? map.get(String(x)) : x;
+  for (const k of ['visits', 'events', 'moves', 'plans']) for (const x of S[k] || []) { if (x.childId != null && x.childId !== '' && map.has(String(x.childId))) x.childId = map.get(String(x.childId)); if (Array.isArray(x.children) && x.children.some(i => map.has(String(i)))) x.children = uniq(x.children.map(sw).map(String)); }
+  for (const k of ['sessions', 'outreach']) for (const x of S[k] || []) if (Array.isArray(x.children) && x.children.some(i => map.has(String(i)))) x.children = uniq(x.children.map(sw).map(String));
+  for (const d of Object.keys(S.attendance || {})) { const day = S.attendance[d]; if (!day) continue; for (const k of Object.keys(day)) { const i = k.indexOf('@'), base = i < 0 ? k : k.slice(0, i); if (!map.has(base)) continue; const nk = map.get(base) + (i < 0 ? '' : k.slice(i)); if (day[nk] == null) day[nk] = day[k]; delete day[k]; } }
+  const ph = typeof photos === 'function' ? photos() : null; if (ph) for (const [d, k] of map) if (ph[d]) { if (!ph[k]) ph[k] = ph[d]; delete ph[d]; }
+  S.aliases = S.aliases || {}; for (const [d, k] of map) S.aliases[d] = k;
+}
+function applyJoins() {
+  if (typeof S !== 'object' || !S || !S.events || !S.children) return false;
+  const map = joinMap(); if (!map.size) return false; let did = false;
+  for (const [d, k] of map) if (rawChild(d) && rawChild(k)) { joinFiles(k, d); did = true; }
+  if (did || JOIN_DIRTY) joinSweep(map);
+  JOIN_DIRTY = false; return did;
+}
+function joinCan() { return !!USER && !GUEST && (!!USER.admin || isSite() || isHead(USER)); }
+function joinNorm(c) { return fullName(c).toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/).filter(Boolean).sort().join(' '); }
+function joinGuess(c) { const n = joinNorm(c), out = []; if (c.sameAs && child(c.sameAs) && child(c.sameAs) !== c) out.push(child(c.sameAs)); for (const x of S.children) if (x !== c && !out.includes(x) && n && joinNorm(x) === n) out.push(x); return out.slice(0, 6); }
+function joinFacts(c) {
+  const id = String(c.id), att = Object.values(S.attendance || {}).reduce((s, day) => s + Object.keys(day || {}).filter(k => k === id || k.startsWith(id + '@')).length, 0);
+  const sheets = (S.outreach || []).filter(s => (s.children || []).map(String).includes(id)).length;
+  return [['ID', c.id], ['Centre', SECTIONS[c.section] ? SECTIONS[c.section].label : ''], ['Status', STATUS_LABEL[c.status] || c.status || ''], ['Sleeps', c.residence || ''], ['Age', curAge(c) === '' ? '' : curAge(c) + ' years'], ['Date of entry', entryText(c)],
+    ['Visits', S.visits.filter(v => String(v.childId) === id).length], ['Attendance marks', att], ['Luigi sheets', sheets], ['Counselling sessions', S.sessions.filter(s => (s.children || []).map(String).includes(id)).length], ['Documents', (c.docs || []).length]];
+}
+function vJoin(c, r) {
+  const back = `<a class="btn" href="#/child/${esc(c.id)}/status">Back</a>`;
+  if (!joinCan()) return `<div class="top"><div><h1>${esc(fullName(c))}</h1></div>${back}</div><section class="card"><p class="empty">The supervisor of a centre or the Education office joins two files.</p></section>`;
+  const o = r.q.get('o') ? child(r.q.get('o')) : null;
+  if (!o || o === c) { const g = joinGuess(c);
+    return `<div class="top"><div><h1>Two files, one child</h1><p class="lead">${esc(fullName(c))} · ID ${esc(c.id)} · ${esc(SECTIONS[c.section].label)}</p></div>${back}</div>
+    ${g.length ? `<section class="card"><h2>Files with the same name</h2><div class="cyp-rows" style="margin-top:10px">${g.map(x => `<a class="cyp-row cyp-row--link" href="#/child/${esc(c.id)}/join?o=${esc(x.id)}">${dsAvatar(x)}<span class="cyp-row__text"><b>${esc(fullName(x))}${x.nickname ? ' "' + esc(x.nickname) + '"' : ''}</b><span>ID ${esc(x.id)} · ${esc(SECTIONS[x.section].label)} · ${esc(STATUS_LABEL[x.status] || x.status)}${curAge(x) !== '' ? ' · ' + curAge(x) + ' years' : ''}</span></span>${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`).join('')}</div></section>` : ''}
+    <form class="card" data-form="joinpick" style="max-width:720px"><input type="hidden" name="id" value="${esc(c.id)}"><h2>${g.length ? 'Another file' : 'The other file of this child'}</h2><div class="fs two" style="margin-top:10px">${childPick('other', '', 'Find the other file')}</div><button class="btn pri" style="margin-top:12px">Compare the two files</button></form>`; }
+  const card = x => `<section class="card joinc"><div style="display:flex;gap:12px;align-items:center">${dsAvatar(x)}<div><h2 style="margin:0">${esc(fullName(x))}${x.nickname ? ' "' + esc(x.nickname) + '"' : ''}</h2><a class="sub" href="#/child/${esc(x.id)}">Open the file</a></div></div>
+    <table class="cyp-table" style="margin-top:12px"><tbody>${joinFacts(x).map(([l, v]) => `<tr><td>${l}</td><td><b>${esc(String(v))}</b></td></tr>`).join('')}</tbody></table>
+    <button class="btn" style="margin-top:14px" data-jact="join" data-keep="${esc(x.id)}" data-drop="${esc(x === c ? o.id : c.id)}">Keep this file: ID ${esc(x.id)}</button></section>`;
+  return `<div class="top"><div><h1>Two files, one child</h1><p class="lead">Choose the file that stays. It keeps its ID, centre and status. Visits, attendance, sessions, documents and history of the other file move into it.</p></div><a class="btn" href="#/child/${esc(c.id)}/join">Back</a></div>
+  <div class="grid g2" style="align-items:start">${card(c)}${card(o)}</div>`;
+}
+FORMS.joinpick = function (o) { if (!o.other) return toast('Find the other file first'); if (String(o.other) === String(o.id)) return toast('This is the same file'); go('#/child/' + o.id + '/join?o=' + o.other); };
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-jact]'); if (!b || b.dataset.jact !== 'join' || !joinCan()) return; e.preventDefault();
+  const keep = rawChild(b.dataset.keep), drop = rawChild(b.dataset.drop); if (!keep || !drop || keep === drop) return;
+  askBox({ title: 'Join the two files?', body: 'File ' + keep.id + ' (' + fullName(keep) + ', ' + SECTIONS[keep.section].label + ') stays.\nFile ' + drop.id + ' (' + fullName(drop) + ', ' + SECTIONS[drop.section].label + ') goes into it and is not a file any more.\nThis cannot be undone.', ok: 'Join the files', keep: 'Not now' }).then(v => { if (v == null) return;
+    S.events.push({ id: uid('e'), childId: String(keep.id), type: 'Files joined', keep: String(keep.id), drop: String(drop.id), date: today(), ts: Date.now(), note: 'File ' + drop.id + ' (' + SECTIONS[drop.section].label + (drop.residence ? ', ' + drop.residence : '') + ') joined to this file', by: USER.id });
+    JOIN_DIRTY = true; applyJoins(); save(); toast('The two files are one file now'); go('#/child/' + keep.id); });
+});
+
+/* ---------- No news for 3 months (beta 1.9, 30/11/2026) ----------
+   Comment of 28/11 written from the account of Lewis: the non-residents nobody has seen: no visit and never present, in any register or activity, for three months.
+   From this list a visit is planned or the file is closed. */
+const QUIET_DAYS = 92;
+var _QUIET = null;
+function quietData() {
+  if (_QUIET) return _QUIET;
+  const seen = {}, vis = {}, put = (o, id, d, w) => { id = String(id); if (d && (!o[id] || d > o[id].d)) o[id] = { d, w }; };
+  for (const d of Object.keys(S.attendance || {})) for (const [k, v] of Object.entries(S.attendance[d] || {})) if (v === 'P') { const i = k.indexOf('@'); put(seen, i < 0 ? k : k.slice(0, i), d, i < 0 ? 'centre' : k.slice(i + 1).replace(/^act:/, '')); }
+  for (const s of S.outreach || []) for (const id of s.children || []) put(seen, id, s.date, s.type);
+  for (const s of S.sessions || []) for (const id of s.children || []) put(seen, id, s.date, 'Counselling');
+  for (const e of S.events || []) if (e.type === 'Group activity') for (const id of e.children || []) put(seen, id, e.date, e.kind || 'Group activity');
+  for (const v of S.visits || []) put(vis, v.childId, v.date, v.purpose === 'School visit' ? 'school' : 'home');
+  const t0 = addDays(today(), -QUIET_DAYS), list = [];
+  for (const c of S.children) { if (c.status === 'Closed' || c.section === 'Luigi') continue; const id = String(c.id), s = seen[id], v = vis[id];
+    if ((s && s.d >= t0) || (v && v.d >= t0) || (c.entryDate && c.entryDate >= t0)) continue;
+    list.push({ c, seen: s || null, visit: v || null, last: [s && s.d, v && v.d].filter(Boolean).sort().pop() || '' }); }
+  list.sort((x, y) => x.last.localeCompare(y.last) || fullName(x.c).localeCompare(fullName(y.c)));
+  return (_QUIET = list);
+}
+function quietIn(centre, res) { return quietData().filter(x => (!centre || centreOf(x.c) === centre) && (!res || (res === 'Resident' ? sleepsHere(x.c) : !sleepsHere(x.c)))); }
+function quietLine(lines, centre) { const n = quietIn(centre, 'Non-resident').length; if (n) lines.push({ n, text: n === 1 ? 'non-resident with no news for 3 months' : 'non-residents with no news for 3 months', href: '#/quiet?c=' + centre, lvl: 'orange' }); return lines; }
+function vQuiet(r) {
+  const q = r.q, mine = USER ? ['Minsundu', 'Nkwazi'].filter(k => staffAreas(USER).includes(k)) : [], c = q.has('c') ? q.get('c') : (mine.length === 1 ? mine[0] : ''), res = q.has('res') ? q.get('res') : 'Non-resident';
+  const L = quietIn(c, res), m = planMonth(), seg = (k, list, cur) => `<div class="seg" role="group">${list.map(([v, l]) => `<a href="#" data-q="${k}=${v}" class="${cur === v ? 'on' : ''}">${l}</a>`).join('')}</div>`;
+  const when = x => x ? esc(fmtDate(x.d)) : 'Never';
+  const row = x => { const k = x.c; return `<tr><td><div style="display:flex;gap:10px;align-items:center">${dsAvatar(k)}<div><a class="cname" href="#/child/${esc(k.id)}">${esc(fullName(k))}</a><div class="sub">ID ${esc(k.id)} · ${esc(SECTIONS[k.section].label)} · ${esc(k.residence || '')}${curAge(k) !== '' ? ' · ' + curAge(k) + ' years' : ''}</div></div></div></td><td data-l="Last present">${when(x.seen)}${x.seen && x.seen.w !== 'centre' ? ` <span class="sub">${esc(x.seen.w)}</span>` : ''}</td><td data-l="Last visit">${when(x.visit)}${x.visit ? ` <span class="sub">${x.visit.w}</span>` : ''}</td><td class="oact"><div style="display:flex;gap:6px;flex-wrap:wrap">${planBtn(k, m, 'Family').replace('>Plan for ', '>Plan a home visit: ')}<a class="btn sm" href="#/child/${esc(k.id)}/status">Close or change the file</a></div></td></tr>`; };
+  return `<div class="top"><div><h1>No news for 3 months</h1><p class="lead">Open files: no visit and not present anywhere since ${esc(fmtDate(addDays(today(), -QUIET_DAYS)))}.</p></div><button class="btn hidem" data-act="xl" data-k="quiet">Export in Excel</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${seg('c', [['', 'Minsundu and Nkwazi'], ['Minsundu', 'Minsundu'], ['Nkwazi', 'Nkwazi Centre']], c)}${seg('res', [['Non-resident', 'Non-residents'], ['Resident', 'Residents'], ['', 'All']], res)}</div>
+  <section class="card"><h2>${L.length} ${L.length === 1 ? 'child' : 'children'}</h2>${L.length ? `<div class="tw"><table class="cyp-table otab"><thead><tr><th>Child</th><th>Last present</th><th>Last visit</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>` : '<p class="empty">Everybody was seen or visited in the last 3 months.</p>'}</section>`;
+}
+XL.quiet = function () { const q = route().q, c = q.get('c') || '', res = q.has('res') ? q.get('res') : 'Non-resident'; downloadXlsx('no-news-3-months-' + today(), [{ name: 'No news', rows: [['ID', 'Name', 'Centre', 'Residence', 'Age', 'Last present', 'Where', 'Last visit', 'Kind of visit']].concat(quietIn(c, res).map(x => [x.c.id, fullName(x.c), SECTIONS[x.c.section].label, x.c.residence || '', curAge(x.c), x.seen ? x.seen.d : '', x.seen ? x.seen.w : '', x.visit ? x.visit.d : '', x.visit ? x.visit.w : ''])) }]); };
 /* icons of the sections and of the tools, classes of the places: from the CYP design system (generated by mkds.py) */
 const SEC_ICON = {"Education office": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/> <path d=\"M22 10v6\"/> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>", "Family Section": "<path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/> <polyline points=\"9 22 9 12 15 12 15 22\"/>", "School Section": "<path d=\"M14 22v-4a2 2 0 1 0-4 0v4\"/> <path d=\"m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2\"/> <path d=\"M18 5v17\"/> <path d=\"m4 6 8-4 8 4\"/> <path d=\"M6 5v17\"/> <circle cx=\"12\" cy=\"9\" r=\"2\"/>", "UCC Children Section": "<path d=\"M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z\"/>", "Youth": "<path d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z\"/> <path d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\"/> <path d=\"M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5\"/> <path d=\"M8 10h8\"/> <path d=\"M8 18h8\"/>", "Literacy class": "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/> <path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>", "Counselling": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/> <path d=\"M15.8 9.2a2.5 2.5 0 0 0-3.5 0l-.3.4-.35-.3a2.42 2.42 0 1 0-3.2 3.6l3.6 3.5 3.6-3.5c1.2-1.2 1.1-2.7.2-3.7\"/>", "Sports": "<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/> <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/> <path d=\"M4 22h16\"/> <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/> <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/> <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>", "VET training": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>", "Canteen": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/> <path d=\"M7 2v20\"/> <path d=\"M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>", "Disability programme": "<path d=\"M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\"/> <path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/> <path d=\"m2 15 6 6\"/> <path d=\"M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z\"/>", "Social enterprises": "<path d=\"M7 20h10\"/> <path d=\"M10 20c5.5-2.5.8-6.4 3-10\"/> <path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\"/> <path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\"/>", "Administration": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>", "Human Resources": "<path d=\"M17 18a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2\"/> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/> <circle cx=\"12\" cy=\"10\" r=\"2\"/> <line x1=\"8\" x2=\"8\" y1=\"2\" y2=\"4\"/> <line x1=\"16\" x2=\"16\" y1=\"2\" y2=\"4\"/>", "Security guards": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>", "Transport": "<path d=\"M8 6v6\"/> <path d=\"M15 6v6\"/> <path d=\"M2 12h19.6\"/> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/> <circle cx=\"7\" cy=\"18\" r=\"2\"/> <path d=\"M9 18h5\"/> <circle cx=\"16\" cy=\"18\" r=\"2\"/>", "Mechanics workshop": "<path d=\"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z\"/> <path d=\"M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\"/> <path d=\"M12 2v2\"/> <path d=\"M12 22v-2\"/> <path d=\"m17 20.66-1-1.73\"/> <path d=\"M11 10.27 7 3.34\"/> <path d=\"m20.66 17-1.73-1\"/> <path d=\"m3.34 7 1.73 1\"/> <path d=\"M14 12h8\"/> <path d=\"M2 12h2\"/> <path d=\"m20.66 7-1.73 1\"/> <path d=\"m3.34 17 1.73-1\"/> <path d=\"m17 3.34-1 1.73\"/> <path d=\"m11 13.73-4 6.93\"/>", "Maintenance": "<path d=\"m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9\"/> <path d=\"m18 15 4-4\"/> <path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\"/>"};
 const DS_ICON = {"check": "<path d=\"M20 6 9 17l-5-5\"/>", "alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>", "down": "<path d=\"m6 9 6 6 6-6\"/>", "left": "<path d=\"m15 18-6-6 6-6\"/>", "right": "<path d=\"m9 18 6-6-6-6\"/>", "x": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>", "pin": "<path d=\"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z\"/> <circle cx=\"12\" cy=\"10\" r=\"3\"/>", "more": "<circle cx=\"12\" cy=\"12\" r=\"1\"/> <circle cx=\"19\" cy=\"12\" r=\"1\"/> <circle cx=\"5\" cy=\"12\" r=\"1\"/>", "comment": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>", "signout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/> <polyline points=\"16 17 21 12 16 7\"/> <line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>", "print": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "excel": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/> <polyline points=\"7 10 12 15 17 10\"/> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <polyline points=\"12 6 12 12 16 14\"/>", "go": "<path d=\"m9 18 6-6-6-6\"/>", "arrow": "<path d=\"M5 12h14\"/> <path d=\"m12 5 7 7-7 7\"/>"};
@@ -6710,6 +6981,7 @@ function vOffice(r) {
     <section class="card ocard"><div class="ohead"><h2>Waiting for a decision</h2><span class="cyp-tag${queue.length ? ' cyp-tag--warn' : ' cyp-tag--ok'}">${queue.length ? queue.length + ' lines' : 'Nothing open'}</span></div>
       ${queue.length ? `<div class="oqlist">${queue.slice(0, qn).map(qrow).join('')}</div>${queue.length > qn ? `<button class="btn sm" data-oact="qall" style="margin-top:12px">Show all ${queue.length}</button>` : ''}` : '<p class="onone">Nothing is late in any section.</p>'}</section>
   </div>
+  ${wkOfficeCard()}
   <section class="card ocard"><div class="ohead"><h2>${esc(fmtMonth(thisMonth()))} by section</h2><a class="btn sm" href="#/reports">Reports</a></div><div class="omlist">${month.map(mrow).join('')}</div></section>
   <section class="card ocard"><div class="ohead"><h2>Tasks of this week</h2><div class="oacts"><a class="btn sm" href="#/tasks?v=all">All tasks</a><a class="btn sm pri" href="#/tasks/new">Give a task</a></div></div>
     ${W.late.length ? `<div class="cyp-banner cyp-banner--danger" style="margin-bottom:12px">${officeIcon('late')}${W.late.length} ${W.late.length === 1 ? 'task is' : 'tasks are'} late from before this week: ${esc(W.late.slice(0, 3).map(x => (x.title || 'Task') + ' (' + taskWho(x) + ')').join('; '))}${W.late.length > 3 ? '; and ' + (W.late.length - 3) + ' more' : ''}</div>` : ''}
@@ -7448,6 +7720,7 @@ function mergeIncoming(inc, opt) {
   const moveAway = id => { const x = child(id); if (x) { const nid = nextChildId(); renameChild(x.id, nid); if (x.uid) m.newKids[x.uid] = 1; m.kids[nid] = Date.now(); } };
   for (const [u, fid] of Object.entries(asg)) { const mine = byUid[u]; if (mine && String(mine.id) !== String(fid)) { const other = child(fid); if (other && other !== mine) moveAway(fid); renameChild(mine.id, fid); } }
   for (const ic of inc.children || []) {
+    if (typeof joinGone === 'function' && joinGone(ic.id) && !rawChild(ic.id)) continue; /* this file was joined into another one */
     let target = ic.uid && asg[ic.uid] ? String(asg[ic.uid]) : String(ic.id);
     let mine = ic.uid ? byUid[ic.uid] : null;
     if (!mine) { const same = child(target);
@@ -7484,6 +7757,7 @@ function mergeIncoming(inc, opt) {
   S.outreach = S.outreach.filter(s => !String(s.id).startsWith('LA|') || (s.children || []).length || s.notes || s.findings || (s.staffIds || []).length);
   if (inc.admin && (inc.admin.ts || 0) > (S.meta.adminTs || 0)) { S.staff = inc.admin.staff; S.settings = inc.admin.settings; S.reports = inc.admin.reports || {}; S.meta.adminTs = inc.admin.ts; out.admin = 1;
     if (USER && !GUEST) { USER = S.staff.find(x => x.id === USER.id && x.active) || null; } }
+  if (typeof joinMark === 'function') joinMark();
   return out;
 }
 function mergeText(o) {
