@@ -1581,7 +1581,22 @@ body.cyp-commenting .hd #fbbtn.cyp-appbar__action{visibility:hidden}
 .wkwho{flex-direction:column;gap:var(--space-2)}.wkwho label{min-height:var(--touch-min)}
 .wkc .cyp-disc,.wkc .cyp-swatch{flex:none}
 .joinc .cyp-table td:first-child{color:var(--ink-muted)}
-.stafft .snick{display:block;margin-top:var(--space-1)}
+/* Admin, who works where: six columns, the header on one line, every box with its word (beta 1.9.1) */
+.stafft th{white-space:nowrap}.stafft td{vertical-align:top}
+.stafft .sname{min-width:200px}.stafft .sname b{display:block}.stafft .sname .in{display:block;width:100%;margin-top:var(--space-1);min-height:var(--control-compact,36px);padding:var(--space-1) var(--space-2)}
+.sflags{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4)}.sflags.col{flex-direction:column}
+.sflag{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--control-compact,36px);white-space:nowrap;font:var(--type-small) var(--font-text);color:var(--ink)}
+/* a header keeps its words together: two lines of the same length, never one word alone on a third line */
+.main th{text-wrap:balance}
+.ltmain th,.ltmain td{padding-left:var(--space-2);padding-right:var(--space-2)}.ltmain th{letter-spacing:0}.ltmain th:nth-child(n+3){width:10.5%}.ltmain th:nth-child(4),.ltmain th:nth-child(7),.ltmain th:nth-child(8){width:9.5%}.ltmain th:nth-child(6){width:13.5%}.ltmain th:nth-child(9){width:13%}.ltmain th:nth-child(10){width:11.5%}
+table.tnarrow{width:auto;min-width:360px}
+@media (min-width:900px){.vtab th,.vtab td{padding-left:var(--space-2);padding-right:var(--space-2)}}
+@media (max-width:899.98px){
+  .stafft thead{display:none}.stafft,.stafft tbody,.stafft tr,.stafft td{display:block}
+  .stafft tr{padding:var(--space-3) 0;border-bottom:1px solid var(--line-strong)}.stafft td{border:0;padding:var(--space-1) 0;background:none!important}
+  .stafft td[data-l]::before{content:attr(data-l);display:block;font:var(--type-label-caps) var(--font-display);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-muted);margin-top:var(--space-2)}
+  .sflag{min-height:var(--touch-min)}
+}
 @media (max-width:899.98px){
   .wkhead{display:none}
   .wkrow{grid-template-columns:1fr 1fr;padding:var(--space-3) 0}.wkrow .wka,.wkrow .wks,.wkrow .wkrm{grid-column:1/-1}.wkrow .wkrm{justify-self:start}
@@ -1603,7 +1618,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.9';
+const VERSION = 'beta 1.9.1';
 const BUILD_DATE = '2026-11-30'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -1707,9 +1722,23 @@ function save() {
       const db = await idb();
       const tx = db.transaction(DB_STORE, 'readwrite');
       tx.objectStore(DB_STORE).put(JSON.parse(JSON.stringify(S)), 'state');
+      tx.oncomplete = tabMark;
     } catch (e) { storageOk = false; render(); }
   }, 150);
 }
+/* Two windows of CYP EDU on the same device (two tabs, or a tab and the installed app) each keep their own copy of the records in memory,
+   and the one that saves last would wipe what the other wrote; what was sent is not sent back to the device it came from, so it would be lost on this device.
+   Found on 30/11/2026: records written from one tab of Mauro's browser were wiped by his other tab. Every save leaves a mark; a window that sees the mark of another window takes the saved records again. */
+const TAB_ID = Math.random().toString(36).slice(2, 8); let tabT = null;
+function tabKey() { return typeof IS_DEMO !== 'undefined' && IS_DEMO ? 'cyp-rev-demo' : 'cyp-rev'; }
+function tabMark() { lsSet(tabKey(), TAB_ID + ':' + Date.now()); }
+async function tabTake() {
+  if (GUEST || !storageOk) return; const saved = await loadState(); if (!saved) return;
+  clearTimeout(saveTimer); S = Object.assign(blankState(), saved); snapChildren();
+  if (USER) USER = S.staff.find(x => x.id === USER.id && x.active) || null;
+  if (typeof softRender === 'function') softRender(); else render();
+}
+window.addEventListener('storage', e => { if (e.key !== tabKey() || !e.newValue || e.newValue.split(':')[0] === TAB_ID) return; clearTimeout(tabT); tabT = setTimeout(tabTake, 120); });
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
 
@@ -3000,7 +3029,6 @@ function vStaff(r) {
     <form class="card" data-form="handover"><h2>Hand over children</h2><p class="sub"></p>
       <div class="fs two">${field('From', 'from', '', 'select', { options: opt(S.staff.map(s => ({ v: s.id, l: s.name + ' (' + S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length + ')' })), '', '') })}${field('To', 'to', '', 'select', { options: opt(activeStaff().map(s => ({ v: s.id, l: s.name })), '', '') })}</div><button class="btn pri" style="margin-top:12px">Move the children</button></form>
   </div>
-  ${wkAdminCard()}
   ${fbAdminCard()}
   ${IS_DEMO || !isSite() ? '' : `<form class="card" data-form="pin"><h2>PIN for the staff</h2><p class="sub">One PIN for all staff. Guest does not need it.</p>
     <div class="fs">${field('New PIN (4 to 8 digits)', 'pin', '', 'text', { attrs: ' inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="off"', req: true })}</div><button class="btn" style="margin-top:12px">Change the PIN</button></form>`}
@@ -3477,8 +3505,8 @@ function exportTable(k) {
   linkFromHash();
   const saved = await loadState();
   S = saved ? Object.assign(blankState(), saved) : (IS_DEMO ? Object.assign(blankState(), demoState()) : blankState());
-  const ms = mergeStaff(); snapChildren();
-  if (ms || !saved) rawSave();
+  const ms = mergeStaff(), su = mergeSup(); snapChildren();
+  if (ms || su || !saved) rawSave();
   const uidSaved = lsGet(USER_KEY);
   USER = S.staff.find(s => s.id === uidSaved && s.active) || null;
   if (USER && needPin() && !pinOk()) USER = null;
@@ -3646,6 +3674,8 @@ function luigiTables(a, b) {
   const findings = [['Date', 'Sheet', 'Done by', 'Places and facts', 'Findings: assessment']].concat(ss.filter(s => s.findings || s.notes).sort((x, y) => x.date.localeCompare(y.date)).map(s => [fmtDate(s.date), (L_SHEETS.find(o => o.type === s.type) || {}).label || s.type, sessStaff(s), s.notes || '', s.findings || '']));
   return { D, main, origin, ages, cat, visits, all, staffT, extra, findings };
 }
+/* a table with one column for each place or age runs off the page: on the screen and in Word the places and the ages are the rows (beta 1.9.1). The Excel keeps the wide table */
+function tFlip(rows) { return rows[0].map((h, i) => rows.map(r => r[i])); }
 function tHtml(rows, cls, id) {
   return `<div class="tw"><table class="rt ${cls || ''}"${id ? ` id="${id}"` : ''}><thead><tr>${rows[0].map((h, i) => `<th class="${i && cls !== 'ltmain' ? 'n' : i > 1 ? 'n' : ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr${/^Total/.test(r[0]) || r[1] === 'Total' ? ' style="font-weight:600"' : ''}>${r.map((v, i) => `<td class="${typeof v === 'number' ? 'n' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -3655,8 +3685,8 @@ function luigiReportHtml(a, b, label) {
   return `${tHtml(T.main, 'ltmain', 'rtable')}
     <p class="sub" style="margin:8px 0 0">A child counts in each column and once in the total.</p>
     <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Names behind each column</summary>${names || '<p class="empty">Nobody in this period.</p>'}</details>
-    <h3 style="margin-top:22px">Places the children come from</h3>${tHtml(T.origin)}
-    <h3 style="margin-top:22px">Ages</h3>${tHtml(T.ages)}
+    <h3 style="margin-top:22px">Places the children come from</h3>${tHtml(tFlip(T.origin), 'tnarrow')}
+    <h3 style="margin-top:22px">Ages</h3>${tHtml(tFlip(T.ages), 'tnarrow')}
     <h3 style="margin-top:22px">Sleeping on the street or going home</h3>${tHtml(T.cat)}
     <h3 style="margin-top:22px">Relatives on the street, children back on the street</h3>${tHtml(T.extra)}<p class="sub" style="margin:6px 0 0"></p>
     <h3 style="margin-top:22px">Counselling at Luigi</h3>${tHtml(counselLuigiTable(a, b))}<p class="sub" style="margin:6px 0 0">Counted from the sessions of the Counselling Section.</p>
@@ -4186,6 +4216,8 @@ function centreGuide(full) {
   if (!adm && mainFlag(USER) === 'Counseling') fsc.push(['Weekly report', '#/reports?s=Counseling&cv=week'], ['Monthly report', '#/reports?s=Counseling&cv=month']);
   const DAILY = { Luigi: [['Attendance', '#/attendance?c=Luigi'], ['New face? Check', '#/attendance?c=Luigi&go=knownq']], Minsundu: [['Attendance', '#/attendance?c=Minsundu'], ['Attendance: literacy class', '#/attendance?c=Literacy'], ['Monthly reports', '#/monthly']], Nkwazi: [['Attendance: centre', '#/attendance?c=Nkwazi'], ['Attendance: community school', '#/attendance?c=School']], All: fsc };
   if (!full) G.forEach(g => { g.links = DAILY[g.k]; });
+  /* the supervisors of a centre write its weekend programme on any day: a button in Start here (Mauro, 30/11) */
+  if (!full && typeof wkWriter === 'function') G.forEach(g => { if (WK_CENTRES.includes(g.k) && wkWriter(USER, g.k)) g.links = g.links.concat([['Weekend programme', '#/weekend/' + g.k + '/edit']]); });
   let mine = full ? [] : myBoxes();
   if (!full && !adm && mine.length === 4 && ['Family', 'School', 'Counseling'].includes(mainFlag(USER))) mine = ['All'];
   const box = (g, big, own) => `<div class="card guide${own ? ' mine' : ''}" style="border-top:4px solid ${g.color}">
@@ -4237,7 +4269,10 @@ window.addEventListener('hashchange', goTarget);
 /* access levels (beta 1.5, Mauro 24/11): Site = admins of the app (they change it: staff, PIN, data, shared database); Admin = Education office (sees all, validates, checks the reports);
    Mgmt = Administration of the organisation (sees all, follows tasks and people, does not validate). Then the areas of work. */
 const ACCESS_FLAGS = ['Site', 'Admin', 'Mgmt'];
-const STAFF_FLAGS = [['Site', 'Site admin (changes the app)'], ['Admin', 'Education office (validates)'], ['Mgmt', 'Administration (overview)'], ['Minsundu', 'Minsundu'], ['Nkwazi', 'Nkwazi'], ['Luigi', 'Luigi'], ['Sports', 'Sports (all centres)'], ['Family', 'Family Section'], ['School', 'School Section'], ['Counseling', 'Counselling']];
+/* two more accesses, given by the Education office (Mauro, 30/11): the centre supervisor and the co-centre supervisor of a centre. Today they open the same things:
+   the weekend programme of their centres, joining two files of one child, the protection notes of the children of their centre */
+const SUP_FLAGS = ['Sup', 'CoSup'];
+const STAFF_FLAGS = [['Site', 'Site admin (changes the app)'], ['Admin', 'Education office (validates)'], ['Mgmt', 'Administration (overview)'], ['Sup', 'Centre supervisor'], ['CoSup', 'Co-centre supervisor'], ['Minsundu', 'Minsundu'], ['Nkwazi', 'Nkwazi'], ['Luigi', 'Luigi'], ['Sports', 'Sports (all centres)'], ['Family', 'Family Section'], ['School', 'School Section'], ['Counseling', 'Counselling']];
 const FLAG_LABEL = Object.fromEntries(STAFF_FLAGS);
 const FLAG_PRIORITY = ['Site', 'Admin', 'Mgmt', 'Family', 'School', 'Counseling', 'Sports', 'Minsundu', 'Nkwazi', 'Luigi'];
 /* Names, roles and areas from the organigram v26, the staff rotation sheets (Jan-Mar 2026), the leave days list (June 2026), the weekend programmes and the section reports. */
@@ -4257,6 +4292,15 @@ function hasFlag(f, s) { return staffAreas(s || USER).includes(f); }
 function anySite() { return (S.staff || []).some(x => x.active !== false && staffAreas(x).includes('Site')); }
 function isSite(s) { s = s || USER; return !!s && (staffAreas(s).includes('Site') || (!!s.admin && !anySite())); }
 function isMgmt(s) { return staffAreas(s || USER).includes('Mgmt'); }
+function isSup(s) { s = s || USER; const a = staffAreas(s); return a.includes('Sup') || a.includes('CoSup') || /supervisor|head of luigi/i.test((s && s.role) || ''); } /* the role still counts: a staff list sent by a device with an older version has no boxes */
+function supBox(s) { const a = staffAreas(s); return a.includes('Sup') || a.includes('CoSup'); }
+/* once on each device: the supervisors known from their role get the new access, so nobody loses what he could do before */
+function mergeSup() {
+  if ((S.meta.supSeed || 0) >= 1) return false; let n = 0;
+  for (const s of S.staff) { if (!Array.isArray(s.areas) || supBox(s)) continue; const r = s.role || '', co = /(co|deputy|assistant|vice)[- ]*(cent(re|er)[- ]*)?supervisor/i.test(r) || !!s.prog, top = /supervisor|head of luigi/i.test(r);
+    if (co || top) { s.areas = STAFF_FLAGS.map(x => x[0]).filter(k => s.areas.includes(k) || k === (co ? 'CoSup' : 'Sup')); n++; } }
+  S.meta.supSeed = 1; return n > 0;
+}
 /* sees the whole programme: Education office, Administration, site admins */
 function seesOverview(s) { s = s || USER; return !!s && !GUEST && (!!s.admin || isSite(s) || isMgmt(s)); }
 /* the Admin page: site admins and the Education office (who works where, targets); PIN, data and the shared database only for site admins */
@@ -4277,11 +4321,15 @@ function mergeStaff() {
   for (const s of S.staff) if (!Array.isArray(s.areas)) { s.areas = staffAreas(s); s.role = s.role || ''; }
   S.meta.staffSeed = 2; return true;
 }
-function flagChecks(s, self) { return STAFF_FLAGS.map(([k]) => `<td style="text-align:center"><input type="checkbox" data-staff="flag" data-flag="${k}" data-id="${esc(s.id)}" aria-label="${esc(FLAG_LABEL[k])}"${staffAreas(s).includes(k) ? ' checked' : ''}${self && (k === 'Admin' || k === 'Site') ? ' disabled title="You cannot remove your own access"' : ACCESS_FLAGS.includes(k) && !isSite() ? ' disabled title="Only a site admin gives this access"' : ''}></td>`).join(''); }
+/* Admin, who works where (beta 1.9.1, comment of Mauro of 30/11: the header bar broke on three lines and ran off the page).
+   Six columns with a header on one line; every box has its word beside it, so nobody follows a column down the page. On a phone each person is a block. */
+const FLAG_AREA = { Minsundu: 'Minsundu', Nkwazi: 'Nkwazi', Luigi: 'Luigi', Sports: 'Sports', Family: 'Family', School: 'School', Counseling: 'Counselling' };
+function flagBox(s, k, label, self) { return `<label class="sflag"><input type="checkbox" data-staff="flag" data-flag="${k}" data-id="${esc(s.id)}"${staffAreas(s).includes(k) ? ' checked' : ''}${self && (k === 'Admin' || k === 'Site') ? ' disabled title="You cannot remove your own access"' : ACCESS_FLAGS.includes(k) && !isSite() ? ' disabled title="Only a site admin gives this access"' : ''}>${esc(label)}</label>`; }
+function flagChecks(s, self) { return `<td data-l="Access"><div class="sflags col">${ACCESS_FLAGS.concat(SUP_FLAGS).map(k => flagBox(s, k, FLAG_LABEL[k], self)).join('')}</div></td><td data-l="Works in"><div class="sflags">${STAFF_FLAGS.filter(([k]) => !ACCESS_FLAGS.includes(k) && !SUP_FLAGS.includes(k)).map(([k]) => flagBox(s, k, FLAG_AREA[k] || FLAG_LABEL[k], self)).join('')}</div></td>`; }
 function staffTable() {
   const list = S.staff.slice().sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
-  return `<div class="tw"><table class="stafft"><thead><tr><th>Name and role</th>${STAFF_FLAGS.map(([k, l]) => `<th style="text-align:center;white-space:normal;max-width:84px">${esc(l)}</th>`).join('')}<th style="text-align:center;white-space:normal;max-width:96px">Confidential (all centres)</th><th class="n">Children followed</th><th>Status</th></tr></thead><tbody>
-  ${list.map(s => `<tr style="${s.active ? '' : 'opacity:.55'}"><td><b>${esc(s.name)}</b><input class="in" style="min-height:30px;padding:3px 8px;margin-top:4px;font-size:13px" data-staff="role" data-id="${esc(s.id)}" value="${esc(s.role || '')}" placeholder="Role" aria-label="Role of ${esc(s.name)}"><input class="in snick" style="min-height:30px;padding:3px 8px;font-size:13px" data-staff="nick" data-id="${esc(s.id)}" value="${esc(staffNick(s))}" placeholder="Nickname" aria-label="Nickname of ${esc(s.name)}"></td>${flagChecks(s, s.id === USER.id)}<td style="text-align:center"><input type="checkbox" data-staff="conf" data-id="${esc(s.id)}" aria-label="Sees confidential information of all centres"${['Admin', 'Site', 'Mgmt', 'Counseling'].some(k => staffAreas(s).includes(k)) ? ' checked disabled title="Education office, administration, site admins and counsellors always see it"' : s.conf ? ' checked' : ''}></td><td class="n"><a href="#/children?who=${esc(s.id)}">${S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length}</a></td><td><button class="btn sm" data-act="staffactive" data-id="${esc(s.id)}"${s.id === USER.id ? ' disabled' : ''}>${s.active ? 'Active · set as left' : 'Left · set as active'}</button></td></tr>`).join('')}
+  return `<div class="tw"><table class="cyp-table stafft"><thead><tr><th>Name and role</th><th>Access</th><th>Works in</th><th>Confidential</th><th class="num">Children</th><th>Status</th></tr></thead><tbody>
+  ${list.map(s => `<tr style="${s.active ? '' : 'opacity:.55'}"><td class="sname"><b>${esc(s.name)}</b><input class="in" data-staff="role" data-id="${esc(s.id)}" value="${esc(s.role || '')}" placeholder="Role" aria-label="Role of ${esc(s.name)}"><input class="in snick" data-staff="nick" data-id="${esc(s.id)}" value="${esc(staffNick(s))}" placeholder="Nickname" aria-label="Nickname of ${esc(s.name)}"></td>${flagChecks(s, s.id === USER.id)}<td data-l="Confidential"><label class="sflag"><input type="checkbox" data-staff="conf" data-id="${esc(s.id)}"${['Admin', 'Site', 'Mgmt', 'Counseling'].some(k => staffAreas(s).includes(k)) ? ' checked disabled title="Education office, administration, site admins and counsellors always see it"' : s.conf ? ' checked' : ''}>All centres</label></td><td class="num" data-l="Children followed"><a href="#/children?who=${esc(s.id)}">${S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length}</a></td><td><button class="btn sm" data-act="staffactive" data-id="${esc(s.id)}"${s.id === USER.id ? ' disabled' : ''}>${s.active ? 'Active · set as left' : 'Left · set as active'}</button></td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function loginTiles() {
@@ -6182,7 +6230,7 @@ function askBox(o) {
    on every device of the staff: it is a rule of the interface, not a lock.
    ==================================================================== */
 const CONF_EVENTS = ['Child protection concern'], HEALTH_EVENTS = ['Sick, medical attention'];
-function isHead(u) { return /supervisor|head/i.test((u && u.role) || ''); }
+function isHead(u) { return /supervisor|head/i.test((u && u.role) || '') || (typeof isSup === 'function' && !!u && isSup(u)); }
 function inMyCentre(c) { return !!USER && !!c && staffAreas(USER).includes(centreOf(c)); }
 /* sees everything: Education admins, the counsellors, the people ticked "Confidential" in Admin */
 function seesAll() { return !!USER && !GUEST && (!!USER.admin || isSite() || isMgmt() || !!USER.conf || hasFlag('Counseling')); }
@@ -6329,7 +6377,7 @@ const REP_SEC = ['Luigi', 'Nkwazi', 'UCC', 'Youth', 'Family', 'School', 'Counsel
 function repLabel(k) { return (REPORTS[k] && (REPORTS[k].short || REPORTS[k].label)) || k; }
 function repEvents(m, k) { const ref = m + '|' + k; return (S.events || []).filter(e => e.ref === ref && REP_EV.includes(e.type)).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
 function repState(m, k) {
-  /* old marks (S.reports) first, then the events in order; "Report undone" takes back the last step (Clement's comment of 25/11) */
+  /* old marks (S.reports) first, then the events in order; "Report undone" takes back the last step (comment of 25/11) */
   const ev = repEvents(m, k), old = ((S.reports || {})[m] || {})[k] || {}, st = [];
   if (old.prepared) st.push({ type: 'Report sent', by: old.prepared.by, date: old.prepared.date });
   if (old.checked) st.push({ type: 'Report checked', by: old.checked.by, date: old.checked.date });
@@ -6349,7 +6397,7 @@ function repCard(k, m) {
   const R = repState(m, k), who = x => x ? esc(staffName(x.by)) + ', ' + esc(fmtDate(x.date)) : '', adm = USER && USER.admin;
   const btn = (v, l, pri) => `<button class="btn${pri ? ' pri' : ''}" data-act="repflow" data-k="${k}" data-m="${m}" data-v="${v}">${l}</button>`;
   let tag, line, acts = '';
-  /* the Education office can approve a report as it is, sent or not, and take back its last step with Undo (Clement, 25/11) */
+  /* the Education office can approve a report as it is, sent or not, and take back its last step with Undo (comment of 25/11) */
   const approve = btn('check', R.state === 'sent' ? 'Approve' : 'Approve as it is', true), undo = adm && R.last && R.last.by && (R.last.type === 'Report checked' || R.last.type === 'Report sent back') ? btn('undo', 'Undo') : '';
   if (R.state === 'open') { tag = '<span class="cyp-tag">Not sent</span>'; line = adm ? 'The section has not sent it yet. You can approve it as it is: the records of the month close.' : 'When the report is ready, send it. After that the records of the month cannot be changed.'; acts = adm ? approve : btn('send', 'Send to the Education office', true); }
   else if (R.state === 'sent') { tag = '<span class="cyp-tag cyp-tag--warn">Sent</span>'; line = 'Sent by ' + who(R.sent) + '. The records of the month are closed.' + (adm ? '' : ' Waiting for the Education office.'); if (adm) acts = approve + btn('back', 'Send back'); }
@@ -6609,19 +6657,27 @@ FORMS.player = function (o) {
 const WK_CENTRES = ['Minsundu', 'Luigi', 'Nkwazi'];
 const WK_COLS = [['a', 'Activity'], ['t', 'Time'], ['v', 'Venue'], ['s', 'Staff'], ['i', 'Time in'], ['o', 'Time out']];
 function wkSat(d) { return addDays(weekStart(d || today()), 5); }
+/* the weekend a page opens on: Monday to Wednesday the one just passed, from Thursday the one that comes (Mauro, 30/11). The form always opens on the one that comes */
+function wkShown() { const k = new Date(today() + 'T12:00:00').getDay(); return k >= 1 && k <= 3 ? addDays(wkSat(), -7) : wkSat(); }
 function wkOkSat(w) { return /^\d{4}-\d{2}-\d{2}$/.test(w || '') && new Date(w + 'T12:00:00').getDay() === 6 ? w : wkSat(); }
 function wkDate(d, o) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', o); }
 function wkDayLong(d) { return wkDate(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
 function wkLabel(sat) { const sun = addDays(sat, 1), same = sat.slice(0, 7) === sun.slice(0, 7); return 'Sat ' + Number(sat.slice(8)) + (same ? '' : ' ' + wkDate(sat, { month: 'short' })) + ' and Sun ' + Number(sun.slice(8)) + ' ' + wkDate(sun, { month: 'short', year: 'numeric' }); }
 function wkAll() { return (S.events || []).filter(e => e.type === 'Weekend programme'); }
-function wkOf(centre, sat) { return wkAll().filter(e => e.ref === centre + '|' + sat).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
+function wkEvery(centre, sat) { return wkAll().filter(e => e.ref === centre + '|' + sat).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
+function wkOf(centre, sat) { return wkEvery(centre, sat).filter(e => !e.draft); }
+/* a draft is shared by the supervisor and the co-supervisor of the centre and is not sent yet (beta 1.9.1): the last line counts, and only while it is newer than what was sent */
+function wkDraft(centre, sat) { const l = wkEvery(centre, sat).pop(); return l && l.draft ? l : null; }
 function wkGet(centre, sat) { return wkOf(centre, sat).pop() || null; }
-function wkBefore(centre, sat) { return wkAll().filter(e => e.centre === centre && e.date < sat).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0)).pop() || null; }
-/* who writes it: the supervisor of the centre (the head, at Luigi) and the people ticked in Admin; the Education office and the site admins can always correct it */
-function wkWriter(s, centre) { return !!s && staffAreas(s).includes(centre) && (!!s.prog || /supervisor|head of luigi/i.test(s.role || '')); }
+function wkBefore(centre, sat) { return wkAll().filter(e => e.centre === centre && !e.draft && e.date < sat).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0)).pop() || null; }
+/* who writes it: the centre supervisor and the co-centre supervisor of the centre (access given in Admin); the Education office and the site admins can always correct it */
+function wkWriter(s, centre) { return !!s && staffAreas(s).includes(centre) && (isSup(s) || !!s.prog); }
 function wkCan(centre) { return !!USER && !GUEST && WK_CENTRES.includes(centre) && (!!USER.admin || isSite() || wkWriter(USER, centre)); }
 function wkRows(e, i) { return ((e && e.days && e.days[i] && e.days[i].rows) || []); }
 function wkCount(e) { return wkRows(e, 0).length + wkRows(e, 1).length; }
+function wkCountText(e) { const n = wkCount(e); return n ? n + (n === 1 ? ' activity' : ' activities') : e && e.file ? 'file attached' : 'nothing written'; }
+function wkWhen(e) { return wkDate(e.day || e.date, { weekday: 'short', day: 'numeric', month: 'short' }); }
+function wkFileBtn(e) { return e && e.file ? `<button type="button" class="btn" data-dact="open" data-id="${esc(e.file)}" data-name="${esc(e.fileName || 'Weekend programme')}">Open the file: ${esc(e.fileName || 'programme')}</button>` : ''; }
 function wkBlank(n) { return Array.from({ length: n }, () => ({ a: '', t: '', v: '', s: '', i: '', o: '' })); }
 function wkClean(r) { const o = {}; for (const [k] of WK_COLS) o[k] = String(r[k] == null ? '' : r[k]).replace(/[ \t]+/g, ' ').trim(); return o; }
 /* rows in order of time: a row without a time stays after the row it was written under */
@@ -6629,22 +6685,22 @@ function wkSort(rows) { let last = -1; return rows.map((r, n) => { const m = /(\
 function wkSentLine(centre, sat) { const all = wkOf(centre, sat); if (!all.length) return ''; const f = all[0], l = all[all.length - 1]; return 'Sent by ' + staffName(f.by) + ', ' + wkDate(f.day || sat, { weekday: 'short', day: 'numeric', month: 'short' }) + (all.length > 1 ? ' · changed ' + wkDate(l.day || sat, { weekday: 'short', day: 'numeric', month: 'short' }) + (l.by !== f.by ? ' by ' + staffName(l.by) : '') : ''); }
 /* the weekday decides how the programme not sent yet is shown: Monday to Wednesday nothing, Thursday and Friday soon, Saturday and Sunday late */
 function wkStage(sat) { const t = today(); if (sat !== wkSat(t)) return sat < t ? 'late' : ''; const k = new Date(t + 'T12:00:00').getDay(); return k === 4 || k === 5 ? 'soon' : k === 6 || k === 0 ? 'late' : ''; }
-function wkTag(e, sat) { if (e) return `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Sent</span>`; const st = wkStage(sat); return `<span class="cyp-tag${st === 'late' ? ' cyp-tag--danger' : st === 'soon' ? ' cyp-tag--warn' : ''}">Not sent</span>`; }
+function wkTag(e, sat, d) { if (e) return `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Sent</span>`; if (d) return '<span class="cyp-tag cyp-tag--warn">Draft, not sent</span>'; const st = wkStage(sat); return `<span class="cyp-tag${st === 'late' ? ' cyp-tag--danger' : st === 'soon' ? ' cyp-tag--warn' : ''}">Not sent</span>`; }
 /* To do of a centre, from Thursday: for who writes the programme and for who sees the whole programme */
 function wkLine(lines, centre) {
   if (!USER || GUEST || !(seesOverview() || wkWriter(USER, centre))) return lines;
   const sat = wkSat(), st = wkStage(sat); if (!st || wkGet(centre, sat)) return lines;
-  lines.unshift({ n: '', text: 'Weekend programme of ' + wkLabel(sat) + ': not sent', href: '#/weekend/' + centre + (wkWriter(USER, centre) ? '/edit' : '') + '?w=' + sat, lvl: st === 'late' ? 'red' : 'orange' }); return lines;
+  lines.unshift({ n: '', text: 'Weekend programme of ' + wkLabel(sat) + (wkDraft(centre, sat) ? ': draft, not sent' : ': not sent'), href: '#/weekend/' + centre + (wkWriter(USER, centre) ? '/edit' : '') + '?w=' + sat, lvl: st === 'late' ? 'red' : 'orange' }); return lines;
 }
 
 function wkPager(sat) { const next = addDays(sat, 7), max = addDays(wkSat(), 28); return `<div class="cyp-pager" role="group" aria-label="Weekend"><a class="cyp-btn" href="#" data-q="w=${addDays(sat, -7)}">${dsIcon('left')}Before</a><span class="cyp-pager__now">${esc(wkLabel(sat))}</span>${next <= max ? `<a class="cyp-btn" href="#" data-q="w=${next}">After${dsIcon('right')}</a>` : `<button class="cyp-btn" disabled>After${dsIcon('right')}</button>`}</div>`; }
 function vWeekend(r) {
-  const sat = wkOkSat(r.q.get('w'));
+  const sat = r.q.get('w') ? wkOkSat(r.q.get('w')) : r.sub === 'edit' ? wkSat() : wkShown();
   if (r.id && WK_CENTRES.includes(r.id)) return r.sub === 'edit' ? vWeekendEdit(r.id, sat) : vWeekendOne(r.id, sat);
   const mine = USER && !GUEST ? WK_CENTRES.filter(c => wkWriter(USER, c)) : [];
-  const row = c => { const e = wkGet(c, sat); return `<a class="cyp-row cyp-row--link wkc" href="#/weekend/${c}?w=${sat}">${keyMark(c)}<span class="cyp-row__text"><b>${esc(CENTRE_LABEL[c])}</b><span>${e ? esc(wkSentLine(c, sat)) + ' · ' + wkCount(e) + ' activities' : 'No programme for this weekend'}</span></span>${wkTag(e, sat)}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`; };
+  const row = c => { const e = wkGet(c, sat), d = wkDraft(c, sat); return `<a class="cyp-row cyp-row--link wkc" href="#/weekend/${c}?w=${sat}">${keyMark(c)}<span class="cyp-row__text"><b>${esc(CENTRE_LABEL[c])}</b><span>${e ? esc(wkSentLine(c, sat)) + ' · ' + wkCountText(e) : d ? 'Draft saved by ' + esc(staffName(d.by)) + ', ' + esc(wkWhen(d)) : 'No programme for this weekend'}</span></span>${wkTag(e, sat, d)}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`; };
   const todo = mine.filter(c => !wkGet(c, sat));
-  return `<div class="top"><div><h1>Weekend programme</h1></div>${todo.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${todo.map(c => `<a class="btn pri" href="#/weekend/${c}/edit?w=${sat}">Write the programme${mine.length > 1 ? ' of ' + esc(CENTRE_LABEL[c]) : ''}</a>`).join('')}</div>` : ''}</div>
+  return `<div class="top"><div><h1>Weekend programme</h1></div>${todo.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${todo.map(c => `<a class="btn pri" href="#/weekend/${c}/edit?w=${sat}">${wkDraft(c, sat) ? 'Go on with the draft' : 'Write the programme'}${mine.length > 1 ? ' of ' + esc(CENTRE_LABEL[c]) : ''}</a>`).join('')}</div>` : ''}</div>
   ${wkPager(sat)}
   <section class="card" style="padding:0"><div class="cyp-rows">${WK_CENTRES.map(row).join('')}</div></section>`;
 }
@@ -6652,11 +6708,13 @@ function wkTable(rows) {
   return `<div class="tw"><table class="cyp-table otab wktab"><thead><tr>${WK_COLS.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td class="wka">${esc(r.a).replace(/\n/g, '<br>')}</td>${WK_COLS.slice(1).map(([k, l]) => `<td data-l="${l}">${esc(r[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function vWeekendOne(centre, sat) {
-  const e = wkGet(centre, sat), can = wkCan(centre), days = [sat, addDays(sat, 1)];
-  const head = `<div class="top"><div><h1 class="keyh">${keyMark(centre)}${esc(CENTRE_LABEL[centre])} · Weekend programme</h1><p class="lead">${esc(wkLabel(sat))}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/weekend?w=${sat}">Back</a>${e ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${sat}">Download in Word</button>` : ''}${can ? `<a class="btn${e ? '' : ' pri'}" href="#/weekend/${centre}/edit?w=${sat}">${e ? 'Change the programme' : 'Write the programme'}</a>` : ''}</div></div>`;
-  if (!e) return head + `<section class="card"><p class="empty">No programme sent for this weekend.</p></section>`;
-  return head + `<p class="sub wksent">${esc(wkSentLine(centre, sat))}. It is with the Education office and the Administration.</p>
-  ${days.map((d, i) => `<section class="card"><h2>${esc(wkDayLong(d))}</h2>${wkRows(e, i).length ? wkTable(wkRows(e, i)) : '<p class="empty">Nothing written for this day.</p>'}</section>`).join('')}`;
+  const e = wkGet(centre, sat), can = wkCan(centre), d = can ? wkDraft(centre, sat) : null, days = [sat, addDays(sat, 1)], show = e || d;
+  const head = `<div class="top"><div><h1 class="keyh">${keyMark(centre)}${esc(CENTRE_LABEL[centre])} · Weekend programme</h1><p class="lead">${esc(wkLabel(sat))}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/weekend?w=${sat}">Back</a>${e && wkCount(e) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${sat}">Download in Word</button>` : ''}${can ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/weekend/${centre}/edit?w=${sat}">${d ? 'Go on with the draft' : e ? 'Change the programme' : 'Write the programme'}</a>` : ''}</div></div>`;
+  if (!show) return head + `<section class="card"><p class="empty">No programme sent for this weekend.</p></section>`;
+  const x = d || e;
+  return head + (d ? `<div class="cyp-banner cyp-banner--warn wksent">${dsIcon('alert')}Draft saved by ${esc(staffName(d.by))}, ${esc(wkWhen(d))}. Not sent yet${e ? ': the Education office and the Administration still see the programme sent before' : ''}.</div>` : `<p class="sub wksent">${esc(wkSentLine(centre, sat))}. It is with the Education office and the Administration.</p>`) + `
+  ${x.file ? `<section class="card"><h2>File of the programme</h2><div style="margin-top:10px">${wkFileBtn(x)}</div></section>` : ''}
+  ${days.map((dd, i) => wkRows(x, i).length || !x.file ? `<section class="card"><h2>${esc(wkDayLong(dd))}</h2>${wkRows(x, i).length ? wkTable(wkRows(x, i)) : '<p class="empty">Nothing written for this day.</p>'}</section>` : '').join('')}`;
 }
 
 /* the form: one block for each day, one line for each activity. What is typed stays on the device until the programme is sent */
@@ -6665,7 +6723,7 @@ function wkDraftGet(key) { try { const d = JSON.parse(lsGet(WK_DRAFT) || 'null')
 function wkState(centre, sat) {
   const key = centre + '|' + sat; if (UI.wk && UI.wk.key === key) return UI.wk;
   const d = wkDraftGet(key); if (d) return (UI.wk = { key, days: d.days, from: d.from || '', back: 1 });
-  const e = wkGet(centre, sat); if (e) return (UI.wk = { key, days: [0, 1].map(i => wkRows(e, i).map(wkClean)), from: '' });
+  const e = wkDraft(centre, sat) || wkGet(centre, sat); if (e) return (UI.wk = { key, days: [0, 1].map(i => { const r = wkRows(e, i).map(wkClean); return r.length ? r : wkBlank(2); }), from: '', file: e.file || '', fileName: e.fileName || '' });
   const p = wkBefore(centre, sat); if (p) return (UI.wk = { key, days: [0, 1].map(i => wkRows(p, i).map(wkClean)), from: p.date });
   return (UI.wk = { key, days: [wkBlank(4), wkBlank(4)], from: '' });
 }
@@ -6675,12 +6733,14 @@ function wkRowHtml(r, di, n) {
 }
 function vWeekendEdit(centre, sat) {
   if (!wkCan(centre)) return vWeekendOne(centre, sat);
-  const st = wkState(centre, sat), days = [sat, addDays(sat, 1)], was = wkGet(centre, sat);
+  const st = wkState(centre, sat), days = [sat, addDays(sat, 1)], was = wkGet(centre, sat), dr = wkDraft(centre, sat);
   return `<div class="top"><div><h1 class="keyh">${keyMark(centre)}${esc(CENTRE_LABEL[centre])} · Weekend programme</h1><p class="lead">${esc(wkLabel(sat))}</p></div><a class="btn" href="#/weekend/${centre}?w=${sat}">Back</a></div>
-  ${st.from ? `<div class="note">Copied from the weekend of ${esc(wkLabel(st.from))}. Change what is different.</div>` : ''}
+  ${wkPager(sat)}
+  ${st.from ? `<div class="note">Copied from the weekend of ${esc(wkLabel(st.from))}. Change what is different.</div>` : dr ? `<div class="note">Draft saved by ${esc(staffName(dr.by))}, ${esc(wkWhen(dr))}. Not sent yet.</div>` : ''}
   <form data-form="weekend" class="wkform"><input type="hidden" name="centre" value="${centre}"><input type="hidden" name="sat" value="${sat}"><input type="hidden" name="rev" value="0">
   ${days.map((d, i) => `<section class="card wkday"><h2>${esc(wkDayLong(d))}</h2><div class="wkrows"><div class="wkhead" aria-hidden="true">${WK_COLS.map(([k, l]) => `<span>${l}</span>`).join('')}<span></span></div>${st.days[i].map((r, n) => wkRowHtml(r, i, n)).join('')}</div><button type="button" class="btn" data-wact="add" data-day="${i}">Add an activity</button></section>`).join('')}
-  <div class="wkend"><button class="btn pri">${was ? 'Send the changed programme' : 'Send the programme'}</button><span class="sub">Goes to the Education office and the Administration. The lines go in order of time.</span></div></form>`;
+  <section class="card wkfile"><h2>The programme as a file</h2><label class="f" style="margin-top:10px"><span>Word, PDF or photo, up to 3 MB</span><input class="in" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*" data-file="wk"><span class="hint" data-fileinfo="wk">${st.fileName ? 'Now: ' + esc(st.fileName) + '. A new file takes its place.' : 'The lines above can stay empty when the file has the programme.'}</span></label></section>
+  <div class="wkend"><button class="btn pri">${was ? 'Send the changed programme' : 'Send the programme'}</button><button type="button" class="btn" data-wact="draft">Save the draft</button><span class="sub">Send: it goes to the Education office and the Administration. Draft: only the supervisors of the centre see it.</span></div></form>`;
 }
 function wkRead() {
   const f = document.querySelector('form[data-form="weekend"]'); if (!f || !UI.wk) return null;
@@ -6693,22 +6753,28 @@ document.addEventListener('input', e => { if (e.target.closest && e.target.close
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-wact]'); if (!b) return; const act = b.dataset.wact;
   if (act === 'word') { e.preventDefault(); return wkWord(b.dataset.c, b.dataset.w); }
+  if (act === 'draft') { e.preventDefault(); const f = b.closest('form'); return wkSave(f.elements.centre.value, f.elements.sat.value, true); }
   if (act === 'add' || act === 'rm') { e.preventDefault(); if (!wkRead()) return; const di = Number(b.dataset.day), L = UI.wk.days[di];
     if (act === 'add') L.push(wkBlank(1)[0]); else { L.splice(Number(b.dataset.n), 1); if (!L.length) L.push(wkBlank(1)[0]); }
     wkDraftSave(); const y = window.scrollY; render(); window.scrollTo(0, y);
     if (act === 'add') { const rows = document.querySelectorAll('.wkrow[data-day="' + di + '"]'), last = rows[rows.length - 1]; if (last) { last.querySelector('textarea').focus(); } } }
 });
-FORMS.weekend = function (o) {
-  const centre = o.centre, sat = o.sat; if (!wkCan(centre)) return toast('Only the supervisor of the centre writes the programme');
+function wkSave(centre, sat, draft) {
+  if (!wkCan(centre)) return toast('Only the supervisors of the centre write the programme');
   const days = wkRead(); if (!days) return;
   const out = [];
   for (let i = 0; i < 2; i++) { const rows = days[i].map(wkClean).filter(r => WK_COLS.some(([k]) => r[k]));
     const bad = rows.findIndex(r => !r.a); if (bad >= 0) { toast('Write the activity on every line'); const el = [...document.querySelectorAll('.wkrow[data-day="' + i + '"] textarea')].find(x => !x.value.trim() && [...x.closest('.wkrow').querySelectorAll('input')].some(y => y.value.trim())); if (el) el.focus(); return; }
     out.push({ d: addDays(sat, i), rows: wkSort(rows) }); }
-  if (!out[0].rows.length && !out[1].rows.length) return toast('Write at least one activity');
-  S.events.push({ id: uid('e'), childId: '', type: 'Weekend programme', centre, ref: centre + '|' + sat, date: sat, day: today(), days: out, ts: Date.now(), by: USER.id });
-  UI.wk = null; lsSet(WK_DRAFT, null); save(); toast('Programme sent'); go('#/weekend/' + centre + '?w=' + sat);
-};
+  const picked = typeof FILE_PICK === 'object' && FILE_PICK.wk, had = UI.wk && UI.wk.file;
+  if (!out[0].rows.length && !out[1].rows.length && !picked && !had) return toast('Write at least one activity, or choose the file');
+  const rec = picked ? fileKeep('wk', '', 'Weekend programme') : null;
+  const e = { id: uid('e'), childId: '', type: 'Weekend programme', centre, ref: centre + '|' + sat, date: sat, day: today(), days: out, ts: Date.now(), by: USER.id };
+  if (rec) { e.file = rec.id; e.fileName = rec.name; } else if (had) { e.file = UI.wk.file; e.fileName = UI.wk.fileName || ''; }
+  if (draft) e.draft = 1;
+  S.events.push(e); UI.wk = null; lsSet(WK_DRAFT, null); save(); toast(draft ? 'Draft saved' : 'Programme sent'); go('#/weekend/' + centre + '?w=' + sat);
+}
+FORMS.weekend = function (o) { wkSave(o.centre, o.sat, false); };
 /* the Word file: the columns of the Minsundu template (date, activity, time, venue, staff, time in, time out), one table for each day */
 function wkWord(centre, sat) {
   const e = wkGet(centre, sat); if (!e) return;
@@ -6722,15 +6788,10 @@ function wkWord(centre, sat) {
 }
 /* Overview of the Education office and the Administration: the programme of the three centres for this weekend */
 function wkOfficeCard() {
-  const sat = wkSat();
-  const row = c => { const e = wkGet(c, sat), href = '#/weekend/' + c + '?w=' + sat; return `<tr class="cyp-tr--link" data-href="${href}"><td><span class="oreg">${placeSwatch(c)}${esc(CENTRE_LABEL[c])}</span></td><td>${wkTag(e, sat)}</td><td data-l="Activities">${e ? wkCount(e) : ''}</td><td>${e ? esc(wkSentLine(c, sat)) : ''}</td><td class="cyp-table__go"><a href="${href}" aria-label="Open the weekend programme of ${esc(CENTRE_LABEL[c])}">${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a></td></tr>`; };
+  const sat = wkShown();
+  const row = c => { const e = wkGet(c, sat), d = wkDraft(c, sat), href = '#/weekend/' + c + '?w=' + sat; return `<tr class="cyp-tr--link" data-href="${href}"><td><span class="oreg">${placeSwatch(c)}${esc(CENTRE_LABEL[c])}</span></td><td>${wkTag(e, sat, d)}</td><td data-l="Activities">${e ? (wkCount(e) || (e.file ? 'File' : '')) : ''}</td><td>${e ? esc(wkSentLine(c, sat)) : d ? 'Draft saved by ' + esc(staffName(d.by)) + ', ' + esc(wkWhen(d)) : ''}</td><td class="cyp-table__go"><a href="${href}" aria-label="Open the weekend programme of ${esc(CENTRE_LABEL[c])}">${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a></td></tr>`; };
   return `<section class="card ocard" id="wkoffice"><div class="ohead"><h2>Weekend programme · ${esc(wkLabel(sat))}</h2><a class="btn sm" href="#/weekend">Other weekends</a></div>
     <div class="tw"><table class="cyp-table otab"><thead><tr><th>Centre</th><th>Programme</th><th>Activities</th><th>Sent</th><th></th></tr></thead><tbody>${WK_CENTRES.map(row).join('')}</tbody></table></div></section>`;
-}
-/* Admin: who writes the programme of each centre */
-function wkAdminCard() {
-  const col = c => { const l = activeStaff().filter(s => staffAreas(s).includes(c)).sort((a, b) => a.name.localeCompare(b.name)); return `<div><p class="sec keyh" style="margin:0 0 6px">${keyMark(c)}${esc(CENTRE_LABEL[c])}</p><div class="checks wkwho">${l.map(s => { const sup = /supervisor|head of luigi/i.test(s.role || ''); return `<label><input type="checkbox" data-staff="prog" data-id="${esc(s.id)}"${sup || s.prog ? ' checked' : ''}${sup ? ' disabled' : ''}>${esc(s.name)}</label>`; }).join('') || '<span class="sub">Nobody works here yet.</span>'}</div></div>`; };
-  return `<section class="card" id="wkadmin"><h2>Weekend programme</h2><p class="sub">Who writes it. The supervisor of the centre always can.</p><div class="grid g3" style="align-items:start;margin-top:10px">${WK_CENTRES.map(col).join('')}</div></section>`;
 }
 
 /* ---------- Two files, one child (beta 1.9, 30/11/2026) ----------
@@ -7856,7 +7917,7 @@ async function syncLoad() {
   const d = JSON.parse(r.state), uidNow = USER && USER.id;
   if (!r.wasLocked && lockOn() && !window.CYP_SYNC) { const c = syncCfg(); delete c.enc; lsSet('cyp-sync', JSON.stringify(c)); }
   _NOSTAMP = true;
-  try { S = Object.assign(blankState(), d); mergeStaff(); S.meta.sync = freshMeta(r.seq || 0, r.gen); snapChildren(); save(); } finally { _NOSTAMP = false; }
+  try { S = Object.assign(blankState(), d); mergeStaff(); mergeSup(); S.meta.sync = freshMeta(r.seq || 0, r.gen); snapChildren(); save(); } finally { _NOSTAMP = false; }
   if (uidNow && !GUEST) USER = S.staff.find(s => s.id === uidNow && s.active) || null;
 }
 function softRender() { const el = document.activeElement; if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'checkbox' && el.type !== 'file') { UI.staleView = true; syncBadge(); return; } UI.staleView = false; render(); }
@@ -7882,8 +7943,9 @@ async function syncNow() {
         if (GUEST) return;
         if (send) { ackChanges(send, mark); if (Object.keys(r.assigned || {}).length) mergeIncoming({ format: 'cyp-edu-changes', idAssign: r.assigned, children: [] }, { sync: true }); SY.lastPush = Date.now(); }
         for (const it of r.items || []) { try { mergeIncoming(it.changes, { sync: true }); got++; } catch (e) { console.warn('change skipped', it.seq, e); } }
+        const moved = !!send || (r.items || []).length > 0 || r.seq !== (syncMeta().cursor || 0);
         syncMeta().cursor = r.seq; syncMeta().lastSync = Date.now();
-        snapChildren(); save();
+        snapChildren(); if (moved) save(); /* a round with nothing sent and nothing received does not save: a second window of the app would take the records again for nothing */
       } finally { _NOSTAMP = false; }
       more = !!r.more;
       if (USER && USER.admin && !more && pendingCount() === 0 && (r.last - (r.snapshotSeq || 0)) >= 150 && !SY.snapDone) { SY.snapDone = true; syncPost({ action: 'snapshot_put', seq: r.seq, state: sharedState() }).catch(() => { SY.snapDone = false; }); }
