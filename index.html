@@ -1802,6 +1802,13 @@ a.cyp-stat:active{background:var(--surface-soft)}
 @media (max-width:899.98px){.tgform .f,.tgform .btn{flex:1 1 100%}.tgacts .btn{flex:1 1 0}}
 @media (min-width:900px){.omonth{grid-template-columns:minmax(0,340px) minmax(0,1fr) 96px}}
 
+/* ===== beta 1.14 (1/12): Home on a phone, the work of today ===== */
+.tdrow{min-height:var(--bar-height);padding-left:0;padding-right:0;gap:var(--space-3)}.tdrow .cyp-tag{flex:none}.tdrow .cyp-row__text > span{color:var(--ink-muted)}
+.ocard > .cyp-rows:has(> .tdrow){border:0}.cyp-rows > .tdrow:last-child{border-bottom:0}.ocard:has(> .cyp-rows > .tdrow) > h2{margin:0 0 var(--space-1)}
+.tdtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
+.tdtiles .cyp-stat{padding:var(--space-3)}.tdtiles .cyp-stat__figure{font:var(--type-heading-1) var(--font-display)}
+.tdacts{display:grid;gap:var(--space-2)}.tdall{width:100%;margin-top:var(--space-3)}
+
 
 </style>
 </head>
@@ -1816,7 +1823,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.13';
+const VERSION = 'beta 1.14';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2666,6 +2673,7 @@ function sexSplit(list) { const m = list.filter(c => c.sex === 'M').length, f = 
 function sexText(list) { const x = sexSplit(list); return 'M ' + x.m + ' · F ' + x.f + (x.u ? ' · ? ' + x.u : ''); }
 function childrenLead(list) { return list.length + ' of ' + S.children.length + ' records shown: ' + sexText(list) + '.'; }
 function vHome(r) {
+  if (tdOn(r)) return vToday(r); /* beta 1.14: on a phone the Home is the work of today; ?all=1 gives this page */
   if (seesOverview() && S.children.length && r.q.get('v') !== 'centres') return vOffice(r);
   const m = r.q.get('m') || thisMonth();
   const filt = r.q.get('f') || 'all';
@@ -7901,6 +7909,73 @@ function homeTiles() {
   return `<div class="otiles htiles">${out.slice(0, 3).join('')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-oact]'); if (!b) return; if (b.dataset.oact === 'qall') { UI.oqAll = true; render(); } });
+/* ---------- Home on a phone (beta 1.14, the owner, 1/12): the work of today on one screen ----------
+   A computer keeps the Home for planning and overview. A phone opens on what is done standing in the yard or in the canteen:
+   the registers of the day with their state, the record the section writes every day, the lines of the To do that cannot wait (five at most),
+   and "See everything", which opens the Home as it is on a computer. The Education office gets its four numbers and what waits for a decision. */
+function tdDay() { return new Date(today() + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+function tdGo() { return dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go'); }
+function tdRow(disc, title, detail, href, tag) { return `<a class="cyp-row cyp-row--link tdrow" href="${href}">${disc || ''}<span class="cyp-row__text"><b>${esc(title)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}</span>${tag || ''}${tdGo()}</a>`; }
+/* the registers of the centres where the person works, with what is still to mark today */
+function tdRegs() {
+  const a = staffAreas(USER), t = today();
+  return officeRegs(t).filter(x => a.includes('Luigi') && x.cat === 'luigi' || a.includes('Minsundu') && x.cat === 'minsundu' || a.includes('Nkwazi') && (x.cat === 'nkwazi' || x.cat === 'community-school'))
+    .map(x => { const left = x.n == null ? null : x.n - x.marked; return tdRow(catDisc(x.cat), x.label, x.n == null ? (x.marked ? x.marked + ' on the sheet of today' : 'No sheet for today yet') : x.marked ? x.present + ' present · ' + (left ? left + ' still to mark' : 'all marked') : x.n + ' to mark', x.href, x.marked && !left ? officeTag('ok', 'Taken') : x.marked ? officeTag('warn', 'Started') : officeTag('warn', 'Not yet')); });
+}
+/* what the sections and the coaches write every day */
+function tdWrites() {
+  const a = staffAreas(USER), m = thisMonth(), { a: ma, b: mb } = monthCtx(m), mon = fmtMonth(m).split(' ')[0], out = [];
+  const plan = team => { const pl = planFor(m, team); return pl.length ? pl.filter(p => planStatus(p).k === 'done').length + ' of ' + pl.length + ' visits of the plan of ' + mon + ' done' : 'No plan of visits for ' + mon + ' yet'; };
+  if (a.includes('Sports')) out.push(tdRow(secDisc('Sports') || pinDisc(''), 'Attendance of the trainings', 'Sports and VET training: mark who came', '#/activities'), tdRow(secDisc('Sports') || pinDisc(''), 'Players', 'Profiles by sport and group', '#/players'));
+  if (a.includes('Family')) out.push(tdRow(secDisc('Family Section'), 'Record a home visit', plan('Family'), '#/visit/new'));
+  if (a.includes('School')) out.push(tdRow(secDisc('School Section'), 'Record a school visit', plan('School'), '#/schoolvisit'));
+  if (a.includes('Counseling')) out.push(tdRow(secDisc('Counselling'), 'Record a counselling session', S.sessions.filter(s => inRange(s.date, ma, mb)).length + ' sessions in ' + mon, '#/counseling'));
+  return out;
+}
+/* for the person: tasks still open, priority activities of the week not marked yet */
+function tdMine() {
+  const out = [], tasks = taskOpenFor(USER), late = tasks.filter(taskLate).length, mon = wpMon();
+  if (tasks.length) out.push(tdRow(`<span class="oqn ${late ? 'red' : 'orange'}">${tasks.length}</span>`, tasks.length === 1 ? 'task for you' : 'tasks for you', late ? late + ' late' : 'None late', '#/tasks'));
+  for (const c of WK_UNITS) { const e = wpGet(c, mon); if (!e) continue; const M = wpMarks(e.ref), open = wpTop(e).filter(x => x.who === USER.id && !M[x.id]); if (open.length) out.push(tdRow(`<span class="oqn orange">${open.length}</span>`, (open.length === 1 ? 'priority activity' : 'priority activities') + ' of the week for you', wkLabel(c) + ': ' + open[0].w, `#/week/${c}?w=${mon}`)); }
+  return out;
+}
+/* the lines of the To do of the person's own sections: red first, then orange */
+function tdUrgent() {
+  const mine = staffAreas(USER), own = c => mine.includes(c.k) || (mine.includes('Sports') && CENTRES.includes(c.k)), out = [];
+  for (const c of overviewData()) if (own(c)) for (const l of c.lines) if (l.lvl === 'red' || l.lvl === 'orange') out.push(Object.assign({ sec: c.title }, l));
+  return out.sort((x, y) => (y.lvl === 'red') - (x.lvl === 'red'));
+}
+function tdLine(x) { return `<a class="cyp-row cyp-row--link tdrow oq" href="${x.href}"><span class="oqn ${x.lvl}">${x.n === '' || x.n === '!' || x.n == null ? officeIcon('warn') : esc(x.n)}</span><span class="cyp-row__text"><b>${esc(x.text)}</b>${x.sec ? `<span>${esc(x.sec)}</span>` : ''}</span>${tdGo()}</a>`; }
+function tdOn(r) { return isPhone() && !!USER && !GUEST && S.children.length > 0 && r.path === 'home' && !['all', 'v', 'm', 'f'].some(k => r.q.get(k) != null); }
+function vToday(r) {
+  const more = `<a class="btn" href="#/home?all=1">See everything</a>`;
+  if (seesOverview()) {
+    const t = today(), regs = officeRegs(t), W = officeWeek(), queue = officeQueue(), late = W.open.filter(taskLate).length, wait = S.visits.filter(v => visitState(v) === 'wait').length;
+    const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span>${statGo()}</a>`;
+    return `<div class="top otop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1 class="keyh">${USER.admin || isSite() ? secDisc('Education office') + 'Education office' : secDisc('Administration') + 'Overview'}</h1></div></div>
+    <div class="tdtiles" id="tdtiles">
+      ${tile('Open files', S.children.filter(c => c.status !== 'Closed').length.toLocaleString('en-GB'), 'Children', '#/children')}
+      ${tile('Present today', regs.reduce((s, x) => s + x.present, 0).toLocaleString('en-GB'), regs.filter(x => x.marked).length + ' of ' + regs.length + ' registers', '#/attendance')}
+      ${tile('To validate', String(wait), wait === 1 ? 'Visit' : 'Visits', '#/visits?vtab=check')}
+      ${tile('Tasks open', String(W.open.length), late ? late + ' late' : 'None late', '#/tasks?v=all')}
+    </div>
+    <section class="card ocard" id="tdqueue"><div class="ohead"><h2>Waiting for a decision</h2><span class="cyp-tag${queue.length ? ' cyp-tag--warn' : ' cyp-tag--ok'}">${queue.length ? queue.length + (queue.length === 1 ? ' line' : ' lines') : 'Nothing open'}</span></div>
+      ${queue.length ? `<div class="cyp-rows oqlist">${queue.slice(0, 5).map(tdLine).join('')}</div>` : '<p class="onone">Nothing is late in any section.</p>'}
+      ${queue.length > 5 ? `<a class="btn tdall" href="#/pending">All ${queue.length} lines, section by section</a>` : ''}</section>
+    <div class="tdacts"><a class="btn pri" href="#/tasks/new">Give a task</a>${more}</div>`;
+  }
+  const regs = tdRegs(), writes = tdWrites(), mine = tdMine(), urgent = tdUrgent();
+  /* the people of a section or of Sports start from their own record, the people of a centre from its registers */
+  const own = ['Family', 'School', 'Counseling', 'Sports'].includes(mainFlag(USER));
+  const regBox = regs.length ? `<section class="card ocard" id="tdregs"><h2>Registers of today</h2><div class="cyp-rows">${regs.join('')}</div></section>` : '', writeBox = writes.length ? `<section class="card ocard" id="tdwrites"><h2>${regs.length && !own ? 'Also today' : 'Your work of today'}</h2><div class="cyp-rows">${writes.join('')}</div></section>` : '';
+  return `<div class="top"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1>Today</h1></div></div>
+  ${own ? writeBox + regBox : regBox + writeBox}
+  ${!regs.length && !writes.length ? `<section class="card ocard" id="tdnone"><h2>Your work of today</h2><p class="onone">No centre or section is set for you yet. The Education office sets it in Admin.</p></section>` : ''}
+  <section class="card ocard" id="tdurgent"><div class="ohead"><h2>To do first</h2><span class="cyp-tag${urgent.length + mine.length ? ' cyp-tag--warn' : ' cyp-tag--ok'}">${urgent.length + mine.length ? urgent.length + mine.length + (urgent.length + mine.length === 1 ? ' line' : ' lines') : 'Nothing open'}</span></div>
+    ${urgent.length + mine.length ? `<div class="cyp-rows oqlist">${mine.concat(urgent.map(tdLine)).slice(0, 5).join('')}</div>` : '<p class="onone">Nothing is late in your sections.</p>'}
+    ${urgent.length + mine.length > 5 ? `<a class="btn tdall" href="#/pending">All ${urgent.length + mine.length} lines</a>` : ''}</section>
+  <div class="tdacts">${more}</div>`;
+}
 /* ---------- Interactive report: the InteractiveReport of the CYP design system ----------
    A cover on the blue ground, then one chapter on the screen at a time. Chapters in a row on blue (number and name on a computer, the number on a phone).
    At the bottom Back and the primary button "Next: name of the next chapter" (also the keyboard arrows, and a swipe on a phone).
