@@ -1738,6 +1738,70 @@ a.wpcard:hover{border-color:var(--blue);border-top-color:var(--c)}
 @media (max-width:599.98px){.spaw-f{grid-template-columns:1fr 1fr}.spaw-f>span:first-child{display:none}.spaw-f .spaw-l{grid-column:1/-1;margin-top:var(--space-2)}
   .spts-f{grid-template-columns:96px minmax(0,1fr)}.spts-f>span:first-child{display:none}.spts-f .spaw-l{grid-column:1/-1;margin-top:var(--space-2)}.spscore{min-width:56px}}
 
+/* ===== beta 1.13 (1/12): rhythm, feedback, motion ===== */
+/* small text keeps a line height in proportion to its size; before, every small line inherited the 24px of the body text */
+html,body{line-height:1.5}
+.stile small,.tile span,.foot{line-height:1.4}
+/* a tile that opens a list ends with chevron-right, like a row, and answers to the press */
+a.cyp-stat{grid-template-columns:minmax(0,1fr) auto;-webkit-tap-highlight-color:transparent}
+a.cyp-stat > .cyp-stat__label{grid-area:1/1/2/3}a.cyp-stat > .cyp-stat__figure{grid-area:2/1}a.cyp-stat > .cyp-stat__note{grid-area:3/1/4/3}
+a.cyp-stat > .cyp-go{grid-area:2/2;align-self:center;color:var(--blue)}
+a.cyp-stat:active{background:var(--surface-soft)}
+/* Admin: the state of a person is a tag, the change is a button beside it */
+.sstat{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+/* a closed box of one line does not keep the padding of a full card */
+.main details.card:not([open]){padding-top:var(--space-1);padding-bottom:var(--space-1)}
+/* messages after an action: one pile at the bottom; green with a check for saved, red with the alert sign for refused */
+#toasts{position:fixed;left:50%;bottom:var(--space-6);transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);width:max-content;max-width:calc(100vw - var(--space-6));pointer-events:none}
+.toast{position:static;transform:none;display:flex;align-items:center;gap:var(--space-2);background:var(--ink);color:var(--on-dark);padding:var(--space-3) var(--space-4);border-radius:var(--radius-control);font:var(--type-body-strong) var(--font-text);box-shadow:var(--shadow-card);text-align:left;animation:cyp-sheet-rise var(--motion-sheet) var(--ease-enter) both}
+.toast .cyp-icon{flex:none;width:20px;height:20px}
+.toast--ok{background:var(--ok)}.toast--no{background:var(--danger)}
+.toast--out{animation:toast-out var(--motion-state) linear both}
+@keyframes toast-out{to{opacity:0}}
+/* the Ask panel rises like a Sheet */
+#askpanel{animation:cyp-sheet-rise var(--motion-sheet) var(--ease-enter) both}
+/* the marker of the open page is drawn apart from the item, so it can slide from the item that was open (motion-tab) */
+.nav a{position:relative}
+.nav a.on{border-bottom-color:transparent}.nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--yellow);transform-origin:left center}
+.nav-slide::after{animation:nav-slide var(--motion-tab) var(--ease-enter) both}
+@keyframes nav-slide{from{transform:translateX(var(--nav-dx,0)) scaleX(var(--nav-sx,1))}}
+@media (max-width:899.98px){
+  .mnav a.on{border-top-color:transparent}.mnav a.on::after{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:var(--blue);transform-origin:left center}
+  /* choices on one bar: cells of the same width, three to a row; four make two rows of two */
+  .seg:where(:not(.segg,.segp,.ctabs,.dayseg))>:is(a,button){flex:1 1 30%}
+  .seg:where(:not(.segg,.segp,.ctabs,.dayseg)):has(>:nth-child(4):last-child)>:is(a,button){flex-basis:45%}
+  #toasts{left:var(--space-3);right:var(--space-3);transform:none;width:auto;max-width:none;align-items:stretch;bottom:calc(var(--bar-height) + var(--space-4) + env(safe-area-inset-bottom))}
+  /* the Ask button leaves the screen while the page scrolls down and comes back when it scrolls up: it never sits on the row being read or marked */
+  .askbtn{transition:transform var(--motion-sheet) var(--ease-enter)}
+  .ask-away .askbtn:not(:focus-visible){transform:translateY(calc(var(--bar-height) + var(--space-12) + var(--touch-min)))}
+}
+@media print{#toasts{display:none}}
+@media (max-width:899.98px){
+  /* Luigi, the three sheets of the day: the three numbers stand on one line also when a name takes two lines */
+  .tile.lsheet .key{min-height:calc(2 * 1.4em);align-items:flex-start;line-height:1.4}.tile.lsheet .key .sw{margin-top:.3em}
+}
+@media (max-width:599.98px){
+  /* weekly plan, a priority activity: the words keep the width of the row, Done and Not done go under them and share it */
+  .wptrow .cyp-row__text{flex:1 1 calc(100% - var(--space-8) - var(--space-3))}.wptrow .wpbtns{display:flex;flex:1 1 100%}.wptrow .wpbtns .btn{flex:1 1 0}
+}
+/* Children on a phone: the name and the ID keep their own lines; centre and status start under them in every row */
+@media (max-width:899.98px){#childTable td:nth-child(3){display:block}}
+/* Home, "Plans and progress": the label belongs to the table under it, not to the card above */
+.sec + .homeprog{margin-top:0}.main section.card + section:has(> .sec:first-child){margin-top:var(--space-6)}
+/* five choices or five tiles make one row on a computer; on a phone the fifth takes the width of the row instead of leaving a hole */
+@media (min-width:900px){.vtabs:has(>:nth-child(5):last-child),.grid.g4:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:899.98px){.vtabs:has(>:nth-child(odd):last-child)>:last-child{grid-column:1/-1}}
+/* speed on a phone: in a long list the rows outside the screen are not laid out until they come near it (registers, Children, Players) */
+@media (max-width:899.98px){.qrow.cyp-row{content-visibility:auto;contain-intrinsic-size:auto 93px}#childTable tbody tr{content-visibility:auto;contain-intrinsic-size:auto 100px}.pgrid > .pcard{content-visibility:auto;contain-intrinsic-size:auto 200px}}
+/* a register row keeps its touch areas inside itself: the 44px area of the tag "Not marked" grows upwards, over the line of details, and no longer reaches into the next row */
+@media (pointer:coarse){.qrow .cyp-tag--button::after{inset:-18px -4px -4px}}
+/* target of the month (beta 1.13): the state on one line, the number and its button on the next */
+.tgcard h2{margin:0 0 var(--space-3)}.tgline{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:0 0 var(--space-3)}.tgline b{font:var(--type-heading-3) var(--font-display)}
+.tgform{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-3);max-width:none!important}.tgform .f{flex:0 1 260px}.tgacts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.tgcard .sub{margin:var(--space-2) 0 0}.tgmore > summary{margin:0}
+@media (max-width:899.98px){.tgform .f,.tgform .btn{flex:1 1 100%}.tgacts .btn{flex:1 1 0}}
+@media (min-width:900px){.omonth{grid-template-columns:minmax(0,340px) minmax(0,1fr) 96px}}
+
 
 </style>
 </head>
@@ -1752,7 +1816,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.12';
+const VERSION = 'beta 1.13';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -1815,7 +1879,12 @@ document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') r
 /* rows that open a record (lists of children, tables of Home) are reached with the keyboard too: Tab, then Enter (beta 1.12, web interface guidelines) */
 document.addEventListener('keydown', e => { const tr = e.target.closest && e.target.closest('tr[data-href]'); if (tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(tr.dataset.href); } });
 new MutationObserver(() => { for (const tr of document.querySelectorAll('tr[data-href]:not([tabindex])')) { tr.tabIndex = 0; tr.setAttribute('role', 'link'); } }).observe(document.documentElement, { childList: true, subtree: true });
-function toast(msg, kind) { if (kind === 'ok') vib([90, 70, 90]); else if (kind === 'no') vib(400); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', kind === 'no' ? 'alert' : 'status'); t.setAttribute('aria-live', kind === 'no' ? 'assertive' : 'polite'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+/* a message after an action. Saved: check, two short vibrations. Refused: alert, one long vibration, and it stays longer. Messages pile up in one place and do not cover each other (beta 1.13) */
+function toast(msg, kind) { if (kind === 'ok') vib([90, 70, 90]); else if (kind === 'no') vib(400);
+  let box = document.getElementById('toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; document.body.appendChild(box); }
+  const t = document.createElement('div'); t.className = 'toast' + (kind ? ' toast--' + kind : ''); t.setAttribute('role', kind === 'no' ? 'alert' : 'status'); t.setAttribute('aria-live', kind === 'no' ? 'assertive' : 'polite');
+  if (kind && typeof dsIcon === 'function') t.innerHTML = dsIcon(kind === 'ok' ? 'check' : 'alert'); t.appendChild(document.createTextNode(msg)); box.appendChild(t);
+  setTimeout(() => { t.classList.add('toast--out'); setTimeout(() => t.remove(), 180); }, kind === 'no' ? 4200 : 2600); }
 
 /* ---------- storage (IndexedDB, fallback memory) ---------- */
 const IS_DEMO = typeof DEMO_STATE !== 'undefined';
@@ -1858,6 +1927,7 @@ async function loadState() {
 }
 let saveTimer = null;
 function save() {
+  memoDrop();
   if (GUEST) return;
   stampChanges();
   clearTimeout(saveTimer);
@@ -1988,7 +2058,13 @@ function issuesOf(c) {
 }
 
 /* ---------- pending ---------- */
-function pendingData() {
+/* beta 1.13, speed: a page asks for these lists three or four times while it is drawn (menu number, To do, the notes above a register). They are counted once per drawing.
+   The kept result is dropped when a page starts to draw, when something is saved, and at the end of the piece of work in progress, so it never outlives a change of the records. */
+var _PD = null, _RV = null;
+function memoDrop() { _PD = null; _RV = null; }
+function memoKeep() { if (!memoKeep.on) { memoKeep.on = true; Promise.resolve().then(() => { memoKeep.on = false; memoDrop(); }); } }
+function pendingData() { if (_PD) return _PD; memoKeep(); return _PD = pendingData0(); }
+function pendingData0() {
   const t = today();
   const due = [], never = [];
   for (const c of S.children) {
@@ -2417,7 +2493,7 @@ const REPORTS = {
         ['FML 4', 'Children visited under Nkwazi', kids.filter(c => c.section === 'Nkwazi')], ['FML 5', 'Children under Minsundu', kids.filter(c => c.section === 'UCC' || c.section === 'Youth')],
         ['FML 6', 'Children reintegrated', reint], ['FML 7', 'Non-resident children visited', kids.filter(c => !sleepsHere(c) && c.section !== 'Nkwazi')], ['FML 8', 'Children traced and assessed', traced]
       ].map(r => [r[0], r[1], sexCols(r[2]), r[2]]);
-      const target = Number((S.settings.targets[m] || {}).homeVisits) || 0;
+      const target = targetOf(m, 'homeVisits');
       const ok = vs.filter(v => v.successful !== 'No').length;
       rows.push(['', 'Visits made (target ' + (target || 'not set') + ')', [null, null, vs.length], null]);
       if (vsRec.length !== vs.length) rows.push(['', 'Visits recorded, not validated yet', [null, null, vsRec.length - vs.length], null]);
@@ -2439,7 +2515,7 @@ const REPORTS = {
       const comN = c => dayType(c) === 'Nkwazi community school', comM = c => dayType(c) === LITERACY;
       const svRec = S.visits.filter(v => v.purpose === 'School visit' && inRange(v.date, a, b)), sv = svRec.filter(visitCounts);
       const seen = distinctChildren(sv.map(v => v.childId));
-      const t = S.settings.targets[m] || {}, priv = act.filter(c => dayType(c) === 'Private school');
+      const priv = act.filter(c => dayType(c) === 'Private school');
       const rows = [
         ['SCH 1', 'Total number of children worked with this month', seen],
         ['SCH 2', 'Number of children in community school under Nkwazi', act.filter(comN)],
@@ -2459,7 +2535,7 @@ const REPORTS = {
       if (priv.length) rows.push(['', 'In private school (not in the section template)', priv]);
       rows.push(['', 'Under ABA (distance adoption)', act.filter(isAba)], ['', 'Under ABA, visited at school this month', seen.filter(isAba)]);
       const out = rows.map(r => [r[0], r[1], sx(r[2]), r[2]]);
-      out.push(['', 'School Monitoring Forms filled (target ' + (Number(t.schoolVisits) || 'not set') + ')', [null, null, null, sv.length], null]);
+      out.push(['', 'School Monitoring Forms filled (target ' + (targetOf(m, 'schoolVisits') || 'not set') + ')', [null, null, null, sv.length], null]);
       out.push(['', 'School visits (a school on a day)', [null, null, null, uniq(sv.map(v => v.date + '|' + visitSchool(v).toLowerCase())).length], null]);
       if (svRec.length !== sv.length) out.push(['', 'Forms recorded, not validated yet', [null, null, null, svRec.length - sv.length], null]);
       out.push(['', 'Schools visited', [null, null, null, uniq(sv.map(v => visitSchool(v).toLowerCase()).filter(Boolean)).length], null]);
@@ -2612,8 +2688,7 @@ function vHome(r) {
   const vs = S.visits.filter(v => inRange(v.date, a, b) && visitTeam(v) === 'Family' && visitCounts(v));
   const lvs = S.visits.filter(v => inRange(v.date, a, b) && visitTeam(v) === 'Luigi' && visitCounts(v));
   const sv = S.visits.filter(v => inRange(v.date, a, b) && v.purpose === 'School visit' && visitCounts(v));
-  const t = S.settings.targets[m] || {};
-  const tv = Number(t.homeVisits) || 0, ts = Number(t.schoolVisits) || 0;
+  const tv = targetOf(m, 'homeVisits'), ts = targetOf(m, 'schoolVisits');
   const done = vs.length;
   const ofp = p => vs.filter(v => v.purpose === p).length;
   const inSchool = S.children.filter(c => isCurrent(c) && c.schoolType && c.schoolType !== 'Not in school').length;
@@ -2652,7 +2727,7 @@ function vHome(r) {
     <p class="sub" style="margin:10px 0 0"></p>
   </section>
   <section><p class="sec">Plans and progress in ${esc(fmtMonth(m))}</p>
-  ${(() => { const rows = [['Family Section', 'Home visits', done, tv], ['School Section', 'School visits', sv.length, ts]], pc = x => x[3] ? Math.round(100 * x[2] / x[3]) : 0, note = USER.admin ? '<p class="sub" style="margin:8px 0 0">Targets are set in Admin, "Targets of the month".</p>' : '';
+  ${(() => { const rows = [['Family Section', 'Home visits', done, tv], ['School Section', 'School visits', sv.length, ts]], pc = x => x[3] ? Math.round(100 * x[2] / x[3]) : 0, note = '<p class="sub" style="margin:8px 0 0">Each section proposes its target in Monitoring. The Education office accepts it or sends it back.</p>';
     return `<div class="cyp-progress cyp-c-blue homeprog ds-pc"><div class="cyp-progress__row cyp-progress__row--head"><span>Section</span><span></span><span>%</span><span>Done</span><span>Target</span></div>
     ${rows.map(x => `<div class="cyp-progress__row cyp-c-blue"><span class="cyp-progress__label">${secDisc(x[0])}<span><b>${x[0]}</b><small>${x[1]}</small></span></span>${x[3] ? `<span class="cyp-bar"><i style="width:${Math.min(100, pc(x))}%"></i></span>` : '<span></span>'}<span>${x[3] ? pc(x) + '%' : ''}</span><span>${x[2]}</span><span>${x[3] || 'Not set'}</span></div>`).join('')}${note}</div>
     <div class="cyp-card ds-ph">${rows.map(x => rows.every(y => y[3]) ? `<div class="cyp-prow cyp-c-blue"><div class="cyp-prow__head">${secDisc(x[0])}<span class="cyp-prow__name">${x[0]}</span><span class="cyp-prow__pct">${pc(x)}%</span></div><span class="cyp-bar"><i style="width:${Math.min(100, pc(x))}%"></i></span><div class="cyp-prow__figs"><span>${x[2]} ${x[1].toLowerCase()}</span><span>of ${x[3]}</span></div></div>` : `<div class="cyp-prow cyp-prow--count cyp-c-blue"><div class="cyp-prow__head">${secDisc(x[0])}<span class="cyp-prow__name">${x[0]}</span><span class="cyp-prow__pct">${x[2]}</span></div><div class="cyp-prow__figs"><span>${x[1].toLowerCase()}, no target set</span></div></div>`).join('')}${note}</div>`; })()}
@@ -3025,6 +3100,7 @@ function vVisits(r) {
   return `<div class="top"><div><h1>Monitoring</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap">${tab === 'done' ? monthPicker(m) : ''}<a class="btn" href="#/referrals${TEAM_KEYS.includes(team) ? '?to=' + team : ''}">Referrals${referOpen(TEAM_KEYS.includes(team) ? team : '').length ? ' · ' + referOpen(TEAM_KEYS.includes(team) ? team : '').length : ''}</a>${team === 'School' ? '<a class="btn pri" href="#/schoolvisit">Record a school visit</a>' : `<a class="btn pri" href="#/visit/new?t=${team}">Record a visit</a>`}</div></div>
   ${visitChooser(q, m)}
   ${team === 'School' ? schoolSpot() : ''}
+  ${tgCard(team, m)}
   <div class="vtabs" id="vtabs" role="tablist">${tabs.map(([k, l, n]) => `<a href="#" role="tab" data-q="vtab=${k === 'done' ? '' : k}&all=&lall=" class="${tab === k ? 'on' : ''}">${l}${n !== '' ? ` <span class="n">${n}</span>` : ''}</a>`).join('')}</div>
   ${body}`;
 }
@@ -3169,7 +3245,7 @@ function vHistory(r) {
 function vStaff(r) {
   if (!canAdminPage()) return `<h1>Admin</h1><p>Only the Education office and the site admins see this page.</p>`;
   if (r.id === 'data') return isSite() ? vData() : `<h1>Data</h1><p>Only the site admins see this page.</p>`;
-  return `<div class="top"><div><h1>Admin</h1><p class="lead">Who works where.</p></div>${isSite() ? '<a class="btn" href="#/staff/data">Data: import, backup, export</a>' : ''}</div>
+  return `<div class="top"><div><h1>Admin</h1><p class="lead">Who works where. Every change is saved at once: there is no Save button to press.</p></div>${isSite() ? '<a class="btn" href="#/staff/data">Data: import, backup, export</a>' : ''}</div>
   <section class="card" style="padding:6px 8px">${staffTable()}</section>
   <p class="sub" style="margin:0">Tick the areas where each person works.</p>
   <div class="grid g2" style="align-items:start">
@@ -3182,8 +3258,8 @@ function vStaff(r) {
     <div class="fs">${field('New PIN (4 to 8 digits)', 'pin', '', 'text', { attrs: ' inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="off"', req: true })}</div><button class="btn" style="margin-top:12px">Change the PIN</button></form>`}
   <form class="card" data-form="settings"><h2>Home visit frequency</h2><p class="sub">Days between two home visits.</p>
     <div class="fs">${field('Residents', 'Resident', S.settings.interval.Resident, 'number')}${field('Non-residents', 'Non-resident', S.settings.interval['Non-resident'], 'number')}${field('Reintegrated, in follow-up', 'Follow-up', S.settings.interval['Follow-up'], 'number')}</div><button class="btn" style="margin-top:12px">Save</button></form>
-  <section class="card"><h2>Targets of the month</h2><p class="sub">${esc(fmtMonth(thisMonth()))}. They show in Home, "Plans and progress".</p>
-    ${[['homeVisits', 'Home visits, Family Section'], ['schoolVisits', 'School visits, School Section']].map(([k, l]) => `<form data-form="target" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px;flex-wrap:wrap"><input type="hidden" name="m" value="${thisMonth()}"><input type="hidden" name="k" value="${k}"><label class="f" style="flex:1 1 220px"><span>${l}</span><input class="in" type="number" min="0" inputmode="numeric" name="v" value="${(S.settings.targets[thisMonth()] || {})[k] || ''}"></label><button class="btn">Set the target</button></form>`).join('')}</section>
+  <section class="card" id="tgadmin"><h2>Targets of the month</h2><p class="sub">${esc(fmtMonth(thisMonth()))}. The section proposes its target in Monitoring; the Education office accepts it or sends it back.</p>
+    <div class="cyp-rows">${Object.keys(TG).map(k => { const st = tgState(k, thisMonth()); return `<a class="cyp-row cyp-row--link" href="#/visits?vt=${TG[k].team}&m=${thisMonth()}&go=tgcard">${secDisc(TG[k].sec)}<span class="cyp-row__text"><b>${TG[k].sec}</b><span>${st.wait ? (Number(st.wait.v) || 0) + ' ' + TG[k].what + ' proposed by ' + esc(staffName(st.wait.by)) + ': accept or send back' : st.back ? 'Sent back: ' + esc(st.back.note || '') : st.v ? st.v + ' ' + TG[k].what + ', accepted' : 'No target yet'}</span></span>${st.wait ? '<span class="cyp-tag cyp-tag--warn">To decide</span>' : ''}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`; }).join('')}</div></section>
   <form class="card" data-form="absence"><h2>Absences</h2><p class="sub">First number: alert. Second number: review the status of the child.</p>
     <div class="fs">${field('Alert after this many days absent in a row', 'alert', absSet().alert, 'number', { attrs: ' min="1"' })}${field('Review the status after this many days without coming', 'review', absSet().review, 'number', { attrs: ' min="2"' })}</div><button class="btn" style="margin-top:12px">Save</button></form>`;
 }
@@ -3254,6 +3330,16 @@ function vHelp() {
 /* ---------- files to review for closure ---------- */
 const RX_STRONG = /(opted to get married|(he|has|is now) (got )?married|a married man|does ?n'?t come to the cent|doesnt come to the cent|no longer (comes|attends|coming)|discharge lett|is a teacher|working as a|currently working|currentyly working|ran away from the cent)/i;
 const RX_MEDIUM = /(left the cent|done with school|completed (his )?(grade ?12|school)|stop+ed (school|attending|going|coming))/i;
+/* what reviewSignals needs from the registers and the visits, read once for all children (beta 1.13): the register days of the last 30 days by residence,
+   and who was visited in the last 180 days or present in the last 60. Same tests as when each child read the registers again. */
+function reviewIndex() {
+  if (_RV) return _RV; memoKeep();
+  const t = today(), d30 = Object.keys(S.attendance).filter(d => daysBetween(d, t) <= 30 && daysBetween(d, t) >= 0), byRes = new Map();
+  const days = res => { if (!byRes.has(res)) byRes.set(res, d30.filter(d => Object.keys(S.attendance[d]).some(id => { const k = child(id); return k && k.residence === res; }))); return byRes.get(res); };
+  const seen = new Set(); for (const v of S.visits) if (daysBetween(v.date, t) < 180) seen.add(String(v.childId));
+  for (const [d, o] of Object.entries(S.attendance)) if (daysBetween(d, t) < 60) for (const id in o) if (o[id] === 'P') seen.add(String(id));
+  return _RV = { days, seen };
+}
 function reviewSignals(c) {
   if (!(isCurrent(c))) return { score: 0, why: [], strong: false };
   if (c.reviewKeep) return { score: 0, why: [], strong: false };
@@ -3265,10 +3351,10 @@ function reviewSignals(c) {
   if (c.entryDate && c.entryDate < '2020-01-01') { score += 1; why.push('In the programme since ' + c.entryDate.slice(0, 4)); }
   const age = curAge(c); if (age !== '' && age >= 21) { score += 1; why.push('Age ' + age); }
   if (c.section === 'UCC' || c.section === 'Youth') {
-    const days = Object.keys(S.attendance).filter(d => daysBetween(d, today()) <= 30 && daysBetween(d, today()) >= 0 && Object.keys(S.attendance[d]).some(id => { const k = child(id); return k && k.residence === c.residence; }));
+    const days = reviewIndex().days(c.residence);
     if (days.length >= 5 && !days.some(d => ['P', 'H', 'B'].includes(S.attendance[d][c.id]))) { score += 2; why.push('Not present on any of the ' + days.length + ' attendance days recorded in the last 30 days'); }
   }
-  const recent = S.visits.some(v => String(v.childId) === String(c.id) && daysBetween(v.date, today()) < 180) || Object.entries(S.attendance).some(([d, o]) => o[c.id] === 'P' && daysBetween(d, today()) < 60);
+  const recent = reviewIndex().seen.has(String(c.id));
   if (recent) return { score: 0, why: [], strong: false };
   if (!strong && score < 2) return { score: 0, why, strong };
   return { score, why, strong };
@@ -3330,7 +3416,7 @@ const XL = {
 };
 
 /* ---------- render ---------- */
-function render() { _SI = null; if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save();
+function render() { _SI = null; memoDrop(); if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save();
   const app = $('#app');
   if (!USER) { app.innerHTML = vLogin(); linkKeep(true); return; }
   const r = route();
@@ -3458,7 +3544,6 @@ const FORMS = {
     S.sessions.push({ id: uid('c'), date: o.date, type: o.type, centre: o.centre, by: o.by, children: (o.child1 ? [String(o.child1)] : []).concat(o.type === 'Group' ? Array.from(UI.sessKids || []).filter(x => x !== String(o.child1)) : []), others: Number(o.others) || 0, topic: o.topic, action: (o.action || '').trim(), actionDone: false, recordedBy: USER.id, recordedOn: today() });
     UI.sessKids = null; pickReset('sess'); save(); toast('Session saved', 'ok'); render();
   },
-  target(o) { S.settings.targets[o.m] = S.settings.targets[o.m] || {}; S.settings.targets[o.m][o.k] = Number(o.v) || 0; save(); render(); },
   staffadd(o) { const a = [].concat(o.areas || []).filter(k => isSite() || !ACCESS_FLAGS.includes(k)); S.staff.push({ id: uid('s'), name: o.name.trim(), role: (o.role || '').trim(), areas: a, section: a[0] || 'Other', admin: a.includes('Admin'), active: true }); save(); toast('Added', 'ok'); render(); },
   handover(o) {
     if (!o.from || !o.to || o.from === o.to) return toast('Choose two different people', 'no');
@@ -3559,7 +3644,7 @@ document.addEventListener('click', e => {
   else if (act === 'mcell') { monthCellAct(b); }
   else if (act === 'csvtable') { downloadXlsx(b.dataset.name, [{ name: b.dataset.name, rows: tableToRows() }]); }
   else if (act === 'print') window.print();
-  else if (act === 'staffactive') { const s = S.staff.find(x => x.id === b.dataset.id); s.active = !s.active; save(); render(); }
+  else if (act === 'staffactive') { const s = S.staff.find(x => x.id === b.dataset.id); s.active = !s.active; save(); render(); toast(s.name + (s.active ? ': active again' : ': set as left'), 'ok'); }
   else if (act === 'backup') { download('cicetekelo-backup-' + today() + '.json', JSON.stringify(S), 'application/json'); S.meta.lastBackup = today(); save(); render(); }
   else if (act === 'export') exportTable(b.dataset.k);
   else if (act === 'exportlist') { const list = filteredChildren(route().q); downloadXlsx('children-' + today(), [{ name: 'Children', rows: colsToRows(list, CHILD_COLS) }]); }
@@ -4481,7 +4566,7 @@ function flagChecks(s, self) { return `<td data-l="Access"><div class="sflags co
 function staffTable() {
   const list = S.staff.slice().sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
   return `<div class="tw"><table class="cyp-table stafft"><thead><tr><th>Name and role</th><th>Access</th><th>Works in</th><th>Confidential</th><th class="num">Children</th><th>Status</th></tr></thead><tbody>
-  ${list.map(s => `<tr style="${s.active ? '' : 'opacity:.55'}"><td class="sname"><b>${esc(s.name)}</b><input class="in" data-staff="role" data-id="${esc(s.id)}" value="${esc(s.role || '')}" placeholder="Role" aria-label="Role of ${esc(s.name)}"><input class="in snick" data-staff="nick" data-id="${esc(s.id)}" value="${esc(staffNick(s))}" placeholder="Nickname" aria-label="Nickname of ${esc(s.name)}"></td>${flagChecks(s, s.id === USER.id)}<td data-l="Confidential"><label class="sflag"><input type="checkbox" data-staff="conf" data-id="${esc(s.id)}"${['Admin', 'Site', 'Mgmt', 'Counseling'].some(k => staffAreas(s).includes(k)) ? ' checked disabled title="Education office, administration, site admins and counsellors always see it"' : s.conf ? ' checked' : ''}>All centres</label></td><td class="num" data-l="Children followed"><a href="#/children?who=${esc(s.id)}">${S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length}</a></td><td><button class="btn sm" data-act="staffactive" data-id="${esc(s.id)}"${s.id === USER.id ? ' disabled' : ''}>${s.active ? 'Active · set as left' : 'Left · set as active'}</button></td></tr>`).join('')}
+  ${list.map(s => `<tr style="${s.active ? '' : 'opacity:.55'}"><td class="sname"><b>${esc(s.name)}</b><input class="in" data-staff="role" data-id="${esc(s.id)}" value="${esc(s.role || '')}" placeholder="Role" aria-label="Role of ${esc(s.name)}"><input class="in snick" data-staff="nick" data-id="${esc(s.id)}" value="${esc(staffNick(s))}" placeholder="Nickname" aria-label="Nickname of ${esc(s.name)}"></td>${flagChecks(s, s.id === USER.id)}<td data-l="Confidential"><label class="sflag"><input type="checkbox" data-staff="conf" data-id="${esc(s.id)}"${['Admin', 'Site', 'Mgmt', 'Counseling'].some(k => staffAreas(s).includes(k)) ? ' checked disabled title="Education office, administration, site admins and counsellors always see it"' : s.conf ? ' checked' : ''}>All centres</label></td><td class="num" data-l="Children followed"><a href="#/children?who=${esc(s.id)}">${S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length}</a></td><td data-l="Status"><span class="sstat">${s.active ? officeTag('ok', 'Active') : '<span class="cyp-tag">Left</span>'}${s.id === USER.id ? '' : `<button class="btn sm" data-act="staffactive" data-id="${esc(s.id)}" aria-label="${s.active ? 'Set ' + esc(s.name) + ' as left' : 'Set ' + esc(s.name) + ' as active'}">${s.active ? 'Set as left' : 'Set as active'}</button>`}</span></td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function loginTiles() {
@@ -4493,11 +4578,12 @@ function loginTiles() {
 document.addEventListener('change', e => {
   const el = e.target; if (!el.dataset || !el.dataset.staff) return;
   const s = S.staff.find(x => x.id === el.dataset.id); if (!s) return;
-  if (el.dataset.staff === 'flag') { if (ACCESS_FLAGS.includes(el.dataset.flag) && !isSite()) { el.checked = !el.checked; return toast('Only a site admin gives this access', 'no'); } const a = new Set(staffAreas(s)); if (el.checked) a.add(el.dataset.flag); else a.delete(el.dataset.flag); s.areas = STAFF_FLAGS.map(x => x[0]).filter(k => a.has(k)); s.admin = s.areas.includes('Admin'); s.section = mainFlag(s) || 'Other'; save(); }
-  else if (el.dataset.staff === 'role') { s.role = el.value.trim(); save(); }
-  else if (el.dataset.staff === 'conf') { s.conf = !!el.checked; save(); }
-  else if (el.dataset.staff === 'prog') { s.prog = !!el.checked; save(); }
-  else if (el.dataset.staff === 'nick') { const v = el.value.replace(/[()]/g, '').trim(); s.name = staffBase(s) + (v ? ' (' + v + ')' : ''); save(); render(); }
+  const said = () => toast('Saved: ' + s.name, 'ok');
+  if (el.dataset.staff === 'flag') { if (ACCESS_FLAGS.includes(el.dataset.flag) && !isSite()) { el.checked = !el.checked; return toast('Only a site admin gives this access', 'no'); } const a = new Set(staffAreas(s)); if (el.checked) a.add(el.dataset.flag); else a.delete(el.dataset.flag); s.areas = STAFF_FLAGS.map(x => x[0]).filter(k => a.has(k)); s.admin = s.areas.includes('Admin'); s.section = mainFlag(s) || 'Other'; save(); said(); }
+  else if (el.dataset.staff === 'role') { s.role = el.value.trim(); save(); said(); }
+  else if (el.dataset.staff === 'conf') { s.conf = !!el.checked; save(); said(); }
+  else if (el.dataset.staff === 'prog') { s.prog = !!el.checked; save(); said(); }
+  else if (el.dataset.staff === 'nick') { const v = el.value.replace(/[()]/g, '').trim(); s.name = staffBase(s) + (v ? ' (' + v + ')' : ''); save(); render(); said(); }
 });
 /* ---------- choosing children: one way everywhere (beta 1.5, comment of the owner of 24/11 on the group session) ----------
    Filters from the database (register, sex) and a search by name, then ticks. The ticked children stay on top whatever the filter.
@@ -4727,16 +4813,18 @@ function overviewData() {
     const a2 = acts('Family'); if (a2) lines.push(L(a2, 'actions from visits still open', '#/visits?vt=Family&vtab=actions'));
     if (P.followEnd.length) lines.push(L(P.followEnd.length, '2-year follow-ups completed: file to close', '#/visits?vt=Family&vtab=need&go=followend', 'orange'));
     lines.push(...planLines('Family'));
-    const t = Number((S.settings.targets[m] || {}).homeVisits) || 0, done = S.visits.filter(v => inRange(v.date, a, b) && visitTeam(v) === 'Family').length;
+    const t = targetOf(m, 'homeVisits'), done = S.visits.filter(v => inRange(v.date, a, b) && visitTeam(v) === 'Family').length;
     lines.push(L(done + (t ? ' / ' + t : ''), `home visits done in ${fmtMonth(m)}${t ? ' (target)' : ''}`, '#/visits?vt=Family', 'info'));
+    { const tl = tgTodo('Family', m); if (tl) lines.unshift(tl); }
     referLine(lines, 'Family'); backLine(lines, 'Family'); cards.push({ k: 'Family', title: 'Family Section', color: '#73726E', lines }); }
   // School
   { const lines = [], a2 = acts('School'); if (a2) lines.push(L(a2, 'actions from school visits still open', '#/visits?vt=School&vtab=actions'));
     if (P.issueCount.school) lines.push(L(P.issueCount.school, 'children under 18 without school information', '#/children?issue=school', 'orange'));
     lines.push(...planLines('School'));
-    const t = Number((S.settings.targets[m] || {}).schoolVisits) || 0, done = S.visits.filter(v => inRange(v.date, a, b) && v.purpose === 'School visit').length;
+    const t = targetOf(m, 'schoolVisits'), done = S.visits.filter(v => inRange(v.date, a, b) && v.purpose === 'School visit').length;
     { const kidsSeen = uniq(S.visits.filter(v => inRange(v.date, a, b) && v.purpose === 'School visit').map(v => String(v.childId))).length, trips = schoolTrips(a, b).length; lines.push(L(kidsSeen + (t ? ' / ' + t : ''), `${kidsSeen === 1 && !t ? 'pupil' : 'pupils'} monitored at school in ${fmtMonth(m)}${t ? ' (target)' : ''} · ${trips} school ${trips === 1 ? 'visit' : 'visits'}`, '#/visits?vt=School', 'info')); }
     { const tn = termNow(), sl = schoolsLeft(tn); if (sl.all) lines.unshift(L(sl.left, 'of ' + sl.all + (tn.hol ? ' schools not visited in ' + termLabel(tn) + ' (school holidays now)' : ' schools not visited yet in ' + termLabel(tn)), '#/school?show=nosch', sl.left && !tn.hol ? 'orange' : 'info')); }
+    { const tl = tgTodo('School', m); if (tl) lines.unshift(tl); }
     referLine(lines, 'School'); backLine(lines, 'School'); cards.push({ k: 'School', title: 'School Section', color: '#73726E', lines }); }
   // Counseling
   { const lines = [], a2 = S.sessions.filter(s => s.action && !s.actionDone).length; if (a2) lines.push(L(a2, 'actions from sessions still open', '#/counseling?go=cactions'));
@@ -4750,7 +4838,7 @@ function overviewData() {
     if (P.review) lines.push(L(P.review, 'open files of children who seem to have left', '#/review', 'orange'));
     if (S.children.length && (P.backupDays == null || P.backupDays > 7)) lines.push(L(P.backupDays == null ? '!' : P.backupDays, P.backupDays == null ? 'No backup made on this ' + (isPhone() ? 'phone' : 'computer') + ' yet' : 'days since the last backup', USER && USER.admin ? '#/staff/data' : '#/help', 'red'));
     { const sl = spTodoLine(wkLine(referLine([], 'Sports'), 'Sports')); if (sl.length) cards.push({ k: 'Sports', title: 'Sports', color: '#73726E', lines: sl }); }
-    checkLine(lines); taskLine(lines); cards.push({ k: 'Admin', title: 'Education office', color: '#37352F', lines }); }
+    lines.push(...tgOfficeLines(m)); checkLine(lines); taskLine(lines); cards.push({ k: 'Admin', title: 'Education office', color: '#37352F', lines }); }
   /* a report sent back by the Education office: first line of the card of its section */
   if (typeof repWaiting === 'function') for (const w of repWaiting()) if (w.state === 'back') { const ck = w.k === 'UCC' || w.k === 'Youth' ? 'Minsundu' : w.k, card = cards.find(c => c.k === ck); if (card) { card.lines = card.lines || []; card.lines.unshift(L('', `${repLabel(w.k)} report of ${fmtMonth(w.m)} sent back: ${w.R.last.note || ''}`, `#/reports?s=${w.k}&m=${w.m}`, 'red')); card.empty = ''; } }
   return cards;
@@ -7181,7 +7269,7 @@ function wpTiles(mon) {
   const plans = WK_UNITS.map(c => [c, wpGet(c, mon)]), miss = plans.filter(x => !x[1]).map(x => wkLabel(x[0])); let top = 0, topDone = 0, past = 0, no = 0;
   for (const [c, e] of plans) if (e) { const s = wpStat(e, mon); top += s.top; topDone += s.topDone; past += s.past; no += s.no; }
   const ends = taskEnds(), sun = addDays(mon, 6), all = taskAll(), open = all.filter(t => !taskDone(t, ends)), late = open.filter(taskLate).length, done = all.filter(t => taskDoneIn(t, ends, mon, sun)).length;
-  const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span></a>`;
+  const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span>${statGo()}</a>`;
   return `<div class="otiles" id="wptiles">${tile('Weekly plans sent', (WK_UNITS.length - miss.length) + ' of ' + WK_UNITS.length, miss.length ? 'Not sent: ' + miss.join(', ') : 'The three centres and Sports', '#wpgrid')}
     ${tile('Priority activities done', top ? topDone + ' of ' + top : '0', top ? 'In the plans of this week' : 'None in the plans', '#wpgrid')}
     ${tile('Activities not done', String(no), past ? 'Of ' + past + ' planned up to today' : 'No activity planned up to today', '#wpgrid')}
@@ -7383,6 +7471,58 @@ function wpHome() {
       ${mine.length ? `<div class="cyp-rows">${mine.map(t => { const m = M[t.id]; return `<div class="cyp-row wptrow"><span class="cyp-row__text"><b>${esc(t.w)}</b><span>For you · by ${WP_DAYS[Number(t.wd)] || 'the end of the week'}</span></span>${m ? `<span class="cyp-tag cyp-tag--${m.v === 'done' ? 'ok' : 'danger'}">${m.v === 'done' ? dsIcon('check') + 'Done' : 'Not done'}</span>` : closed ? '' : `<a class="btn sm pri" href="#/week/${c}?w=${mon}">Mark it</a>`}</div>`; }).join('')}</div>` : ''}</section>`); }
   return out.join('');
 }
+/* ---------- Targets of the month (beta 1.13, comment of the owner of 30/11) ----------
+   The section proposes its target for the month; the Education office accepts it or sends it back with the reason.
+   Events, so every device gets them: 'Target proposed' (ref 'homeVisits|2026-12', v), 'Target accepted' (ref, v), 'Target sent back' (ref, note).
+   A target set in Admin before this version still counts until a newer one is accepted. */
+const TG = { homeVisits: { team: 'Family', sec: 'Family Section', what: 'home visits' }, schoolVisits: { team: 'School', sec: 'School Section', what: 'school visits' } };
+const TG_OF = { Family: 'homeVisits', School: 'schoolVisits' };
+function tgState(k, m) {
+  const ref = k + '|' + m, ev = S.events.filter(e => e.ref === ref && /^Target /.test(e.type || '')).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const acc = ev.filter(e => e.type === 'Target accepted').pop(), last = ev[ev.length - 1], old = Number((S.settings.targets[m] || {})[k]) || 0;
+  return { v: acc ? Number(acc.v) || 0 : old, acc, wait: last && last.type === 'Target proposed' ? last : null, back: last && last.type === 'Target sent back' ? last : null };
+}
+function targetOf(m, k) { return tgState(k, m).v; }
+function tgCanPropose(k) { return !!USER && !GUEST && staffAreas(USER).includes(TG[k].team); }
+function tgCanDecide() { return !!USER && !GUEST && !!USER.admin; }
+function tgPut(type, k, m, more) { S.events.push(Object.assign({ id: uid('e'), childId: '', type, ref: k + '|' + m, date: today(), ts: Date.now(), by: USER.id }, more)); }
+/* the lines of the To do: the section sees what it has to propose or propose again, the Education office what waits for its answer */
+function tgTodo(team, m) {
+  const k = TG_OF[team], st = tgState(k, m), href = `#/visits?vt=${team}&m=${m}&go=tgcard`;
+  if (st.back) return { n: '!', text: `target of ${fmtMonth(m)} sent back: ${st.back.note || 'no reason written'}`, href, lvl: 'red' };
+  if (st.wait) return { n: Number(st.wait.v) || 0, text: `${TG[k].what} proposed as target of ${fmtMonth(m)}: waiting for the Education office`, href, lvl: 'info' };
+  if (!st.v) return { n: '!', text: `propose the target of ${TG[k].what} for ${fmtMonth(m)}`, href, lvl: 'orange' };
+  return null;
+}
+function tgOfficeLines(m) { return Object.keys(TG).map(k => ({ k, st: tgState(k, m) })).filter(x => x.st.wait).map(x => ({ n: Number(x.st.wait.v) || 0, text: `${TG[x.k].what} proposed by the ${TG[x.k].sec} as target of ${fmtMonth(m)}: accept or send back`, href: `#/visits?vt=${TG[x.k].team}&m=${m}&go=tgcard`, lvl: 'orange' })); }
+/* the card in Monitoring, above the lists of the section */
+function tgCard(team, m) {
+  const k = TG_OF[team]; if (!k || !USER || GUEST) return '';
+  const st = tgState(k, m), T = TG[k], mine = tgCanPropose(k), boss = tgCanDecide(); if (!mine && !boss && !st.v && !st.wait) return '';
+  const who = e => esc(staffName(e.by)) + ', ' + esc(fmtDate(e.date));
+  const form = label => `<form class="tgform" data-form="tgpropose"><input type="hidden" name="k" value="${k}"><input type="hidden" name="m" value="${m}"><label class="f"><span>${label}</span><input class="in" type="number" min="1" max="999" inputmode="numeric" name="v" required value="${st.back || st.wait ? Number((st.wait || {}).v) || '' : ''}" aria-describedby="tghelp"></label><button class="btn pri">${boss && !mine ? 'Set the target' : 'Propose the target'}</button></form>`;
+  let body;
+  if (st.wait) body = `<p class="tgline">${officeTag('warn', 'Proposed')}<b>${Number(st.wait.v) || 0} ${T.what}</b><span class="sub">by ${who(st.wait)}</span></p>` + (boss ? `<div class="tgacts"><button type="button" class="btn pri" data-tg="accept" data-k="${k}" data-m="${m}">Accept</button><button type="button" class="btn" data-tg="back" data-k="${k}" data-m="${m}">Send back</button></div>` : `<p class="sub" id="tghelp">Waiting for the Education office.</p>`);
+  else if (st.back) body = `<p class="tgline">${officeTag('danger', 'Sent back')}<span>${esc(st.back.note || '')}</span><span class="sub">by ${who(st.back)}</span></p>` + (mine || boss ? form('New target') + `<p class="sub" id="tghelp">${st.v ? 'Until then the target stays ' + st.v + '.' : 'There is no target until one is accepted.'}</p>` : '');
+  else if (st.v) body = `<p class="tgline">${officeTag('ok', 'Accepted')}<b>${st.v} ${T.what}</b>${st.acc ? `<span class="sub">by ${who(st.acc)}</span>` : ''}</p>` + (mine || boss ? `<details class="more tgmore"><summary>Change the target</summary>${form('New target')}<p class="sub" id="tghelp">${boss && !mine ? 'It counts at once.' : 'The Education office accepts it or sends it back.'}</p></details>` : '');
+  else body = mine || boss ? form(`How many ${T.what} in ${esc(fmtMonth(m))}?`) + `<p class="sub" id="tghelp">${boss && !mine ? 'It counts at once.' : 'The Education office accepts it or sends it back.'}</p>` : '';
+  return `<section class="card tgcard" id="tgcard"><h2>Target of ${esc(fmtMonth(m))}</h2>${body}</section>`;
+}
+FORMS.tgpropose = o => {
+  const k = o.k, m = o.m, v = Math.round(Number(o.v)); if (!TG[k] || !/^\d{4}-\d{2}$/.test(m)) return;
+  if (!tgCanPropose(k) && !tgCanDecide()) return toast('Only the ' + TG[k].sec + ' proposes this target', 'no');
+  if (!(v >= 1 && v <= 999)) return toast('Write a number from 1 to 999', 'no');
+  /* the Education office sets it at once; the number is also kept where the older versions of the app read it */
+  if (tgCanDecide() && !tgCanPropose(k)) { tgPut('Target accepted', k, m, { v }); S.settings.targets[m] = S.settings.targets[m] || {}; S.settings.targets[m][k] = v; save(); toast('Target set: ' + v + ' ' + TG[k].what, 'ok'); }
+  else { tgPut('Target proposed', k, m, { v }); save(); toast('Target proposed: ' + v + ' ' + TG[k].what, 'ok'); }
+  render();
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-tg]'); if (!b) return; const k = b.dataset.k, m = b.dataset.m, st = TG[k] ? tgState(k, m) : null; if (!st || !st.wait) return;
+  if (!tgCanDecide()) return toast('Only the Education office accepts a target', 'no');
+  if (b.dataset.tg === 'accept') { const v = Number(st.wait.v) || 0; tgPut('Target accepted', k, m, { v }); S.settings.targets[m] = S.settings.targets[m] || {}; S.settings.targets[m][k] = v; save(); toast('Target accepted: ' + v + ' ' + TG[k].what, 'ok'); render(); }
+  else if (b.dataset.tg === 'back') askBox({ title: 'Send the target back?', body: (Number(st.wait.v) || 0) + ' ' + TG[k].what + ', proposed by ' + staffName(st.wait.by) + '.', why: true, whyLabel: 'Reason', ok: 'Send back', keep: 'Not now' }).then(why => { if (why == null) return; tgPut('Target sent back', k, m, { note: why }); save(); toast('Target sent back to the ' + TG[k].sec, 'ok'); render(); });
+});
 
 /* ---------- Ask (beta 1.10, 1/12/2026): help on the page one is on ----------
    A button at the bottom right of every page. It opens a small panel: the questions of the page, each with its steps, and a search over all the questions.
@@ -7465,6 +7605,10 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.id !== 'askin') return; UI.askq = e.target.value; UI.aska = ''; UI.askPg = ''; askDraw(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.askOn) askClose(); });
+/* phone (beta 1.13): the Ask button leaves the screen while the page scrolls down, so it never covers the row being read or marked; it comes back when the page scrolls up, at the top, and on a new page */
+(() => { let y0 = 0, wait = false;
+  window.addEventListener('scroll', () => { if (wait) return; wait = true; requestAnimationFrame(() => { wait = false; const y = window.scrollY, d = y - y0; if (Math.abs(d) < 8) return; y0 = y; document.body.classList.toggle('ask-away', d > 0 && y > 80 && !UI.askOn); }); }, { passive: true });
+  window.addEventListener('hashchange', () => { y0 = 0; document.body.classList.remove('ask-away'); }); })();
 /* the page changed while the panel is open: the questions of the new page */
 window.addEventListener('hashchange', () => { if (UI.askOn && !UI.askq) { UI.aska = ''; UI.askPg = ''; askDraw(); } });
 
@@ -7611,7 +7755,16 @@ function dsChoice() {
   });
 }
 function dsTools() { document.querySelectorAll('.main .btn, .main .cyp-btn, .hd #fbbtn').forEach(b => { if (b.querySelector('svg')) return; const t = b.textContent.trim(), k = /^Export (all data )?in Excel/.test(t) ? 'excel' : /^Print\b/.test(t) ? 'print' : t === 'Comment' ? 'comment' : ''; if (k) b.insertAdjacentHTML('afterbegin', dsIcon(k)); }); }
-function dsAfter() { try { dsChoice(); dsOnePrimary(); dsTools(); dsEnter(); } catch (e) { console.error(e); } }
+/* beta 1.13: the marker of the open page slides from the item that was open (motion-tab). Position only. The bars are drawn again with every page, so the open item is kept here.
+   The places of the items are read after the page is painted, when the reading costs nothing, and used at the next change of page. */
+function dsNavSlide() {
+  const still = !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches; UI.navWas = UI.navWas || {};
+  for (const sel of ['.nav', '.mnav']) { const on = document.querySelector(sel + ' a.on'), href = on ? on.getAttribute('href') : '', was = UI.navWas[sel], map = (UI.navMap || {})[sel] || {}; UI.navWas[sel] = href;
+    if (still || !on || !was || was === href || !map[was] || !map[href] || !map[href].w) continue;
+    on.style.setProperty('--nav-dx', Math.round(map[was].x - map[href].x) + 'px'); on.style.setProperty('--nav-sx', (map[was].w / map[href].w).toFixed(3)); on.classList.add('nav-slide'); }
+  requestAnimationFrame(() => { const m = {}; for (const sel of ['.nav', '.mnav']) { m[sel] = {}; document.querySelectorAll(sel + ' a').forEach(a => { const b = a.getBoundingClientRect(); if (b.width) m[sel][a.getAttribute('href')] = { x: b.left, w: b.width }; }); } UI.navMap = m; });
+}
+function dsAfter() { try { dsChoice(); dsOnePrimary(); dsTools(); dsEnter(); dsNavSlide(); } catch (e) { console.error(e); } }
 
 /* the photo of a child, or the initials, at the start of a row: the cyp-avatar of the system (48px circle) */
 function dsAvatar(c) { const p = photoOf(c); return '<span class="cyp-avatar" aria-hidden="true">' + (p ? '<img class="cph" data-name="' + esc(fullName(c)) + '" src="' + p + '" alt="">' : esc(initials(fullName(c)))) + '</span>'; }
@@ -7682,7 +7835,7 @@ function officeWeek() {
   return { days, late: open.filter(t => t.due && t.due < w), nodate: open.filter(t => !t.due), open };
 }
 /* what a person wrote in a range of days: visits, sessions and the other records. Tasks, marks and closings of a weekly plan are not records */
-function staffRecords(s, a, b) { return S.visits.filter(v => (v.recordedBy || v.by) === s.id && inRange(v.recordedOn || v.date, a, b)).length + S.sessions.filter(x => x.by === s.id && inRange(x.date, a, b)).length + S.events.filter(e => e.by === s.id && !/^Task|^Visit|^Record|^Counselling week|^Week mark|^Week closed|^Week draft/.test(e.type) && inRange(e.date, a, b)).length; }
+function staffRecords(s, a, b) { return S.visits.filter(v => (v.recordedBy || v.by) === s.id && inRange(v.recordedOn || v.date, a, b)).length + S.sessions.filter(x => x.by === s.id && inRange(x.date, a, b)).length + S.events.filter(e => e.by === s.id && !/^Task|^Visit|^Record|^Counselling week|^Week mark|^Week closed|^Week draft|^Target /.test(e.type) && inRange(e.date, a, b)).length; }
 function taskDoneIn(t, ends, a, b) { const d = taskDone(t, ends); return !!d && inRange(d.date, a, b); }
 function officePeople() {
   const ends = taskEnds(), all = taskAll(), m = thisMonth(), from = addDays(today(), -6), rows = [];
@@ -7694,14 +7847,18 @@ function officePeople() {
   }
   return rows;
 }
+/* beta 1.13 (comments of 1/12): the centres carry their icon like the sections; a tile that opens a list ends with chevron-right, as a row does */
+const CAT_PLACE = { luigi: 'Luigi', minsundu: 'Minsundu', nkwazi: 'Nkwazi', 'community-school': 'School' };
+function catDisc(cat) { return CAT_PLACE[cat] ? placeDisc(CAT_PLACE[cat]) : ''; }
+function statGo() { return dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go'); }
 function vOffice(r) {
   const t = today(), regs = officeRegs(t), month = officeMonth(), queue = officeQueue(), W = officeWeek(), people = officePeople();
   const openKids = S.children.filter(c => c.status !== 'Closed').length, taken = regs.filter(x => x.marked).length, present = regs.reduce((s, x) => s + x.present, 0);
   const wait = S.visits.filter(v => visitState(v) === 'wait').length, lateTasks = W.open.filter(taskLate).length;
   const dname = new Date(t + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span></a>`;
-  const regRow = x => `<tr class="cyp-tr--link" data-href="${x.href}"><td><span class="oreg"><i class="cyp-swatch cyp-c-${x.cat}"></i>${esc(x.label)}</span></td><td>${x.marked ? officeTag('ok', 'Taken') : officeTag(x.last && x.last >= addDays(t, -1) ? 'warn' : 'danger', 'Not yet')}</td><td class="num" data-l="Present">${x.marked ? x.present : ''}</td><td class="num" data-l="Marked">${x.n == null ? '' : x.marked + ' of ' + x.n}</td><td data-l="Last day taken">${x.last ? (x.last === t ? 'Today' : esc(fmtDate(x.last))) : 'Never'}</td><td class="cyp-table__go"><a href="${x.href}" aria-label="Open the register of ${esc(x.label)}">${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a></td></tr>`;
-  const mrow = x => { const pct = x.of ? Math.min(100, Math.round(100 * x.done / x.of)) : 0; return `<a class="omonth cyp-c-${x.cat}" href="${x.href}"><span class="olab">${x.cat === 'blue' ? secDisc(x.label) : '<i class="cyp-swatch"></i>'}<b>${esc(x.label)}</b><small>${esc(x.what)}</small></span>${x.of ? `<span class="cyp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` : '<span></span>'}<span class="onum">${x.of ? x.done + ' of ' + x.of : x.done}</span></a>`; };
+  const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span>${statGo()}</a>`;
+  const regRow = x => `<tr class="cyp-tr--link" data-href="${x.href}"><td><span class="oreg">${catDisc(x.cat) || `<i class="cyp-swatch cyp-c-${x.cat}"></i>`}${esc(x.label)}</span></td><td>${x.marked ? officeTag('ok', 'Taken') : officeTag(x.last && x.last >= addDays(t, -1) ? 'warn' : 'danger', 'Not yet')}</td><td class="num" data-l="Present">${x.marked ? x.present : ''}</td><td class="num" data-l="Marked">${x.n == null ? '' : x.marked + ' of ' + x.n}</td><td data-l="Last day taken">${x.last ? (x.last === t ? 'Today' : esc(fmtDate(x.last))) : 'Never'}</td><td class="cyp-table__go"><a href="${x.href}" aria-label="Open the register of ${esc(x.label)}">${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a></td></tr>`;
+  const mrow = x => { const pct = x.of ? Math.min(100, Math.round(100 * x.done / x.of)) : 0; return `<a class="omonth cyp-c-${x.cat}" href="${x.href}"><span class="olab">${x.cat === 'blue' ? secDisc(x.label) : catDisc(x.cat) || '<i class="cyp-swatch"></i>'}<b>${esc(x.label)}</b><small>${esc(x.what)}</small></span>${x.of ? `<span class="cyp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` : '<span></span>'}<span class="onum">${x.of ? x.done + ' of ' + x.of : x.done}</span></a>`; };
   const qrow = x => `<a class="cyp-row oq" href="${x.href}"><span class="oqn ${x.lvl}">${x.n === '' || x.n === '!' || x.n == null ? officeIcon('warn') : esc(x.n)}</span><span class="cyp-row__text"><b>${esc(x.text)}</b><span>${esc(x.sec)}</span></span>${officeIcon('go')}</a>`;
   const trow = x => `<li><b>${esc(x.title || x.text || 'Task')}</b><span>${esc(taskWho(x))}</span></li>`;
   const day = x => { const dt = new Date(x.d + 'T12:00:00'); return `<div class="oday${x.d === t ? ' now' : ''}${x.d < t ? ' past' : ''}"><div class="odh"><span class="label-caps">${dt.toLocaleDateString('en-GB', { weekday: 'short' })}</span><b>${dt.getDate()}</b></div>${x.tasks.length ? `<ul>${x.tasks.map(trow).join('')}</ul>` : '<p class="onone">No task due</p>'}</div>`; };
@@ -7733,7 +7890,7 @@ function vOffice(r) {
 function homeTiles() {
   if (!USER || seesOverview() || GUEST) return '';
   const t = today(), a = staffAreas(USER), regs = officeRegs(t).filter(x => a.includes('Luigi') && x.cat === 'luigi' || a.includes('Minsundu') && x.cat === 'minsundu' || a.includes('Nkwazi') && (x.cat === 'nkwazi' || x.cat === 'community-school'));
-  const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span></a>`;
+  const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span>${statGo()}</a>`;
   const m = thisMonth(), { a: ma, b: mb } = monthCtx(m), mf = mainFlag(USER), out = [];
   if (regs.length) { const kids = regs.reduce((s, x) => s + (x.n || 0), 0), taken = regs.filter(x => x.marked).length;
     out.push(tile('Present today', String(regs.reduce((s, x) => s + x.present, 0)), taken + ' of ' + regs.length + (regs.length === 1 ? ' register' : ' registers') + ' taken today', '#/attendance'));
@@ -7861,7 +8018,8 @@ function vStory(r) {
   const y = yearMode ? (yq || (mq || thisMonth()).slice(0, 4)) : mq.slice(0, 4), m = yearMode ? (y === thisMonth().slice(0, 4) ? thisMonth() : y + '-12') : mq;
   const D = stData(m), mp = stPages(D);
   const P = yearMode ? [stYearCover(y, m)].concat(stYearPages(stYear(y), m), mp.filter(x => !x.cover).map(x => Object.assign({}, x, { month: true }))) : mp;
-  const p = Math.max(0, Math.min(P.length - 1, Number(r.q.get('p') || 0))), pg = P[p], base = yearMode ? `y=${y}` : `m=${m}`;
+  /* beta 1.13 (comment of 1/12): the report opens on its first chapter; the cover shows only when asked with p=0 */
+  const p = Math.max(0, Math.min(P.length - 1, r.q.get('p') == null ? 1 : Number(r.q.get('p')) || 0)), pg = P[p], base = yearMode ? `y=${y}` : `m=${m}`;
   UI.stDir = UI.stLast != null && UI.stLast > p ? 'prev' : 'next'; UI.stLast = p; UI.stCount = P.length; UI.stMonth = m; UI.stBase = base;
   const go = i => `#/story?${base}&p=${i}`, last = yearMode ? y >= thisMonth().slice(0, 4) : m >= thisMonth();
   if (pg.cover) return `<section id="stchap" class="st-chap">${pg.html}</section>`;
@@ -7875,8 +8033,8 @@ function vStory(r) {
   const nav = yearMode ? `<nav class="cyp-nav cyp-nav--chapters st-nav2" aria-label="Chapters of the report"><div class="st-navg"><span class="st-navl label-caps">The year ${esc(y)}</span>${idx.filter(i => !P[i].month).map(link).join('')}</div><div class="st-navg"><span class="st-navl label-caps">${esc(fmtMonth(m))}</span>${idx.filter(i => P[i].month).map(link).join('')}</div></nav>`
     : `<nav class="cyp-nav cyp-nav--chapters" aria-label="Chapters of the report">${idx.map(link).join('')}</nav>`;
   return `${nav}
-  <section id="stchap" class="st-chap"><div class="st-body"><h2 class="heading-2 st-title">${esc(pg.title)}</h2>${pager}${p === 1 ? yearLink : ''}${pg.html}
-    <div class="st-foot"><a class="cyp-btn" href="${go(p - 1)}">${dsIcon('left')}Back</a>${p + 1 < P.length ? `<a class="cyp-btn cyp-btn--primary" href="${go(p + 1)}">Next: ${esc(P[p + 1].nav)}${dsIcon('right')}</a>` : ''}</div></div></section>`;
+  <section id="stchap" class="st-chap"><div class="st-body"><h1 class="heading-2 st-title">${esc(pg.title)}</h1>${pager}${p === 1 ? yearLink : ''}${pg.html}
+    <div class="st-foot">${p > 1 ? `<a class="cyp-btn" href="${go(p - 1)}">${dsIcon('left')}Back</a>` : '<span></span>'}${p + 1 < P.length ? `<a class="cyp-btn cyp-btn--primary" href="${go(p + 1)}">Next: ${esc(P[p + 1].nav)}${dsIcon('right')}</a>` : ''}</div></div></section>`;
 }
 function stYearCover(y, m) {
   return { k: 'cover', cover: true, html: `<div class="cyp-ground st-cover"><div class="cyp-plate st-seal"><img src="${LOGO}" alt="Seal of the Cicetekelo Youth Project"></div><p class="label-caps">Cicetekelo Youth Project</p><h1 class="cover-title">Education Department</h1><p class="st-sub">The year ${esc(y)}</p><p class="small">First what CYP reports every year, then the new logframe, then the month of ${esc(fmtMonth(m))}. Read from the records of CYP EDU on ${dxDate(today())}</p><a class="cyp-btn st-start" href="#/story?y=${y}&p=1">Open the report${dsIcon('right')}</a></div>` };
