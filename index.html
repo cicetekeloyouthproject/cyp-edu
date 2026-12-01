@@ -1809,6 +1809,81 @@ a.cyp-stat:active{background:var(--surface-soft)}
 .tdtiles .cyp-stat{padding:var(--space-3)}.tdtiles .cyp-stat__figure{font:var(--type-heading-1) var(--font-display)}
 .tdacts{display:grid;gap:var(--space-2)}.tdall{width:100%;margin-top:var(--space-3)}
 
+/* ===== beta 1.15 (1/12): the phone is for the register and a quick look. Every page starts from the row the person works on ===== */
+/* Home: one screen. A row is one line (name, state, arrow); a line of the To do keeps two lines of text at most */
+.tdrow .cyp-row__text{min-width:0}.tdrow .cyp-row__text > b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tdrow .cyp-row__text > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdtop{flex-wrap:nowrap;align-items:flex-end}.tdtop > div{min-width:0}.tdsee{flex:none;align-self:flex-end}
+.tdmore{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--touch-min);margin:calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;padding:0 var(--space-2);font:var(--type-small-strong) var(--font-text);color:var(--action);text-decoration:none;border-radius:var(--radius-control)}
+.tdmore .cyp-icon{width:16px;height:16px}
+.tdacts{padding-right:calc(var(--space-12) * 2 + var(--space-6))}
+#tdurgent .ohead,#tdqueue .ohead{margin-bottom:0}#tdurgent .oqlist,#tdqueue .oqlist{margin-top:0}
+/* Attendance of a centre: the title with "Change" beside it, the day, then the names. While the list scrolls only the count and the switch stay on top:
+   the search and the groups go under the bar (a negative top of their own height, so nothing changes size while the finger moves) */
+.attop{flex-wrap:nowrap;align-items:center}.attop > div{min-width:0}.attop h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.attmorebtn{flex:none}
+.attmore{display:grid;gap:var(--space-3)}.attmore[hidden]{display:none}
+@media (max-width:899.98px){
+  .qtop{--q-search:var(--touch-min);--q-chips:var(--touch-min)}.qtop .qsearch{height:var(--q-search);min-height:0}
+  .qtop--att{top:calc(var(--bar-height) - var(--q-search) - var(--q-chips) - 24px)}.qtop--att .qchips{height:var(--q-chips);flex:none}
+  .qtop--one{top:calc(var(--bar-height) - var(--q-search) - 16px)}
+  .qcount--none{display:none}
+  .attctl:has(> .attmore[hidden]){display:none}
+}
+/* Luigi on a phone: the sheet is chosen on the three tiles, so its card starts from who did it and the names.
+   A child is one row: the name on the left, the button of the sheet on the right */
+@media (max-width:899.98px){
+  .lsheetsl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .lhead > h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lhead{order:9;margin-top:var(--space-3)}
+  .card:has(> .lhead){display:flex;flex-direction:column}.card:has(> .lhead) > .lstaff{margin-top:0}
+  details.lstaff > summary{flex-wrap:nowrap;align-items:center}details.lstaff > summary .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  details.lstaff > summary .lstchg{flex:none;margin-left:auto}details.lstaff > summary > b,details.lstaff > summary > .sub,details.lstaff > summary > .chip{min-width:0}
+  details.lstaff:not([open]) > summary::before{content:"Staff:";font:var(--type-small-strong) var(--font-text);color:var(--ink-muted);flex:none}
+  .filters.fold.lfilt{margin:var(--space-3) 0 var(--space-1)!important}
+  .knowncard{padding:0 var(--space-3)}.knowncard > summary{min-height:var(--touch-min);display:flex;align-items:center}.knowncard[open]{padding-bottom:var(--space-3)}
+  .atttab.one tr:not(.gsep){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,128px);column-gap:var(--space-2);align-items:center}
+  .atttab.one td:first-child{grid-column:1}.atttab.one td:nth-child(2){grid-column:1;margin-left:46px}
+  .main table.atttab.one:not(.mreg):not(.lgrid):not(.rstack) tr:not(.gsep) td{border:0}
+  .atttab.one td:last-child{grid-column:2;grid-row:1 / span 2;margin-top:0}.atttab.one .att button{min-height:var(--touch-min);line-height:1.25;white-space:normal}
+}
+/* a list on a phone: the search and "Filters" share one row; the label of the search is its placeholder and its name for a screen reader */
+@media (max-width:899.98px){
+  .filters.fold.frow{grid-template-columns:minmax(0,1fr) auto!important;align-items:end}
+  .filters.fold.frow > label:first-child{grid-column:1;gap:0}.filters.fold.frow > label:first-child .in{margin:0}.filters.fold.frow > label:first-child > .flab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .filters.fold.frow > .mfbtn{grid-column:2}.filters.fold.frow > :nth-child(n+3){grid-column:1/-1}
+  .cfilt:not(.open) + .csort:not(:has(.cwide)),.cfilt:not(.open) + .csort > :not(.cwide){display:none}.ctop2{order:-3}
+  /* the list of Luigi keeps the street situation (A or B) in sight: its people choose it every time */
+  .cafter{display:grid;margin-top:var(--space-3)}
+}
+/* the file of a child on a phone: the two actions done standing side by side, the others under one line; the three places as three lines of one card;
+   every other part closed under its title (.pfold), with an arrow that turns when it opens */
+.pfold{border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface)}
+.pfold > summary,.cmore > summary,.hmore > summary{min-height:var(--touch-min);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);cursor:pointer;list-style:none}
+.pfold > summary::-webkit-details-marker,.cmore > summary::-webkit-details-marker,.hmore > summary::-webkit-details-marker{display:none}
+.pfold > summary{padding:0 var(--space-3);font:var(--type-heading-3) var(--font-display);color:var(--ink)}
+.pfold > summary::after,.cmore > summary::after,.hmore > summary::after{content:"";flex:none;width:8px;height:8px;margin-right:var(--space-1);border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform var(--motion-state) var(--ease-enter)}
+.pfold[open] > summary::after,.cmore[open] > summary::after,.hmore[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
+.pfold[open] > summary{border-bottom:1px solid var(--line)}
+.main .pfold > .card,.main .pfold > section.card,.pfold > .path,.pfold > div{border:0;margin:0;background:transparent}
+.pfold > .card > h2:first-child,.pfold > .card > :first-child h2,.pfold > :not(summary) > h2:first-child{display:none}
+.pfold > .card > .cardhead,.pfold > .card > div:first-child:has(h2){justify-content:flex-end}
+.cmore > summary,.hmore > summary{font:var(--type-small-strong) var(--font-text);color:var(--blue)}
+@media (prefers-reduced-motion:reduce){.pfold > summary::after,.cmore > summary::after,.hmore > summary::after{transition:none}}
+@media (max-width:899.98px){
+  .cacts{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:var(--space-2)}.cacts .btn{padding-left:var(--space-2);padding-right:var(--space-2)}
+  .cmore{width:100%}.cmorein{display:grid;gap:var(--space-2);padding-bottom:var(--space-2)}
+  .hmore{margin-top:var(--space-2);border-top:1px solid var(--line)}
+  .where3{gap:0;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);padding:0 var(--space-3)}
+  .where3 .w3{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:var(--space-3);align-items:baseline;border:0;border-radius:0;padding:var(--space-2) 0;background:transparent}
+  .where3 .w3 + .w3{border-top:1px solid var(--line)}.where3 .w3 > small{grid-column:2}
+}
+.pfold > summary .pft{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfold > summary .pfn{flex:none;margin-left:auto;font:var(--type-small) var(--font-text)}
+.pfold > .schcard > div:first-child{justify-content:flex-end}
+/* the end of a register on a phone: said in green, with the next thing to do under the thumb */
+.qdone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2) var(--space-3);align-items:center;margin:var(--space-2) 0;padding:var(--space-4) var(--space-3);border:1px solid var(--line);border-left:var(--space-1) solid var(--ok);border-radius:var(--radius-control);background:var(--surface)}
+.qdone > .cyp-icon{width:24px;height:24px;color:var(--ok)}.qdonet{display:grid}.qdonet > b{font:var(--type-heading-3) var(--font-display)}.qdonet > span{font:var(--type-small) var(--font-text);color:var(--ink-muted)}
+.qdone > .btn{grid-column:1 / -1}
+@media (prefers-reduced-motion:no-preference){.qdone{animation:cyp-rise var(--motion-sheet) var(--ease-enter) both}}
+
 
 </style>
 </head>
@@ -1823,7 +1898,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.14';
+const VERSION = 'beta 1.15';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2809,9 +2884,11 @@ function childRows(list) {
 function vChildren(r) {
   const q = r.q; const list = filteredChildren(q);
   const sel = (name, options, val, label, cls) => `<label class="f${cls ? ' ' + cls : ''}">${label}<select class="in" data-filter="${name}">${options}</select></label>`;
-  return `<div class="top ctop"><div><h1>Children</h1><p class="lead">${childrenLead(list)}</p></div><div class="ctools" style="display:flex;gap:8px;flex-wrap:wrap">${q.get('grp') === 'ABA' ? `<button class="btn" data-mact="abasheet" data-y="${today().slice(0, 4)}">Export in Excel: scheda ABA ${today().slice(0, 4)} (italiano)</button>` : ''}<a class="btn" href="#/paths${SECTION_KEYS.includes(q.get('section')) ? '?ps=' + esc(q.get('section')) : q.get('section') === 'Minsundu' ? '?ps=UCC' : ''}">Admissions, transfers and discharges</a><button class="btn hidem" data-act="exportlist">Export in Excel</button><a class="btn pri" href="#/child/new">Add a child</a></div></div>
-  <div class="card filters fold cfilt${UI.fopen ? ' open' : ''}">
-    <label class="f">Search<input class="in" id="search" placeholder="Name, nickname, ID or compound" value="${esc(UI.q)}"></label>${filtBtn()}
+  /* a phone (beta 1.15): the title with "Add a child", the search with "Filters", then the names. Age and order are in the filters; the admissions and the files that miss information come after the list */
+  const ph = isPhone(), paths = `<a class="btn" href="#/paths${SECTION_KEYS.includes(q.get('section')) ? '?ps=' + esc(q.get('section')) : q.get('section') === 'Minsundu' ? '?ps=UCC' : ''}">Admissions, transfers and discharges</a>`;
+  return `<div class="top ${ph ? 'ctop2 attop' : 'ctop'}"><div><h1>Children</h1><p class="lead">${childrenLead(list)}</p></div>${ph ? '<a class="btn pri sm" href="#/child/new">Add a child</a>' : `<div class="ctools" style="display:flex;gap:8px;flex-wrap:wrap">${q.get('grp') === 'ABA' ? `<button class="btn" data-mact="abasheet" data-y="${today().slice(0, 4)}">Export in Excel: scheda ABA ${today().slice(0, 4)} (italiano)</button>` : ''}${paths}<button class="btn hidem" data-act="exportlist">Export in Excel</button><a class="btn pri" href="#/child/new">Add a child</a></div>`}</div>
+  <div class="card filters fold cfilt frow${UI.fopen ? ' open' : ''}">
+    <label class="f"><span class="flab">Search</span><input class="in" id="search" placeholder="Name, nickname, ID or compound" value="${esc(UI.q)}"></label>${filtBtn()}
     ${secChips(q.get('section'))}
     ${sel('status', opt([{ v: 'open', l: 'Open files' }, { v: 'current', l: 'Active and semi-active' }].concat(STATUSES.map(s => ({ v: s, l: STATUS_LABEL[s] }))).concat([{ v: 'all', l: 'All, including closed' }]), q.get('status') || 'open'), '', 'Status', 'mo')}
     ${sel('res', opt(RES3, q.get('res'), 'All'), '', 'Residence', 'mo')}
@@ -2822,9 +2899,9 @@ function vChildren(r) {
     ${sel('issue', opt(Object.entries(ISSUES).map(([k, l]) => ({ v: k, l })), q.get('issue'), 'Any'), '', 'Missing information')}
   </div>
   <div class="card csort"><label class="f">Age<select class="in" data-filter="age">${opt(AGE_BANDS.map(x => ({ v: x[0], l: x[1] })), q.get('age'), 'All ages')}</select></label><label class="f">Sort by<select class="in" data-filter="cs">${opt(CHILD_SORTS.map(x => ({ v: x[0], l: x[1] })), /^(sex|res)/.test(q.get('cs') || '') ? '' : q.get('cs') || 'name')}</select></label>${catSelect(q, 'cwide')}${childFiltersOn(q) ? '<a class="btn" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=&cat=">Clear filters and order</a>' : ''}</div>
-  ${recordsPanel()}
+  ${ph ? '' : recordsPanel()}
   ${q.get('issue') === 'section' && list.length ? `<div class="note" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span>At import, children under 18 went to UCC and the others to the Youth Centre. Move the ones that are wrong (open the profile, then "Change status or centre"), then confirm the rest.</span><button class="btn" data-act="confirmall">Confirm UCC or Youth for these ${list.length}</button></div>` : ''}
-  <div class="card" style="padding:6px 8px" id="childTable">${childRows(list)}</div>`;
+  <div class="card" style="padding:6px 8px" id="childTable">${childRows(list)}</div>${ph ? `<div class="cafter">${paths}</div>${recordsPanel()}` : ''}`;
 }
 
 function secList(v) { const out = []; for (const k of String(v || '').split(',')) { if (k === 'Minsundu') out.push('UCC', 'Youth'); else if (SECTIONS[k]) out.push(k); } return out; }
@@ -2931,10 +3008,54 @@ function vChild(r) {
   if (c.entryDate) hist.push({ d: c.entryDate, t: `<b>Entered the programme</b>${c.referredBy ? ' · referred by ' + esc(c.referredBy) : ''}` });
   hist.sort((a, b) => (b.d || '').localeCompare(a.d || ''));
   const dl = rows => `<dl class="dl">${rows.filter(x => x[1] !== '' && x[1] != null && !(Array.isArray(x[1]) && !x[1].length)).map(x => `<dt>${esc(x[0])}</dt><dd>${Array.isArray(x[1]) ? esc(x[1].join(', ')) : esc(x[1])}</dd>`).join('')}</dl>`;
-  const iss = issuesOf(c);
-  return `<div class="top"><div style="display:flex;gap:14px;align-items:center">${avatar(c, photoOf(c) ? 96 : 56)}<div><h1>${esc(fullName(c))}${c.nickname ? ` <span style="font-weight:400;color:var(--muted)">"${esc(c.nickname)}"</span>` : ''}</h1>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip">ID ${esc(c.id)}</span>${chip(c.status)}${curAge(c) !== '' ? `<span class="chip">${c.dob ? '' : 'about '}${esc(curAge(c))} years</span>` : ''}${c.streetCat && c.section === 'Luigi' && isCurrent(c) ? `<span class="chip c-orange">${esc(STREET_CATS[c.streetCat])}</span>` : ''}${isAba(c) ? '<span class="chip c-green">ABA</span>' : ''}${c.relStreet === 'Yes' ? '<span class="chip c-orange">Relatives on the street</span>' : ''}${c.backStreet ? '<span class="chip c-red">Back on the street</span>' : ''}${absChip(c)}</div></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${lite ? '' : `<a class="btn pri" href="#/visit/new?child=${esc(c.id)}">Record a visit</a>`}<button class="btn" data-act="happened">Something happened</button><a class="btn" href="#/child/${esc(c.id)}/refer">Refer to a section</a>${lite ? '' : `<a class="btn" href="#/child/${esc(c.id)}/status">Change status or centre</a><a class="btn" href="#/child/${esc(c.id)}/edit">Edit</a>`}</div></div>
+  const iss = issuesOf(c), ph = isPhone();
+  const headHtml = `<div class="top"><div style="display:flex;gap:14px;align-items:center">${avatar(c, photoOf(c) ? 96 : 56)}<div><h1>${esc(fullName(c))}${c.nickname ? ` <span style="font-weight:400;color:var(--muted)">"${esc(c.nickname)}"</span>` : ''}</h1>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip">ID ${esc(c.id)}</span>${chip(c.status)}${curAge(c) !== '' ? `<span class="chip">${c.dob ? '' : 'about '}${esc(curAge(c))} years</span>` : ''}${c.streetCat && c.section === 'Luigi' && isCurrent(c) ? `<span class="chip c-orange">${esc(STREET_CATS[c.streetCat])}</span>` : ''}${isAba(c) ? '<span class="chip c-green">ABA</span>' : ''}${c.relStreet === 'Yes' ? '<span class="chip c-orange">Relatives on the street</span>' : ''}${c.backStreet ? '<span class="chip c-red">Back on the street</span>' : ''}${absChip(c)}</div></div></div>`;
+  const actsHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap">${lite ? '' : `<a class="btn pri" href="#/visit/new?child=${esc(c.id)}">Record a visit</a>`}<button class="btn" data-act="happened">Something happened</button><a class="btn" href="#/child/${esc(c.id)}/refer">Refer to a section</a>${lite ? '' : `<a class="btn" href="#/child/${esc(c.id)}/status">Change status or centre</a><a class="btn" href="#/child/${esc(c.id)}/edit">Edit</a>`}</div>`;
+  const homeHtml = lite ? '' : `<section class="card"><h2>Home visits</h2>
+        ${needsVisits(c) ? `<div class="row"><span>Last home visit</span><b>${vi.last ? esc(fmtDate(vi.last)) : 'none recorded'}</b></div><div class="row"><span>Next visit due</span><b>${vi.never ? 'now' : esc(fmtDate(vi.due))}${!vi.never && vi.late >= 0 ? ` <span class="chip c-red">${vi.late} days late</span>` : ''}</b></div><p class="sub" style="margin:4px 0 0">Every ${vi.every} days (${esc(c.status === 'Follow-up' ? 'follow-up' : (c.residence || 'non-resident').toLowerCase())}).</p>` : (c.section === 'Luigi' ? luigiVisitLine(c) : '<p class="empty">No home visits planned for this status or section.</p>')}
+        ${needsVisits(c) || c.section === 'Luigi' ? planProfileHtml(c) : ''}
+      </section>`;
+  const detHtml = `<section class="card"><div class="cardhead"><h2>Details</h2>${lite ? '' : `<a class="btn sm" href="#/child/${esc(c.id)}/edit">Change</a>`}</div>
+        <p class="sec" style="margin-top:12px">Age</p>${dl([['Date of birth', c.dob ? fmtDate(c.dob) : 'Not known'], ['Age today', ageText(c)]])}
+        <p class="sec" style="margin-top:12px">In the programme</p>${dl([['Centre', SECTIONS[c.section] ? SECTIONS[c.section].label : ''], ['Date of entry', entryText(c)], ['Came from', c.referredBy], ['Note at admission', c.admissionNote], ['No in the Nkwazi Data Tool', c.toolNo], ['Followed by', staffName(c.responsible)], ['Programmes', c.programmes], ['Support received', c.support], ['Street situation', STREET_CATS[c.streetCat] || ''], ['Relatives on the street', c.relStreet ? c.relStreet + (c.relStreetWho ? ' · ' + c.relStreetWho : '') : ''], ['Back on the street', c.backStreet ? backLabel(c.backStreet) + (c.backStreetDate ? ' · found again on ' + fmtDate(c.backStreetDate) : '') : ''], ['Where now', [c.whereNow && c.whereNow !== 'InCity' ? c.whereNow : '', c.streetPlace].filter(Boolean).join(', ')], ['Taken to another place on', fmtDate(c.transferDate)], ['Connected (A to B) on', fmtDate(c.connectionDate)], ['Reintegrated on', fmtDate(c.reintegrationDate)], ['File closed', c.closeDate ? fmtDate(c.closeDate) + ' · ' + (c.closeReason || '') : '']])}
+        ${lite ? '' : '<p class="sec" style="margin-top:14px">Family</p>' + dl([['Compound', c.compound], ['Family address', c.familyAddress], ['Contact', c.contact], ['Guardian', [c.guardianName, c.guardianRelation].filter(Boolean).join(', ')], ['Father', c.father], ['Mother', c.mother], ['Other relatives', c.otherRelatives], ['Family background', c.familyBackground], ['Languages', c.languages]])}
+        <p class="sec" style="margin-top:14px">School ${lite ? '' : `<a class="btn sm" href="#/child/${esc(c.id)}/edu" style="margin-left:8px">Change</a>`}</p>${dl([['School type', c.schoolType ? c.schoolType + (c.schoolTypeToCheck ? ' (from the Nkwazi file: GRZ or private to confirm)' : '') : ''], ['School', c.schoolName], ['Grade', c.grade], ['Class (stream)', c.stream], ['Skill', c.skill], ['Education at entry', c.educationAtEntry]])}
+        <p class="sec" style="margin-top:14px">Health and notes</p>${seesHealth(c) ? dl([['Medical', c.medical], ['Disabilities', c.disabilities], ['Objectives', c.objectives], ['Notes', c.notes]]) : seesConditions(c) ? dl([['Medical', c.medical || 'Nothing written'], ['Disabilities', c.disabilities || 'Nothing written'], ['Objectives', c.objectives]]) + (c.notes ? `<p style="margin:6px 0 0">Notes: ${hiddenChip()}</p>` : '') : dl([['Objectives', c.objectives]]) + (c.medical || c.disabilities || c.notes ? `<p style="margin:6px 0 0">${hiddenChip()}</p>` : '')}
+        ${c.importedFrom ? `<p class="sub" style="margin:12px 0 0">Imported from the ${esc(c.importedFrom)}.</p>` : ''}
+      </section>`;
+  const hapHtml = `<section class="card" id="happened"><h2>Something happened</h2>
+        <form data-form="event" style="display:grid;grid-template-columns:1fr 150px;gap:8px">
+          <input type="hidden" name="childId" value="${esc(c.id)}">
+          <select class="in" name="type" aria-label="What happened">${opt(EVENT_TYPES)}</select><input class="in" type="date" name="date" value="${today()}" max="${today()}" aria-label="Date" required>
+          <textarea class="in" name="note" id="evnote" rows="3" placeholder="What happened" aria-label="Details" style="grid-column:1/-1"></textarea><button class="btn pri" style="grid-column:1/-1">Save in the history</button>
+        </form></section>`;
+  const line = h => `<div class="e"><div class="sub">${esc(fmtDate(h.d) || 'date not recorded')}</div>${h.t}</div>`;
+  const warnHtml = `${iss.length ? `<div class="warn">To complete: ${iss.map(k => esc(ISSUES[k])).join('; ')}.${c.sectionToCheck ? ` <button class="btn sm" data-act="confirmsection" data-id="${esc(c.id)}">${esc(SECTIONS[c.section].label)} is right</button>` : ''}</div>` : ''}`;
+  /* a phone (beta 1.15): who the child is, where, the two things done standing (a visit, something happened), the visits and the last lines of the history.
+     Everything else is one tap away, closed under its title */
+  if (ph) return `${headHtml}
+    <div class="cacts">${lite ? '' : `<a class="btn pri" href="#/visit/new?child=${esc(c.id)}">Record a visit</a>`}<button class="btn" data-act="happened">Something happened</button>${lite ? `<a class="btn" href="#/child/${esc(c.id)}/refer">Refer to a section</a>` : ''}</div>
+    ${lite ? '' : `<details class="cmore"><summary>Refer, change status or centre, edit</summary><div class="cmorein"><a class="btn" href="#/child/${esc(c.id)}/refer">Refer to a section</a><a class="btn" href="#/child/${esc(c.id)}/status">Change status or centre</a><a class="btn" href="#/child/${esc(c.id)}/edit">Edit</a></div></details>`}</div>
+  ${referBox(c)}
+  ${whereHtml(c)}
+  ${warnHtml}
+  ${homeHtml}
+  <section class="card" id="chist"><h2>History</h2><div class="tl" style="margin-top:12px">${hist.length ? hist.slice(0, 3).map(line).join('') : '<p class="empty">Nothing recorded yet.</p>'}</div>${hist.length > 3 ? `<details class="hmore"><summary>${hist.length - 3 === 1 ? "1 older line" : hist.length - 3 + " older lines"}</summary><div class="tl" style="margin-top:12px">${hist.slice(3).map(line).join('')}</div></details>` : ''}</section>
+  ${actBoxes(c)}
+  ${pf('school', 'School', schoolBox(c), '', mainFlag(USER) === 'School') /* the School Section opens a file for the school: its part is open for them */}
+  ${lite ? '' : pf('monthly', 'Monthly reports', monthlyBox(c))}
+  ${playerBox(c)}
+  ${pf('case', 'Case studies', caseBox(c))}
+  ${lite ? '' : pf('docs', 'Documents', docsBox(c))}
+  ${c.sameAs && child(c.sameAs) ? `<div class="note">Probably the same child as <a href="#/child/${esc(c.sameAs)}">${esc(fullName(child(c.sameAs)))}, ID ${esc(c.sameAs)}</a> in ${esc(SECTIONS[child(c.sameAs).section].label)}: same name and a similar age. Check with the section before using two files.</div>` : ''}
+  ${backAskHtml(c)}
+  ${(c.toCheck || []).length ? `<div class="note"><b>To confirm with the Nkwazi team</b><ul style="margin:6px 0 8px 18px;padding:0">${c.toCheck.map(x => `<li>${esc(x)}</li>`).join('')}</ul><button class="btn sm" data-act="nkzchecked" data-id="${esc(c.id)}">Checked: remove this note</button></div>` : ''}
+  ${pf('path', 'Where this child has been', pathHtml(c))}
+  ${pf('details', 'Details', detHtml)}
+  ${pf('happened', 'Something happened', hapHtml)}`;
+  return `${headHtml}
+    ${actsHtml}</div>
   ${referBox(c)}
   ${whereHtml(c)}
   ${actBoxes(c)}
@@ -2947,33 +3068,25 @@ function vChild(r) {
   ${backAskHtml(c)}
   ${(c.toCheck || []).length ? `<div class="note"><b>To confirm with the Nkwazi team</b><ul style="margin:6px 0 8px 18px;padding:0">${c.toCheck.map(x => `<li>${esc(x)}</li>`).join('')}</ul><button class="btn sm" data-act="nkzchecked" data-id="${esc(c.id)}">Checked: remove this note</button></div>` : ''}
   ${pathHtml(c)}
-  ${iss.length ? `<div class="warn">To complete: ${iss.map(k => esc(ISSUES[k])).join('; ')}.${c.sectionToCheck ? ` <button class="btn sm" data-act="confirmsection" data-id="${esc(c.id)}">${esc(SECTIONS[c.section].label)} is right</button>` : ''}</div>` : ''}
+  ${warnHtml}
   <div class="grid g2" style="align-items:start">
     <div style="display:flex;flex-direction:column;gap:16px">
-      ${lite ? '' : `<section class="card"><h2>Home visits</h2>
-        ${needsVisits(c) ? `<div class="row"><span>Last home visit</span><b>${vi.last ? esc(fmtDate(vi.last)) : 'none recorded'}</b></div><div class="row"><span>Next visit due</span><b>${vi.never ? 'now' : esc(fmtDate(vi.due))}${!vi.never && vi.late >= 0 ? ` <span class="chip c-red">${vi.late} days late</span>` : ''}</b></div><p class="sub" style="margin:4px 0 0">Every ${vi.every} days (${esc(c.status === 'Follow-up' ? 'follow-up' : (c.residence || 'non-resident').toLowerCase())}).</p>` : (c.section === 'Luigi' ? luigiVisitLine(c) : '<p class="empty">No home visits planned for this status or section.</p>')}
-        ${needsVisits(c) || c.section === 'Luigi' ? planProfileHtml(c) : ''}
-      </section>`}
-      <section class="card"><div class="cardhead"><h2>Details</h2>${lite ? '' : `<a class="btn sm" href="#/child/${esc(c.id)}/edit">Change</a>`}</div>
-        <p class="sec" style="margin-top:12px">Age</p>${dl([['Date of birth', c.dob ? fmtDate(c.dob) : 'Not known'], ['Age today', ageText(c)]])}
-        <p class="sec" style="margin-top:12px">In the programme</p>${dl([['Centre', SECTIONS[c.section] ? SECTIONS[c.section].label : ''], ['Date of entry', entryText(c)], ['Came from', c.referredBy], ['Note at admission', c.admissionNote], ['No in the Nkwazi Data Tool', c.toolNo], ['Followed by', staffName(c.responsible)], ['Programmes', c.programmes], ['Support received', c.support], ['Street situation', STREET_CATS[c.streetCat] || ''], ['Relatives on the street', c.relStreet ? c.relStreet + (c.relStreetWho ? ' · ' + c.relStreetWho : '') : ''], ['Back on the street', c.backStreet ? backLabel(c.backStreet) + (c.backStreetDate ? ' · found again on ' + fmtDate(c.backStreetDate) : '') : ''], ['Where now', [c.whereNow && c.whereNow !== 'InCity' ? c.whereNow : '', c.streetPlace].filter(Boolean).join(', ')], ['Taken to another place on', fmtDate(c.transferDate)], ['Connected (A to B) on', fmtDate(c.connectionDate)], ['Reintegrated on', fmtDate(c.reintegrationDate)], ['File closed', c.closeDate ? fmtDate(c.closeDate) + ' · ' + (c.closeReason || '') : '']])}
-        ${lite ? '' : '<p class="sec" style="margin-top:14px">Family</p>' + dl([['Compound', c.compound], ['Family address', c.familyAddress], ['Contact', c.contact], ['Guardian', [c.guardianName, c.guardianRelation].filter(Boolean).join(', ')], ['Father', c.father], ['Mother', c.mother], ['Other relatives', c.otherRelatives], ['Family background', c.familyBackground], ['Languages', c.languages]])}
-        <p class="sec" style="margin-top:14px">School ${lite ? '' : `<a class="btn sm" href="#/child/${esc(c.id)}/edu" style="margin-left:8px">Change</a>`}</p>${dl([['School type', c.schoolType ? c.schoolType + (c.schoolTypeToCheck ? ' (from the Nkwazi file: GRZ or private to confirm)' : '') : ''], ['School', c.schoolName], ['Grade', c.grade], ['Class (stream)', c.stream], ['Skill', c.skill], ['Education at entry', c.educationAtEntry]])}
-        <p class="sec" style="margin-top:14px">Health and notes</p>${seesHealth(c) ? dl([['Medical', c.medical], ['Disabilities', c.disabilities], ['Objectives', c.objectives], ['Notes', c.notes]]) : seesConditions(c) ? dl([['Medical', c.medical || 'Nothing written'], ['Disabilities', c.disabilities || 'Nothing written'], ['Objectives', c.objectives]]) + (c.notes ? `<p style="margin:6px 0 0">Notes: ${hiddenChip()}</p>` : '') : dl([['Objectives', c.objectives]]) + (c.medical || c.disabilities || c.notes ? `<p style="margin:6px 0 0">${hiddenChip()}</p>` : '')}
-        ${c.importedFrom ? `<p class="sub" style="margin:12px 0 0">Imported from the ${esc(c.importedFrom)}.</p>` : ''}
-      </section>
+      ${homeHtml}
+      ${detHtml}
     </div>
     <div style="display:flex;flex-direction:column;gap:16px">
-      <section class="card" id="happened"><h2>Something happened</h2>
-        <form data-form="event" style="display:grid;grid-template-columns:1fr 150px;gap:8px">
-          <input type="hidden" name="childId" value="${esc(c.id)}">
-          <select class="in" name="type" aria-label="What happened">${opt(EVENT_TYPES)}</select><input class="in" type="date" name="date" value="${today()}" max="${today()}" aria-label="Date" required>
-          <textarea class="in" name="note" id="evnote" rows="3" placeholder="What happened" aria-label="Details" style="grid-column:1/-1"></textarea><button class="btn pri" style="grid-column:1/-1">Save in the history</button>
-        </form></section>
-      <section class="card"><h2>History</h2><div class="tl" style="margin-top:12px">${hist.length ? hist.map(h => `<div class="e"><div class="sub">${esc(fmtDate(h.d) || 'date not recorded')}</div>${h.t}</div>`).join('') : '<p class="empty">Nothing recorded yet.</p>'}</div></section>
+      ${hapHtml}
+      <section class="card"><h2>History</h2><div class="tl" style="margin-top:12px">${hist.length ? hist.map(line).join('') : '<p class="empty">Nothing recorded yet.</p>'}</div></section>
     </div>
   </div>`;
 }
+/* a phone (beta 1.15): a part of a long page that is not the first thing to read stays closed under its title. A tap opens it, and it stays open while the person is on that page */
+function pf(id, title, html, note, first) {
+  if (!html || !isPhone()) return html || '';
+  const page = location.hash.split('?')[0], seen = UI.pf && UI.pf.page === page && UI.pf.open[id] != null, open = seen ? UI.pf.open[id] : !!first;
+  return `<details class="pfold" data-pf="${esc(id)}"${open ? ' open' : ''}><summary><span class="pft">${esc(title)}</span>${note ? `<span class="pfn">${note}</span>` : ''}</summary>${html}</details>`;
+}
+document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.dataset || !d.dataset.pf) return; const page = location.hash.split('?')[0]; if (!UI.pf || UI.pf.page !== page) UI.pf = { page, open: {} }; UI.pf.open[d.dataset.pf] = d.open; }, true);
 function moveLabel(m) {
   if (m.type === 'section') return 'Moved from ' + ((SECTIONS[m.from] || {}).label || m.from) + ' to ' + ((SECTIONS[m.to] || {}).label || m.to);
   if (m.type === 'reintegrated') return 'Reintegrated with the family; 2-year follow-up starts';
@@ -3137,6 +3250,9 @@ function dayBar(d, param) {
   const t = today(), lab = new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   return `<div class="cyp-pager cyp-pager--day" role="group" aria-label="Day of the register"><a class="cyp-btn" href="#" data-q="${param}=${addDays(d, -1)}">${dsIcon('left')}Before</a><span class="cyp-pager__now">${esc(lab)}${d === t ? '<span class="cyp-tag">Today</span>' : `<span class="cyp-tag cyp-tag--warn">${dsIcon('alert')}Not today</span>`}</span>${d < t ? `<a class="cyp-btn" href="#" data-q="${param}=${addDays(d, 1)}">After${dsIcon('right')}</a>` : `<button class="cyp-btn" disabled>After${dsIcon('right')}</button>`}</div>`;
 }
+/* the door to what a phone does not show at once on a register: other registers, another day, the other views.
+   The panel closes when the page or one of its choices changes: the choice is made, the person looks at the result. A page calls this before it draws the panel */
+function attMoreBtn() { if (UI.attMore && UI.attMoreAt !== location.hash) UI.attMore = false; return `<button type="button" class="btn sm attmorebtn" data-mact="attmore" aria-expanded="${UI.attMore ? 'true' : 'false'}" aria-controls="attmore">${UI.attMore ? 'Close' : 'Change'}</button>`; }
 function vAttendance(r) {
   const q = r.q, centre = q.get('c') || defCentre();
   if (centre === 'Luigi') return vLuigiAtt(r);
@@ -3149,17 +3265,19 @@ function vAttendance(r) {
   const sx = k => sexText(k === 'unmarked' ? all.filter(c => mk(c) == null) : all.filter(c => mk(c) === k));
   const only = q.get('only') || '';
   const tile = (k, n, l) => `<a href="#" class="tile" data-q="only=${only === k ? '' : k}" style="${only === k ? 'border-color:var(--ink)' : ''}"><b>${n}</b><span>${l}</span><span class="sub">${sx(k)}</span></a>`;
-  return `<div class="top"><div><h1>Attendance · ${esc(CENTRE_LABEL[centre] || centre)} · ${esc(grpText(grp))}</h1>${month ? `<p class="lead">${esc(fmtMonth(d.slice(0, 7)))}</p>` : ''}</div>
+  /* a phone in quick marking (beta 1.15): the title, the day, then the names. The other centres, another day and the other views open from "Change" */
+  const ph = quick && isPhone();
+  return `<div class="top${ph ? ' attop' : ''}"><div><h1>Attendance · ${esc(CENTRE_LABEL[centre] || centre)} · ${esc(grpText(grp))}</h1>${month ? `<p class="lead">${esc(fmtMonth(d.slice(0, 7)))}</p>` : ''}</div>${ph ? attMoreBtn() : ''}
   </div>
-  ${centreSeg(centre)}
+  ${ph ? '' : centreSeg(centre)}
   ${month ? '' : dayBar(d, 'd')}
   ${quick ? '' : `<div class="grid g4">
     ${centre === 'Minsundu' ? attMarks(centre, grp).map(k => tile(k, cnt(k), ATT_L[k])).join('') : tile('P', cnt('P'), 'Present') + tile('A', cnt('A'), 'Absent') + tile('S', cnt('S') + cnt('E'), 'Sick or with permission')}${tile('unmarked', notDone, 'Not marked yet')}
   </div>`}
   <div class="attctl">
-    ${quick ? `<details class="qctl"${window.matchMedia && window.matchMedia('(max-width:899.98px)').matches ? '' : ' open'}><summary>Change group, day or view</summary>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Group">${attGroups(centre).map(([k, l]) => `<a href="#" data-q="g=${k}" class="${grp === k ? 'on' : ''}">${l} · ${S.children.filter(c => isCurrent(c) && attIn(c, centre, k)).length}</a>`).join('')}</div>
+    ${ph ? `<div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg(centre)}<p class="sec" style="margin:0">Another group, day or view</p>` : quick ? `<details class="qctl" open><summary>Change group, day or view</summary>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Group">${attGroups(centre).map(([k, l]) => `<a href="#" data-q="g=${k}" class="${grp === k ? 'on' : ''}">${l} · ${S.children.filter(c => isCurrent(c) && attIn(c, centre, k)).length}</a>`).join('')}</div>
     <input class="in" type="date" value="${d}" max="${today()}" data-filter="d" style="width:auto" aria-label="Another day">
-    <div class="seg" role="group" aria-label="How to mark"><a href="#" data-q="av=quick" class="${quick ? 'on' : ''}">Quick marking</a><a href="#" data-q="av=day" class="${mode === 'day' ? 'on' : ''}">Full list</a><a href="#" data-q="av=month" class="${month ? 'on' : ''}">Month register</a></div></div>${quick ? '</details>' : ''}</div>
+    <div class="seg" role="group" aria-label="How to mark"><a href="#" data-q="av=quick" class="${quick ? 'on' : ''}">Quick marking</a><a href="#" data-q="av=day" class="${mode === 'day' ? 'on' : ''}">Full list</a><a href="#" data-q="av=month" class="${month ? 'on' : ''}">Month register</a></div></div>${ph ? '</div>' : quick ? '</details>' : ''}</div>
   ${quick ? attQuick(q, centre, grp, d) + attWho(centre) + attCheckTop(centre, grp, d) : `${attWho(centre)}
   ${attCheckTop(centre, grp, d)}
   <div class="card filters fold${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr${centre === 'Minsundu' ? '' : centre === 'Nkwazi' ? ' 1fr 1fr' : ' 1fr'}">
@@ -3217,13 +3335,17 @@ function vReports(r) {
     const t = table6(m);
     body = `<div class="tw"><table id="rtable"><thead><tr><th rowspan="2">Age group</th>${['Brought forward', 'New placements', 'Total handled', 'Closed: to relatives', 'Closed: foster or other', 'Remaining'].map(h => `<th colspan="2" class="n">${h}</th>`).join('')}</tr><tr>${'<th class="n">M</th><th class="n">F</th>'.repeat(6)}</tr></thead><tbody>${t.rows.map(rw => `<tr>${rw.map((v, i) => `<td class="${i ? 'n' : ''}">${i ? v : `<b>${esc(v)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="sub">${esc(t.q.label)}, Minsundu residents (UCC and Youth). Ages are today's ages.</p>`;
   } else body = abaScope(aba, () => reportTable(def, p === 'M' ? m : rg.a.slice(0, 7) + '~' + rg.b.slice(0, 7)));
-  return `<div class="top"><div><h1>Reports</h1><p class="lead">Choose the section and the month.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${k === 'Table6' ? '' : periodSeg(p)}${monthPicker(m)}</div></div>
-  ${repSecSeg(k)}
+  /* a phone (beta 1.15): the title, the month, then the report. The other sections and periods open from "Change" */
+  const ph = isPhone();
+  return `${ph ? `<div class="top attop"><div><h1>Reports</h1></div>${attMoreBtn()}</div>
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another section</p>${repSecSeg(k)}${k === 'Table6' ? '' : `<p class="sec" style="margin:0">Another period</p>${periodSeg(p)}`}</div></div>
+  ${monthPicker(m)}` : `<div class="top"><div><h1>Reports</h1><p class="lead">Choose the section and the month.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${k === 'Table6' ? '' : periodSeg(p)}${monthPicker(m)}</div></div>
+  ${repSecSeg(k)}`}
   ${!def.quarterly && p === 'M' && !aba && repState(m, k).state === 'back' ? repCard(k, m) : ''}
   <section class="card">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
       <div><h2>${esc(def.label)}${aba ? ' · ABA children only' : ''} · ${esc(def.quarterly ? quarterOf(m).label : rg.label)}</h2>${canAba ? `<div class="seg" role="group" aria-label="All children or ABA" style="margin:8px 0 2px"><a href="#" data-q="aba=" class="${aba ? '' : 'on'}">All children</a><a href="#" data-q="aba=1" class="${aba ? 'on' : ''}">ABA only (distance adoption) · ${S.children.filter(c => isAba(c) && c.status !== 'Closed').length}</a></div>` : ''}<p class="sub" style="margin:4px 0 0">${def.note ? esc(def.note) + ' ' : ''}</p></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" id="repbtns"><a class="btn sm" href="#/story">Interactive report</a><button class="btn sm pri" data-act="wordreport" data-title="${esc(def.label)}" data-period="${esc(def.quarterly ? quarterOf(m).label : rg.label)}" data-name="${esc(k + (aba ? '-ABA' : '') + '-report-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)))}">Download the report in Word</button><button class="btn sm" data-act="copytable">Copy table</button>${k === 'Luigi' ? '<button class="btn sm" data-lact="xlreport">Export in Excel</button><button class="btn sm" data-lact="xlreportn">Export in Excel with names</button>' : `<button class="btn sm" data-act="csvtable" data-name="${esc(k + (aba ? '-ABA' : '') + '-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)))}">Export in Excel</button>${def.rows ? '<button class="btn sm" data-act="xlnames">Export in Excel with names</button>' : ''}`}${canAba ? `<button class="btn sm" data-mact="abasheet" data-y="${m.slice(0, 4)}">Export in Excel: scheda ABA ${m.slice(0, 4)} (italiano)</button>` : ''}<button class="btn sm" data-act="print">Print</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="repbtns"><a class="btn sm" href="#/story">Interactive report</a>${ph ? '<details class="cmore"><summary>Download, copy, export, print</summary><div class="cmorein">' : ''}<button class="btn sm pri" data-act="wordreport" data-title="${esc(def.label)}" data-period="${esc(def.quarterly ? quarterOf(m).label : rg.label)}" data-name="${esc(k + (aba ? '-ABA' : '') + '-report-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)))}">Download the report in Word</button><button class="btn sm" data-act="copytable">Copy table</button>${k === 'Luigi' ? '<button class="btn sm" data-lact="xlreport">Export in Excel</button><button class="btn sm" data-lact="xlreportn">Export in Excel with names</button>' : `<button class="btn sm" data-act="csvtable" data-name="${esc(k + (aba ? '-ABA' : '') + '-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)))}">Export in Excel</button>${def.rows ? '<button class="btn sm" data-act="xlnames">Export in Excel with names</button>' : ''}`}${canAba ? `<button class="btn sm" data-mact="abasheet" data-y="${m.slice(0, 4)}">Export in Excel: scheda ABA ${m.slice(0, 4)} (italiano)</button>` : ''}<button class="btn sm" data-act="print">Print</button>${ph ? '</div></details>' : ''}</div>
     </div>
     <div style="margin-top:12px">${body}</div>
     ${k === 'School' && !aba && p === 'M' ? schoolReportLists(m) : ''}
@@ -3424,7 +3546,7 @@ const XL = {
 };
 
 /* ---------- render ---------- */
-function render() { _SI = null; memoDrop(); if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save();
+function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location.hash.split('?')[0]) UI.pf = null; /* the parts opened on a phone close when the person leaves the page */ if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save();
   const app = $('#app');
   if (!USER) { app.innerHTML = vLogin(); linkKeep(true); return; }
   const r = route();
@@ -3645,7 +3767,7 @@ document.addEventListener('click', e => {
   else if (fbAct(act, b)) return;
   else if (act === 'photossave') { photosBatchSave(); }
   else if (act === 'wordreport') { wordReport(b); }
-  else if (act === 'happened') { const el = document.getElementById('happened'), t = document.getElementById('evnote'); if (el) el.scrollIntoView({ block: 'center' }); if (t) t.focus(); }
+  else if (act === 'happened') { const el = document.getElementById('happened'), t = document.getElementById('evnote'), f = el && el.closest('details'); if (f) f.open = true; if (el) el.scrollIntoView({ block: 'center' }); if (t) t.focus(); }
   else if (act === 'actmark') { actMark(b); }
   else if (act === 'actenrol') { actEnrol(b); }
   else if (act === 'actxl') { actXlsx(); }
@@ -4088,7 +4210,7 @@ function luigiDayList(d, k) {
 function vLuigiAtt(r) {
   const q = r.q, m = q.get('lm') || thisMonth(), tab = q.get('lt') || 'today', d = q.get('ld') || today();
   const tabs = `<div class="seg">${[['today', 'Daily attendance', 'Daily'], ['centre', 'Drop-in centre monthly view', 'Centre: month'], ['day', 'Day outreach monthly view', 'Day: month'], ['night', 'Night outreach monthly view', 'Night: month'], ['sum', 'Whole year', 'Year']].map(([k, l, s]) => `<a href="#" data-q="lt=${k}" class="${tab === k ? 'on' : ''}"><span class="dlong">${l}</span><span class="dshort">${s}</span></a>`).join('')}</div>`;
-  const search = `<label class="f">Find a name<input class="in" id="lattsearch" placeholder="Name, nickname, ID or place" value="${esc(UI.lattq || '')}"></label>`;
+  const search = `<label class="f"><span class="flab">Find a name</span><input class="in" id="lattsearch" placeholder="Name, nickname, ID or place" value="${esc(UI.lattq || '')}"></label>`;
   const catSel = `<label class="f">Street situation<select class="in" data-filter="lcat">${opt([{ v: 'A', l: 'A · sleeps on the street' }, { v: 'B', l: 'B · street connected' }], q.get('lcat'), 'All')}</select></label>`;
   let body, filters, when;
   if (tab === 'today') {
@@ -4097,11 +4219,11 @@ function vLuigiAtt(r) {
     const tile = o => { const l = kidsOf(o.k), st = sessStaff(luigiSess(d, o.type)); return `<a href="#" class="tile lsheet${sh.k === o.k ? ' on' : ''}" data-q="ls=${o.k}&lonly=" style="--c:${o.color}"><span class="key"><span class="sw" style="background:${o.color}"></span>${esc(o.label)}</span><b>${l.length}</b><span>${sexText(l)}</span><span class="sub">${st ? 'By ' + esc(st) : 'Staff not recorded'}</span></a>`; };
     const notMet = all.filter(c => c.section === 'Luigi' && !any(c.id)).length;
     when = `<input class="in" type="date" value="${d}" max="${today()}" data-filter="ld" style="width:auto" aria-label="Another day">`;
-    filters = `<p class="sec" style="margin:0">Three sheets for the day. Choose the one you did</p><div class="grid g3" id="lsheets">${L_SHEETS.map(tile).join('')}</div>`;
+    filters = `<p class="sec lsheetsl" style="margin:0" id="lsheetsl">Three sheets for the day. Choose the one you did</p><div class="grid g3" id="lsheets" role="group" aria-labelledby="lsheetsl">${L_SHEETS.map(tile).join('')}</div>`;
     body = `<div class="card" style="border-top:4px solid ${sh.color}">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><h2>${esc(sh.label)} · ${esc(fmtDate(d))}</h2><button class="btn sm" data-lact="xlday" data-d="${d}">Export in Excel</button></div>
+      <div class="lhead" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><h2>${esc(sh.label)} · ${esc(fmtDate(d))}</h2><button class="btn sm" data-lact="xlday" data-d="${d}">Export in Excel</button></div>
       ${luigiStaffHtml(d, sh)}
-      <div class="filters fold${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr 1fr;margin:12px 0 6px;display:grid;gap:10px">${search}${filtBtn()}${catSel}<label class="f">Show<select class="in" data-filter="lonly">${opt([{ v: 'on', l: 'Only: ' + sh.mark.toLowerCase() }, { v: 'off', l: 'Only children not marked' }], only, 'Everyone')}</select></label></div>
+      <div class="filters fold lfilt frow${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr 1fr;margin:12px 0 6px;display:grid;gap:10px">${search}${filtBtn()}${catSel}<label class="f">Show<select class="in" data-filter="lonly">${opt([{ v: 'on', l: 'Only: ' + sh.mark.toLowerCase() }, { v: 'off', l: 'Only children not marked' }], only, 'Everyone')}</select></label></div>
       <div id="lattBody">${luigiDayList(d, sh.k)}</div></div>
       <p class="sub" style="margin:0">Tap to mark. Tap again to clear. ${notMet} children in town are on none of the three sheets for this day.</p>`;
   } else if (tab === 'sum') {
@@ -4116,6 +4238,12 @@ function vLuigiAtt(r) {
       <div id="lattBody">${luigiGrid(m, tab)}</div></div>`;
   }
   const lead = tab === 'today' ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : tab === 'sum' ? 'Year ' + m.slice(0, 4) : (L_MODE[tab] ? lSheet(tab === 'centre' ? 'dropin' : tab).label + ' · ' : '') + fmtMonth(m);
+  /* a phone (beta 1.15): the title, the day, the three sheets, then the names. The other registers, the month views and another day open from "Change" */
+  const ph = isPhone(), known = `<details class="card soft more knowncard"${r.q.get('go') === 'knownq' ? ' open' : ''}><summary>New face? Check if the child is already known</summary>
+    <div style="margin-top:10px"><input class="in" id="knownq" data-ctx="luigi" placeholder="Name or nickname" autocomplete="off" aria-label="Name or nickname of the child"><div id="knownbox" style="margin-top:8px"></div></div></details>`;
+  if (ph) return `<div class="top attop"><div><h1>Attendance · Luigi</h1>${tab === 'today' ? '' : `<p class="lead">${esc(lead)}</p>`}</div>${attMoreBtn()}</div>
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg('Luigi')}<p class="sec" style="margin:0">Daily sheet, month or year</p>${tabs}${when ? `<p class="sec" style="margin:0">${tab === 'today' ? 'Another day' : 'Another month'}</p><div>${when}</div>` : ''}</div></div>
+  ${tab === 'today' ? dayBar(d, 'ld') + filters : filters}${tab === 'sum' ? '' : known}${body}`;
   return `<div class="top"><div><h1>Attendance · Luigi</h1>${tab === 'today' ? '' : `<p class="lead">${esc(lead)}</p>`}</div></div>
   ${centreSeg('Luigi')}
   ${tab === 'today' ? dayBar(d, 'ld') + filters : ''}
@@ -4995,6 +5123,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('click', e => {
   const f = e.target.closest('[data-mact="filters"]'); if (f) { UI.fopen = !UI.fopen; render(); return; }
+  const am = e.target.closest('[data-mact="attmore"]'); if (am) { UI.attMore = !UI.attMore; UI.attMoreAt = location.hash; render(); const b2 = document.querySelector('.attmorebtn'); if (b2) b2.focus(); return; }
   const b = e.target.closest('[data-cp]'); if (!b || b.dataset.cp === 'q') return;
   const w = b.closest('.cpick'), name = w.dataset.name, label = w.querySelector('span').outerHTML;
   w.innerHTML = label + childPickInner(name, b.dataset.cp === 'pick' ? b.dataset.id : '');
@@ -5433,7 +5562,7 @@ function attQuick(q, centre, grp, d) {
   let chips;
   if (centre !== 'Minsundu') { const grades = uniq(all.map(c => c.grade).filter(Boolean).map(String)).sort((x, y) => gradeSort(x) - gradeSort(y)); chips = [['', 'All classes']].concat(grades.map(g => [g, /^\d+$/.test(g) ? 'Grade ' + g : g])).map(([v, l]) => `<a href="#" data-q="gr=${esc(v)}" class="${(q.get('gr') || '') === v ? 'on' : ''}">${esc(l)}</a>`).join(''); }
   else chips = attGroups(centre).map(([v, l]) => `<a href="#" data-q="g=${v}" class="${grp === v ? 'on' : ''}">${l}</a>`).join('');
-  return `<div class="qtop"><input class="in qsearch" id="attsearch" type="search" autocomplete="off" placeholder="Type a name, tap it" aria-label="Find a name" value="${esc(UI.attq || '')}">
+  return `<div class="qtop qtop--att"><input class="in qsearch" id="attsearch" type="search" autocomplete="off" placeholder="Type a name, tap it" aria-label="Find a name" value="${esc(UI.attq || '')}">
     <div class="qchips">${chips}</div>
     <div id="qstat">${attQuickStat(q, centre, grp, d)}</div></div>
   <div class="card" style="padding:0 8px"><div id="attTable">${attQuickList(q)}</div></div>
@@ -5443,11 +5572,22 @@ function attQuickStat(q, centre, grp, d) {
   const base = attQuickBase(q), day = S.attendance[d] || {}, n = k => base.filter(c => day[attKey(c, centre)] === k).length, todo = base.filter(c => day[attKey(c, centre)] == null).length;
   const lm = UI.lastMark && UI.lastMark.d === d && UI.lastMark.centre === centre ? UI.lastMark : null, lc = lm ? child(String(lm.id).split('@')[0]) : null;
   const done = q.get('qt') === 'done';
-  return `<div class="qcount"><span><b class="qday${d === today() ? '' : ' other'}">${esc(new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }))}</b> · <b>${n('P')}</b> present${n('A') ? ` · ${n('A')} absent` : ''}${n('H') ? ` · ${n('H')} home` : ''}${n('B') ? ` · ${n('B')} boarding school` : ''}${n('T') ? ` · ${n('T')} street` : ''}${n('S') + n('E') ? ` · ${n('S') + n('E')} other` : ''} · <b>${todo}</b> to mark</span>${lm && lc ? `<button class="btn sm" data-act="qundo">Undo: ${esc(lc.name || fullName(lc))}</button>` : ''}</div>
-    <div class="seg" role="group" aria-label="To mark or marked"><a href="#" data-q="qt=" class="${done ? '' : 'on'}">To mark · ${todo}</a><a href="#" data-q="qt=done" class="${done ? 'on' : ''}">Marked · ${base.length - todo}</a></div>`;
+  const ph = isPhone(), marked = base.length - todo;
+  return `<div class="qcount${ph && !marked && !(lm && lc) ? ' qcount--none' : ''}"><span><b class="qday${d === today() ? '' : ' other'}">${esc(new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }))}</b> · <b>${n('P')}</b> present${n('A') ? ` · ${n('A')} absent` : ''}${n('H') ? ` · ${n('H')} home` : ''}${n('B') ? ` · ${n('B')} boarding school` : ''}${n('T') ? ` · ${n('T')} street` : ''}${n('S') + n('E') ? ` · ${n('S') + n('E')} other` : ''} · <b>${todo}</b> to mark</span>${lm && lc ? `<button class="btn sm" data-act="qundo">Undo: ${esc(lc.name || fullName(lc))}</button>` : ''}</div>
+    <div class="seg" role="group" aria-label="To mark or marked"><a href="#" data-q="qt=" class="${done ? '' : 'on'}">To mark · ${todo}</a><a href="#" data-q="qt=done" class="${done ? 'on' : ''}">Marked · ${base.length - todo}</a></div>${attDoneBox(q, centre, d)}`;
 }
 /* the names tapped on this page stay in the list until the page changes: on a slow phone a name that goes away looks like a tap that was lost */
 function qJust(q, centre, d) { const k = [centre, q.get('g') || '', q.get('gr') || '', q.get('sg') || '', d, q.get('qt') || ''].join('|'); if (!UI.qJust || UI.qJust.k !== k) UI.qJust = { k, ids: new Set() }; return UI.qJust.ids; }
+/* a phone (beta 1.15): when the last name of a register is marked the page says so, with the count, and offers the next register of the person's centres
+   still to take today. The work goes from one register to the next without passing by the Home; after the last one, back to Today.
+   It is part of the count on top of the list, which stays in sight while the list scrolls and is drawn again at every mark */
+function attDoneBox(q, centre, d) {
+  if (!isPhone() || d !== today()) return '';
+  const R = officeRegs(d).filter(x => x.n != null), href = `#/attendance?c=${centre}${centre === 'Minsundu' ? '&g=' + attGrp(q, centre) : ''}`, me = R.find(x => x.href === href);
+  if (!me || me.marked < me.n) return '';
+  const a = USER ? staffAreas(USER) : [], nx = R.find(x => x !== me && x.marked < x.n && (a.includes('Minsundu') && x.cat === 'minsundu' || a.includes('Nkwazi') && (x.cat === 'nkwazi' || x.cat === 'community-school')));
+  return `<div class="qdone" role="status">${dsIcon('check')}<div class="qdonet"><b>Register taken</b><span>${me.n} marked: ${me.present} present${me.n - me.present ? ', ' + (me.n - me.present) + ' not present' : ''}</span></div>${nx ? `<a class="btn pri" href="${nx.href}">Next: ${esc(nx.label)} · ${nx.n - nx.marked} to mark</a>` : '<a class="btn pri" href="#/home">Back to Today</a>'}</div>`;
+}
 function attQuickList(q) {
   const centre = q.get('c') || defCentre(), d = q.get('d') || today(), day = S.attendance[d] || {}, term = (UI.attq || '').trim();
   const q2 = new URLSearchParams(q.toString()); q2.delete('only');
@@ -5686,21 +5826,26 @@ function actEnrolList() {
 function vActivities(r) {
   const q = r.q, G = actGroups(), tab = q.get('t') === 'enrol' ? 'enrol' : 'att', a = actNow(q), d = q.get('d') || today(), day = S.attendance[d] || {}, suf = '@act:' + a, m = d.slice(0, 7);
   const open = S.children.filter(c => c.status !== 'Closed'), enr = x => open.filter(c => actOf(c).includes(x)).length;
-  const head = `<div class="top"><div><h1>Activities <span class="chip c-orange">Draft</span></h1><p class="lead">Sports and VET training.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Attendance or enrolment"><a href="#" data-q="t=" class="${tab === 'att' ? 'on' : ''}">Attendance</a><a href="#" data-q="t=enrol" class="${tab === 'enrol' ? 'on' : ''}">Enrolment</a></div>${tab === 'att' ? `<input class="in" type="date" id="actdate" value="${d}" max="${today()}" style="width:auto" aria-label="Day">` : ''}<button class="btn sm" data-act="actxl">Export in Excel</button></div></div>`;
+  /* a phone (beta 1.15): the title, the disciplines on one line, then the names. Enrolment, another day, the month view, the export and the case studies open from "Change" */
+  const ph = isPhone(), view = q.get('v') === 'month' ? 'month' : 'day';
+  const viewSeg = `<div class="seg" role="group" aria-label="Day or month" style="margin:8px 0;width:fit-content"><a href="#" data-q="v=" class="${view === 'day' ? 'on' : ''}">Day</a><a href="#" data-q="v=month" class="${view === 'month' ? 'on' : ''}">Month view</a></div>`;
+  const head = ph ? `<div class="top attop"><div><h1>Activities <span class="chip c-orange">Draft</span></h1></div>${attMoreBtn()}</div>
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><div class="seg" role="group" aria-label="Attendance or enrolment"><a href="#" data-q="t=" class="${tab === 'att' ? 'on' : ''}">Attendance</a><a href="#" data-q="t=enrol" class="${tab === 'enrol' ? 'on' : ''}">Enrolment</a></div>${tab === 'att' ? `<p class="sec" style="margin:0">Another day, or the month</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="in" type="date" id="actdate" value="${d}" max="${today()}" style="width:auto" aria-label="Day">${viewSeg}</div>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="actxl">Export in Excel</button><a class="btn sm" href="#/cases?s=Sports">Case studies</a></div></div></div>` : `<div class="top"><div><h1>Activities <span class="chip c-orange">Draft</span></h1><p class="lead">Sports and VET training.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Attendance or enrolment"><a href="#" data-q="t=" class="${tab === 'att' ? 'on' : ''}">Attendance</a><a href="#" data-q="t=enrol" class="${tab === 'enrol' ? 'on' : ''}">Enrolment</a></div>${tab === 'att' ? `<input class="in" type="date" id="actdate" value="${d}" max="${today()}" style="width:auto" aria-label="Day">` : ''}<button class="btn sm" data-act="actxl">Export in Excel</button></div></div>`;
   const search = `<input class="in qsearch" id="actsearch" type="search" autocomplete="off" placeholder="${tab === 'att' ? 'Type a name, tap it' : 'Type a name'}" aria-label="Find a name" value="${esc(UI.actq || '')}">`;
-  const refs = referTeamBox('Sports') + `<p style="margin:0 0 12px"><a class="btn" href="#/cases?s=Sports">Case studies</a></p>`;
+  const refs = referTeamBox('Sports') + (ph ? '' : `<p style="margin:0 0 12px"><a class="btn" href="#/cases?s=Sports">Case studies</a></p>`);
   if (tab === 'enrol') return head + refs + `<div class="qtop">${search}<div class="qcount"><span>Tap a discipline to enrol. Tap again to remove.</span><span><b>${open.filter(c => actOf(c).length).length}</b> children enrolled</span></div></div>
   <div class="card" style="padding:0 8px"><div id="actlist">${actEnrolList()}</div></div>`;
   const n = Object.keys(day).filter(k => k.endsWith(suf)).length;
   const days = Object.keys(S.attendance).filter(x => x.slice(0, 7) === m && Object.keys(S.attendance[x]).some(k => k.endsWith(suf))).length;
   const mk = uniq(actIds(a, m + '-01', monthEnd(m)).map(id => child(id)).filter(Boolean));
-  const tm = q.get('g') || '', T = ACT_TEAMS[a], view = q.get('v') === 'month' ? 'month' : 'day';
-  const chips = Object.entries(G).map(([g, L]) => `<p class="sec" style="margin:6px 0 4px">${esc(g)}</p><div class="qchips">${L.map(x => `<a href="#" data-q="a=${esc(x)}&g=" class="${x === a ? 'on' : ''}">${esc(x)} · ${enr(x)}</a>`).join('')}</div>`).join('')
+  const tm = q.get('g') || '', T = ACT_TEAMS[a];
+  const chip1 = x => `<a href="#" data-q="a=${esc(x)}&g=" class="${x === a ? 'on' : ''}">${esc(x)} · ${enr(x)}</a>`;
+  const chips = ph ? `<div class="qchips" role="group" aria-label="Sport or training">${Object.values(G).flat().map(chip1).join('')}</div>` + (T ? `<div class="qchips" role="group" aria-label="${esc(a)} groups" style="margin-top:8px"><a href="#" data-q="g=" class="${tm ? '' : 'on'}">All groups</a>${T.map(x => `<a href="#" data-q="g=${esc(x)}" class="${tm === x ? 'on' : ''}">${esc(x)} · ${open.filter(c => actOf(c).includes(a) && actTeamOf(c, a) === x).length}</a>`).join('')}</div>` : '') : Object.entries(G).map(([g, L]) => `<p class="sec" style="margin:6px 0 4px">${esc(g)}</p><div class="qchips">${L.map(x => `<a href="#" data-q="a=${esc(x)}&g=" class="${x === a ? 'on' : ''}">${esc(x)} · ${enr(x)}</a>`).join('')}</div>`).join('')
     + (T ? `<p class="sec" style="margin:6px 0 4px">${esc(a)} groups</p><div class="qchips"><a href="#" data-q="g=" class="${tm ? '' : 'on'}">All groups</a>${T.map(x => `<a href="#" data-q="g=${esc(x)}" class="${tm === x ? 'on' : ''}">${esc(x)} · ${open.filter(c => actOf(c).includes(a) && actTeamOf(c, a) === x).length}</a>`).join('')}</div>` : '')
-    + `<div class="seg" role="group" aria-label="Day or month" style="margin:8px 0;width:fit-content"><a href="#" data-q="v=" class="${view === 'day' ? 'on' : ''}">Day</a><a href="#" data-q="v=month" class="${view === 'month' ? 'on' : ''}">Month view</a></div>`;
+    + viewSeg;
   if (view === 'month') { const mm = q.get('m') || thisMonth(); return head + refs + chips + `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="sub">Tap a cell: P = present. Tap again to clear.</span>${monthPicker(mm)}</div><section class="card" style="padding:6px">${actGrid(a, mm, tm)}</section>`; }
   return head + refs + chips + `
-  <div class="qtop">${search}<div class="qcount"><span><b>${esc(a)}</b> · ${esc(fmtDate(d))} · <b>${n}</b> present of ${enr(a)} enrolled</span><span>${esc(fmtMonth(m))}: ${days} ${days === 1 ? 'day' : 'days'} · ${mk.length} children (F ${mk.filter(c => c.sex === 'F').length}, M ${mk.filter(c => c.sex === 'M').length})</span></div></div>
+  <div class="qtop qtop--one">${search}<div class="qcount"><span><b>${esc(a)}</b> · ${esc(fmtDate(d))} · <b>${n}</b> present of ${enr(a)} enrolled</span><span>${esc(fmtMonth(m))}: ${days} ${days === 1 ? 'day' : 'days'} · ${mk.length} children (F ${mk.filter(c => c.sex === 'F').length}, M ${mk.filter(c => c.sex === 'M').length})</span></div></div>
   <div class="card" style="padding:0 8px"><div id="actlist">${actList(q)}</div></div>`;
 }
 /* the month of a discipline as a grid, as for Luigi (comment of 24/11): one row per child, one column per day, a tap marks present */
@@ -6067,18 +6212,21 @@ function vSchool(r) {
   const schools = Object.entries(by).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const vis = rows.filter(r => r.visited).length, doneS = schools.filter(([, l]) => l.some(r => r.visited)).length, nx = termNext(n), hol = n.hol && termIsNow(x), tile = (nn, l) => `<div class="tile"><b>${nn}</b><span>${l}</span></div>`;
   const cnt = k => rows.filter(r => r.pr === k).length;
-  return `<div class="top"><div><p class="kick">Database of pupils · School Section</p><h1>Pupils by school · ${esc(termLabel(x))}</h1><p class="lead">${esc(TERM_MONTHS[x.t])}. Every school is visited at least once in the term.${hol ? ` <b>School holidays now: Term ${nx.t} starts in ${TERM_START[nx.t]}.</b>` : ''}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/referrals?to=School">Referrals</a><button class="btn" data-act="xl" data-k="school">Export in Excel</button></div></div>
-  <div class="card filters" style="grid-template-columns:repeat(5,minmax(0,1fr))">
-    <label class="f">Term<select class="in" data-filter="tm">${opt(terms, x.y + '-' + x.t)}</select></label>
+  /* a phone (beta 1.15): the title, the term with "Filters", four numbers, then one line for each school: a tap opens its pupils */
+  const ph = isPhone();
+  return `${ph ? `<div class="top attop"><div><h1>Pupils by school</h1>${hol ? `<p class="lead"><b>School holidays now: Term ${nx.t} starts in ${TERM_START[nx.t]}.</b></p>` : ''}</div>${attMoreBtn()}</div>
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sub" style="margin:0">${esc(termLabel(x))}: ${esc(TERM_MONTHS[x.t])}. Every school is visited at least once in the term.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="#/referrals?to=School">Referrals</a><button class="btn sm" data-act="xl" data-k="school">Export in Excel</button></div></div></div>` : `<div class="top"><div><p class="kick">Database of pupils · School Section</p><h1>Pupils by school · ${esc(termLabel(x))}</h1><p class="lead">${esc(TERM_MONTHS[x.t])}. Every school is visited at least once in the term.${hol ? ` <b>School holidays now: Term ${nx.t} starts in ${TERM_START[nx.t]}.</b>` : ''}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/referrals?to=School">Referrals</a><button class="btn" data-act="xl" data-k="school">Export in Excel</button></div></div>`}
+  <div class="card filters${ph ? ' fold frow' + (UI.fopen ? ' open' : '') : ''}" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <label class="f"><span class="flab">Term</span><select class="in" data-filter="tm">${opt(terms, x.y + '-' + x.t)}</select></label>${ph ? filtBtn() : ''}
     <label class="f">School<select class="in" data-filter="sn">${opt(Object.keys(names).sort((a, b) => a.localeCompare(b)).map(k => ({ v: k, l: k + ' · ' + names[k] })), names[q.get('sn')] ? q.get('sn') : '', 'Every school')}</select></label>
     <label class="f">Schools<select class="in" data-filter="ty">${opt([{ v: 'out', l: 'GRZ, private, college' }, { v: 'in', l: 'Community school, literacy class' }, { v: 'all', l: 'All schools' }], q.get('ty') || 'out')}</select></label>
     <label class="f">Centre<select class="in" data-filter="sc">${opt(CENTRES.map(k => ({ v: k, l: CENTRE_LABEL[k] })), q.get('sc') || '', 'All centres')}</select></label>
     <label class="f">Show<select class="in" data-filter="show">${opt([{ v: 'nosch', l: 'Schools not visited this term' }, { v: 'novisit', l: 'Pupils not visited this term' }, { v: 'att', l: 'Attendance irregular or absent' }, { v: 'down', l: 'Below average or decreasing' }, { v: 'noterm', l: 'No term result yet' }, { v: 'ref', l: 'Referred, still open' }], q.get('show') || '', 'Everyone')}</select></label></div>
   <div class="grid g4">${tile(rows.length, 'Pupils')}${tile(doneS + ' / ' + schools.length, 'Schools visited this term')}${tile(vis + ' / ' + rows.length, 'Pupils seen this term')}${tile(cnt('Improving') + ' · ' + cnt('Decreasing'), 'Improving · decreasing')}</div>
   ${schools.map(([name, l]) => { const left = l.filter(r => !r.visited).length, seen = l.length - left, last = l.map(r => r.vt).sort().pop() || '';
-    return `<section class="card schcard" style="padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:2px 2px 6px"><h2 style="margin:0">${esc(name)} · ${l.length} ${seen ? `<span class="chip c-green">Visited ${esc(fmtDate(last))}</span> <span class="sub">${seen === l.length ? 'all pupils seen' : seen + ' of ' + l.length + ' pupils seen'}</span>` : '<span class="chip c-orange">Not visited this term</span>'}</h2><span class="schact">${left ? (l.filter(r => !r.visited).every(r => inPl.has(String(r.c.id))) ? `<span class="chip c-green">In the plan · ${esc(fmtMonth(pm))}</span><a class="btn sm" href="#/visits?vt=School&vtab=plan&m=${pm}">Open the plan</a>` : `<button class="btn pri" data-sact="planschool" data-school="${esc(name)}" data-m="${pm}">Plan the visit · ${esc(fmtMonth(pm))}</button>`) : ''}<a class="btn" href="#/schoolvisit?sn=${encodeURIComponent(name)}">Record the visit</a></span></div>
-      <div class="tw"><table class="mt"><thead><tr><th>Pupil</th><th>Class</th><th>Last school visit</th><th>Attendance</th><th>Performance</th><th>Progress</th><th></th></tr></thead><tbody>${l.sort((a, b) => fullName(a.c).localeCompare(fullName(b.c))).map(r => `<tr><td>${pupilLink(r.c)} ${centreChip(r.c)}${r.ref ? ' <span class="chip c-orange">Referred</span>' : ''}</td><td>${esc(r.c.grade || '')}</td><td>${r.v ? esc(fmtDate(r.v.date)) : '<span class="sub">never</span>'}${r.visited ? '' : ' <span class="chip c-orange">not this term</span>'}</td><td>${esc((r.v && r.v.schAtt) || '')}</td><td>${esc((r.tr && r.tr.perf) || (r.v && r.v.perf) || '')}</td><td>${trendChip(r.pr)}</td><td><a class="btn sm" href="#/visit/new?child=${esc(r.c.id)}&t=School">Record a visit</a></td></tr>`).join('')}</tbody></table></div></section>`; }).join('') || '<p class="empty">No pupil here.</p>'}`;
+    return pf('sch-' + name, name + ' · ' + l.length, `<section class="card schcard" style="padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:2px 2px 6px"><h2 style="margin:0">${esc(name)} · ${l.length} ${seen ? `<span class="chip c-green">Visited ${esc(fmtDate(last))}</span> <span class="sub">${seen === l.length ? 'all pupils seen' : seen + ' of ' + l.length + ' pupils seen'}</span>` : '<span class="chip c-orange">Not visited this term</span>'}</h2><span class="schact">${left ? (l.filter(r => !r.visited).every(r => inPl.has(String(r.c.id))) ? `<span class="chip c-green">In the plan · ${esc(fmtMonth(pm))}</span><a class="btn sm" href="#/visits?vt=School&vtab=plan&m=${pm}">Open the plan</a>` : `<button class="btn pri" data-sact="planschool" data-school="${esc(name)}" data-m="${pm}">Plan the visit · ${esc(fmtMonth(pm))}</button>`) : ''}<a class="btn" href="#/schoolvisit?sn=${encodeURIComponent(name)}">Record the visit</a></span></div>
+      <div class="tw"><table class="mt"><thead><tr><th>Pupil</th><th>Class</th><th>Last school visit</th><th>Attendance</th><th>Performance</th><th>Progress</th><th></th></tr></thead><tbody>${l.sort((a, b) => fullName(a.c).localeCompare(fullName(b.c))).map(r => `<tr><td>${pupilLink(r.c)} ${centreChip(r.c)}${r.ref ? ' <span class="chip c-orange">Referred</span>' : ''}</td><td>${esc(r.c.grade || '')}</td><td>${r.v ? esc(fmtDate(r.v.date)) : '<span class="sub">never</span>'}${r.visited ? '' : ' <span class="chip c-orange">not this term</span>'}</td><td>${esc((r.v && r.v.schAtt) || '')}</td><td>${esc((r.tr && r.tr.perf) || (r.v && r.v.perf) || '')}</td><td>${trendChip(r.pr)}</td><td><a class="btn sm" href="#/visit/new?child=${esc(r.c.id)}&t=School">Record a visit</a></td></tr>`).join('')}</tbody></table></div></section>`, seen ? `<span class="chip c-green">Visited${seen === l.length ? '' : ' · ' + seen + ' of ' + l.length}</span>` : '<span class="chip c-orange">Not visited</span>', schools.length === 1); }).join('') || '<p class="empty">No pupil here.</p>'}`;
 }
 /* ---------- one visit to a school: the pupils seen that day, one School Monitoring Form each ---------- */
 function schoolPupils(sn) { return S.children.filter(c => isPupil(c) && schoolOf(c) === sn).sort((a, b) => fullName(a).localeCompare(fullName(b))); }
@@ -7345,7 +7493,10 @@ function wpStrip(x, M, mon) {
 }
 function vWeekOne(centre, mon) {
   const e = wpGet(centre, mon), can = wpCan(centre), d = can ? wpDraft(centre, mon) : null, show = e || d, ref = wpRef(centre, mon), closed = wpClosed(ref);
-  const head = `<div class="top"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1><p class="lead">${esc(wpLabel(mon))}</p></div><div class="wpacts"><a class="btn" href="#/week?w=${mon}">Back</a>${e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : ''}${can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : ''}</div></div>${wpPager(mon)}`;
+  /* a phone (beta 1.15): the title, the week, then the plan to tick. Going back, the Word file and changing the plan open from "Change"; a plan still to write keeps its button in sight */
+  const ph = isPhone(), todo = can && !closed && (!e || d), editBtn = can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : '';
+  const head = ph ? `<div class="top attop"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1></div>${attMoreBtn()}</div>
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><div class="wpacts"><a class="btn" href="#/week?w=${mon}">Back</a>${e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : ''}${todo ? '' : editBtn}</div></div></div>${todo ? `<div class="wpacts">${editBtn}</div>` : ''}${wpPager(mon)}` : `<div class="top"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1><p class="lead">${esc(wpLabel(mon))}</p></div><div class="wpacts"><a class="btn" href="#/week?w=${mon}">Back</a>${e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : ''}${can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : ''}</div></div>${wpPager(mon)}`;
   const facts = seesOverview() || can ? wpFactsCard(centre, mon) : '';
   if (!show) return head + `<section class="card"><p class="empty">No plan sent for this week.</p></section>` + facts;
   const x = e || d, st = wpStat(x, mon), M = st.M, top = wpTop(x), live = !!e && !closed, mayClose = can && live && addDays(mon, 4) <= today();
@@ -7357,7 +7508,8 @@ function vWeekOne(centre, mon) {
   ${top.length ? `<section class="card cyp-c-${wpCat(centre)}" id="wptop"><h2>Priority activities · ${st.topDone} of ${top.length} done</h2><span class="cyp-bar wptb" aria-hidden="true"><i style="width:${Math.round(100 * st.topDone / top.length)}%"></i></span><div class="cyp-rows">${top.map(topRow).join('')}</div></section>` : ''}
   ${x.file ? `<section class="card"><h2>File of the plan</h2><div class="wpf"><button type="button" class="btn" data-dact="open" data-id="${esc(x.file)}" data-name="${esc(x.fileName || 'Weekly plan')}">Open the file: ${esc(x.fileName || 'plan')}</button></div></section>` : ''}
   ${st.acts ? wpStrip(x, M, mon) : ''}
-  ${WP_DAYS.map((n, i) => wpRows(x, i).length ? `<section class="card wpday" id="wpday${i}"><h2>${esc(wpDayLong(addDays(mon, i)))}</h2>${wpTable(wpRows(x, i), M, mon, i, can && live, centre)}</section>` : '').join('')}
+  ${WP_DAYS.map((n, i) => { const rows = wpRows(x, i), d = addDays(mon, i), t = today(), inWeek = t >= mon && t <= addDays(mon, 6); /* a phone: the day of today open, the other days one line each */
+    return rows.length ? pf('wpday' + i, wpDayLong(d), `<section class="card wpday" id="wpday${i}"><h2>${esc(wpDayLong(d))}</h2>${wpTable(rows, M, mon, i, can && live, centre)}</section>`, rows.length + (rows.length === 1 ? ' activity' : ' activities'), inWeek ? d === t : i === 0) : ''; }).join('')}
   ${st.acts ? '' : x.file ? '' : '<section class="card"><p class="empty">No activity written for this week.</p></section>'}
   ${x.risk ? `<section class="card"><h2>Challenges expected</h2><p>${esc(x.risk).replace(/\n/g, '<br>')}</p></section>` : ''}
   ${mayClose ? `<section class="card wpclose"><h2>End of the week</h2><button type="button" class="btn pri" data-wact="close">Close the week</button></section>` : ''}` + `<div data-wpref="${ref}" hidden></div>` + facts;
@@ -7414,7 +7566,7 @@ function wpPageRef() { const el = document.querySelector('[data-wpref]'); return
 function wpMark(ref, key, v, note) { S.events.push({ id: uid('e'), childId: '', type: 'Week mark', ref, key, v, note: note || '', date: today(), ts: Date.now(), by: USER.id }); save(); const y = window.scrollY; render(); window.scrollTo(0, y); }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-wact]'); if (!b || !USER || GUEST) return; const act = b.dataset.wact;
-  if (act === 'jump') { const el = document.getElementById('wpday' + b.dataset.day); if (el) el.scrollIntoView({ block: 'start' }); return; }
+  if (act === 'jump') { const el = document.getElementById('wpday' + b.dataset.day), f = el && el.closest('details'); if (f) f.open = true; if (el) (f || el).scrollIntoView({ block: 'start' }); return; }
   if (act === 'word') { e.preventDefault(); return wpWord(b.dataset.c, b.dataset.w); }
   if (act === 'draft') { e.preventDefault(); const f = b.closest('form'); return wpSave(f.elements.centre.value, f.elements.mon.value, true); }
   if (act === 'add' || act === 'rm' || act === 'same') { e.preventDefault(); if (!wpRead()) return; const di = Number(b.dataset.day), L = UI.wp.days[di];
@@ -7911,16 +8063,21 @@ function homeTiles() {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-oact]'); if (!b) return; if (b.dataset.oact === 'qall') { UI.oqAll = true; render(); } });
 /* ---------- Home on a phone (beta 1.14, the owner, 1/12): the work of today on one screen ----------
    A computer keeps the Home for planning and overview. A phone opens on what is done standing in the yard or in the canteen:
-   the registers of the day with their state, the record the section writes every day, the lines of the To do that cannot wait (five at most),
+   the registers of the day with their state, the record the section writes every day, the lines of the To do that cannot wait (three at most),
    and "See everything", which opens the Home as it is on a computer. The Education office gets its four numbers and what waits for a decision. */
 function tdDay() { return new Date(today() + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
 function tdGo() { return dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go'); }
 function tdRow(disc, title, detail, href, tag) { return `<a class="cyp-row cyp-row--link tdrow" href="${href}">${disc || ''}<span class="cyp-row__text"><b>${esc(title)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}</span>${tag || ''}${tdGo()}</a>`; }
-/* the registers of the centres where the person works, with what is still to mark today */
+/* the registers of the centres where the person works: one line each, the name on the left and what is still to mark on the right (beta 1.15).
+   When all the registers are of one centre the centre goes in the title of the card and the rows keep the group only. */
 function tdRegs() {
-  const a = staffAreas(USER), t = today();
-  return officeRegs(t).filter(x => a.includes('Luigi') && x.cat === 'luigi' || a.includes('Minsundu') && x.cat === 'minsundu' || a.includes('Nkwazi') && (x.cat === 'nkwazi' || x.cat === 'community-school'))
-    .map(x => { const left = x.n == null ? null : x.n - x.marked; return tdRow(catDisc(x.cat), x.label, x.n == null ? (x.marked ? x.marked + ' on the sheet of today' : 'No sheet for today yet') : x.marked ? x.present + ' present · ' + (left ? left + ' still to mark' : 'all marked') : x.n + ' to mark', x.href, x.marked && !left ? officeTag('ok', 'Taken') : x.marked ? officeTag('warn', 'Started') : officeTag('warn', 'Not yet')); });
+  const a = staffAreas(USER), t = today(), cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const L = officeRegs(t).filter(x => a.includes('Luigi') && x.cat === 'luigi' || a.includes('Minsundu') && x.cat === 'minsundu' || a.includes('Nkwazi') && (x.cat === 'nkwazi' || x.cat === 'community-school'));
+  const one = L.length > 1 && L.every(x => x.cat === L[0].cat && x.label.includes(' · ')) ? L[0].label.split(' · ')[0] : '';
+  const rows = L.map(x => { const left = x.n == null ? null : x.n - x.marked;
+    const tag = x.n == null ? (x.marked ? officeTag('ok', x.marked + ' on the sheet') : officeTag('warn', 'No sheet yet')) : left ? officeTag('warn', left + ' to mark') : officeTag('ok', x.present + ' present');
+    return tdRow(catDisc(x.cat), one ? cap(x.label.split(' · ')[1]) : x.label, '', x.href, tag); });
+  return { rows, one };
 }
 /* what the sections and the coaches write every day */
 function tdWrites() {
@@ -7945,36 +8102,39 @@ function tdUrgent() {
   for (const c of overviewData()) if (own(c)) for (const l of c.lines) if (l.lvl === 'red' || l.lvl === 'orange') out.push(Object.assign({ sec: c.title }, l));
   return out.sort((x, y) => (y.lvl === 'red') - (x.lvl === 'red'));
 }
-function tdLine(x) { return `<a class="cyp-row cyp-row--link tdrow oq" href="${x.href}"><span class="oqn ${x.lvl}">${x.n === '' || x.n === '!' || x.n == null ? officeIcon('warn') : esc(x.n)}</span><span class="cyp-row__text"><b>${esc(x.text)}</b>${x.sec ? `<span>${esc(x.sec)}</span>` : ''}</span>${tdGo()}</a>`; }
+function tdLine(x, sec) { return `<a class="cyp-row cyp-row--link tdrow oq" href="${x.href}"><span class="oqn ${x.lvl}">${x.n === '' || x.n === '!' || x.n == null ? officeIcon('warn') : esc(x.n)}</span><span class="cyp-row__text"><b>${esc(x.text)}</b>${sec && x.sec ? `<span>${esc(x.sec)}</span>` : ''}</span>${tdGo()}</a>`; }
+/* the head of a list that shows its first lines only: the count is the door to all of them */
+function tdHead(title, total, shown, none) { return `<div class="ohead"><h2>${title}</h2>${total > shown ? `<a class="tdmore" href="#/pending">All ${total}${tdGo()}</a>` : `<span class="cyp-tag${total ? ' cyp-tag--warn' : ' cyp-tag--ok'}">${total ? total + (total === 1 ? ' line' : ' lines') : none}</span>`}</div>`; }
+/* one screen (beta 1.15): six rows in all on the Home of a person, so the lines of the To do are what the registers and the records leave, three at most and one at least.
+   A short screen (under 780 px, many Android phones) gets one row less. */
+function tdShort() { return window.innerHeight < 780; }
+function tdShown(used) { return Math.max(1, Math.min(3, (tdShort() ? 5 : 6) - used)); }
 function tdOn(r) { return isPhone() && !!USER && !GUEST && S.children.length > 0 && r.path === 'home' && !['all', 'v', 'm', 'f'].some(k => r.q.get(k) != null); }
 function vToday(r) {
-  const more = `<a class="btn" href="#/home?all=1">See everything</a>`;
+  const more = cls => `<a class="btn ${cls}" href="#/home?all=1">See everything</a>`;
   if (seesOverview()) {
     const t = today(), regs = officeRegs(t), W = officeWeek(), queue = officeQueue(), late = W.open.filter(taskLate).length, wait = S.visits.filter(v => visitState(v) === 'wait').length;
     const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span>${statGo()}</a>`;
-    return `<div class="top otop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1 class="keyh">${USER.admin || isSite() ? secDisc('Education office') + 'Education office' : secDisc('Administration') + 'Overview'}</h1></div></div>
+    return `<div class="top otop tdtop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1 class="keyh">${USER.admin || isSite() ? secDisc('Education office') + 'Education office' : secDisc('Administration') + 'Overview'}</h1></div>${more('sm tdsee')}</div>
     <div class="tdtiles" id="tdtiles">
       ${tile('Open files', S.children.filter(c => c.status !== 'Closed').length.toLocaleString('en-GB'), 'Children', '#/children')}
       ${tile('Present today', regs.reduce((s, x) => s + x.present, 0).toLocaleString('en-GB'), regs.filter(x => x.marked).length + ' of ' + regs.length + ' registers', '#/attendance')}
       ${tile('To validate', String(wait), wait === 1 ? 'Visit' : 'Visits', '#/visits?vtab=check')}
       ${tile('Tasks open', String(W.open.length), late ? late + ' late' : 'None late', '#/tasks?v=all')}
     </div>
-    <section class="card ocard" id="tdqueue"><div class="ohead"><h2>Waiting for a decision</h2><span class="cyp-tag${queue.length ? ' cyp-tag--warn' : ' cyp-tag--ok'}">${queue.length ? queue.length + (queue.length === 1 ? ' line' : ' lines') : 'Nothing open'}</span></div>
-      ${queue.length ? `<div class="cyp-rows oqlist">${queue.slice(0, 5).map(tdLine).join('')}</div>` : '<p class="onone">Nothing is late in any section.</p>'}
-      ${queue.length > 5 ? `<a class="btn tdall" href="#/pending">All ${queue.length} lines, section by section</a>` : ''}</section>
-    <div class="tdacts"><a class="btn pri" href="#/tasks/new">Give a task</a>${more}</div>`;
+    <section class="card ocard" id="tdqueue">${tdHead('Waiting for a decision', queue.length, (tdShort() ? 2 : 3), 'Nothing open')}
+      ${queue.length ? `<div class="cyp-rows oqlist">${queue.slice(0, (tdShort() ? 2 : 3)).map(x => tdLine(x, 1)).join('')}</div>` : '<p class="onone">Nothing is late in any section.</p>'}</section>
+    <div class="tdacts"><a class="btn pri" href="#/tasks/new">Give a task</a></div>`;
   }
-  const regs = tdRegs(), writes = tdWrites(), mine = tdMine(), urgent = tdUrgent();
+  const R = tdRegs(), regs = R.rows, writes = tdWrites(), lines = tdMine().concat(tdUrgent().map(x => tdLine(x))), shown = tdShown(regs.length + writes.length);
   /* the people of a section or of Sports start from their own record, the people of a centre from its registers */
   const own = ['Family', 'School', 'Counseling', 'Sports'].includes(mainFlag(USER));
-  const regBox = regs.length ? `<section class="card ocard" id="tdregs"><h2>Registers of today</h2><div class="cyp-rows">${regs.join('')}</div></section>` : '', writeBox = writes.length ? `<section class="card ocard" id="tdwrites"><h2>${regs.length && !own ? 'Also today' : 'Your work of today'}</h2><div class="cyp-rows">${writes.join('')}</div></section>` : '';
-  return `<div class="top"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1>Today</h1></div></div>
+  const regBox = regs.length ? `<section class="card ocard" id="tdregs"><h2>Registers of today${R.one ? ' · ' + esc(R.one) : ''}</h2><div class="cyp-rows">${regs.join('')}</div></section>` : '', writeBox = writes.length ? `<section class="card ocard" id="tdwrites"><h2>${regs.length && !own ? 'Also today' : 'Your work of today'}</h2><div class="cyp-rows">${writes.join('')}</div></section>` : '';
+  return `<div class="top tdtop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1>Today</h1></div>${more('sm tdsee')}</div>
   ${own ? writeBox + regBox : regBox + writeBox}
   ${!regs.length && !writes.length ? `<section class="card ocard" id="tdnone"><h2>Your work of today</h2><p class="onone">No centre or section is set for you yet. The Education office sets it in Admin.</p></section>` : ''}
-  <section class="card ocard" id="tdurgent"><div class="ohead"><h2>To do first</h2><span class="cyp-tag${urgent.length + mine.length ? ' cyp-tag--warn' : ' cyp-tag--ok'}">${urgent.length + mine.length ? urgent.length + mine.length + (urgent.length + mine.length === 1 ? ' line' : ' lines') : 'Nothing open'}</span></div>
-    ${urgent.length + mine.length ? `<div class="cyp-rows oqlist">${mine.concat(urgent.map(tdLine)).slice(0, 5).join('')}</div>` : '<p class="onone">Nothing is late in your sections.</p>'}
-    ${urgent.length + mine.length > 5 ? `<a class="btn tdall" href="#/pending">All ${urgent.length + mine.length} lines</a>` : ''}</section>
-  <div class="tdacts">${more}</div>`;
+  <section class="card ocard" id="tdurgent">${tdHead('To do first', lines.length, shown, 'Nothing open')}
+    ${lines.length ? `<div class="cyp-rows oqlist">${lines.slice(0, shown).join('')}</div>` : '<p class="onone">Nothing is late in your sections.</p>'}</section>`;
 }
 /* ---------- Interactive report: the InteractiveReport of the CYP design system ----------
    A cover on the blue ground, then one chapter on the screen at a time. Chapters in a row on blue (number and name on a computer, the number on a phone).
