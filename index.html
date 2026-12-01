@@ -1884,6 +1884,15 @@ a.cyp-stat:active{background:var(--surface-soft)}
 .qdone > .btn{grid-column:1 / -1}
 @media (prefers-reduced-motion:no-preference){.qdone{animation:cyp-rise var(--motion-sheet) var(--ease-enter) both}}
 
+/* ===== beta 1.16 (1/12): the pages of the phone left out of 1.15 ===== */
+/* a long form on a phone keeps its button to save in sight, above the menu and beside the Ask button: the person does not scroll to the end to save */
+@media (max-width:899.98px){
+  form.card > button.pri:not(.sm):last-child,form.card > div:last-child:has(> button.pri:not(.sm)){position:sticky;bottom:calc(var(--bar-height) + var(--space-2) + env(safe-area-inset-bottom));z-index:3;margin-right:calc(var(--space-12) * 2 + var(--space-8));box-shadow:0 0 0 var(--space-2) var(--surface)}
+  form.card > div:last-child:has(> button.pri:not(.sm)){background:var(--surface)}
+  /* More is a menu: one line of words under each name, cut when it does not fit, so the whole menu is close to one screen */
+  .mitem{min-height:var(--bar-height);padding-top:var(--space-2);padding-bottom:var(--space-2)}.mitem > span{min-width:0}.mitem small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
 
 </style>
 </head>
@@ -1898,7 +1907,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.15';
+const VERSION = 'beta 1.16';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3218,6 +3227,16 @@ function vVisits(r) {
   </div>
   <div class="card" style="padding:6px 8px"><p class="sub" style="margin:4px 4px 6px"><b>${vs.length}</b>${any ? ' of ' + base.length : ''} ${team === 'School' ? 'forms' : 'visits'}${any ? ' · <a href="#" data-q="' + VISIT_FK.map(k => k + '=').join('&') + '">clear the filters</a>' : ''}<span class="mh"> · tap a column title to sort</span></p>${vs.length ? `<div class="tw"><table class="vtab"><thead><tr>${th('date', 'Date')}${oneTeam ? '' : th('team', 'Section', 'mh')}${th('centre', 'Centre', 'mh')}${th('child', 'Child')}${th('purpose', 'Purpose')}${th('where', 'Where', 'mh')}${th('ok', 'Found')}${th('by', 'By', 'mh')}${schoolCols ? '<th class="mh">Attendance</th><th class="mh">Performance</th>' : ''}<th class="mh">Findings</th><th><span class="vh">Report</span></th></tr></thead><tbody>${vs.map(v => { const c = child(v.childId); return `<tr><td>${esc(fmtDate(v.date))}</td>${oneTeam ? '' : `<td class="mh">${esc(teamLabel(visitTeam(v)))}</td>`}<td class="mh">${c ? centreChip(c) : ''}</td><td class="vkid">${c ? childLink(c) : esc(v.childId)}${c && isAba(c) ? ' <span class="chip c-green">ABA</span>' : ''}<div class="sub mo">${oneTeam ? '' : esc(teamLabel(visitTeam(v))) + ' · '}${esc(staffName(v.by))}</div></td><td>${esc(v.purpose)}</td><td class="mh">${esc(v.where || '')}${v.place ? ' · ' + esc(v.place) : ''}</td><td>${v.successful === 'No' ? '<span class="chip c-red">No</span>' : 'Yes'}</td><td class="mh">${esc(staffName(v.by))}</td>${schoolCols ? `<td class="mh">${esc(v.schAtt || '')}</td><td class="mh">${esc(v.perf || '')}${v.trend ? ' · ' + esc(v.trend) : ''}</td>` : ''}<td class="mh">${esc((v.findings || '').slice(0, 120))}${v.action ? `<div class="sub">Action${v.actionDone ? ' (done)' : ''}: ${esc(v.action.slice(0, 80))}</div>` : ''}</td><td class="vopen">${visitChip(v)}<a class="btn sm" href="#/visitrep/${esc(v.id)}">Open the report</a></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="empty">No visits match.</p>'}</div>`;
   }
+  /* a phone (beta 1.16): the title with the button to record, the month, the tabs, the list. The referrals and the target of the month come after the list */
+  const ph = isPhone();
+  if (ph) return `<div class="top attop"><div><h1>Monitoring</h1></div>${team === 'School' ? '<a class="btn pri sm" href="#/schoolvisit">Record a school visit</a>' : `<a class="btn pri sm" href="#/visit/new?t=${team}">Record a visit</a>`}</div>
+  ${tab === 'done' ? monthPicker(m) : ''}
+  ${visitChooser(q, m)}
+  ${team === 'School' ? schoolSpot() : ''}
+  <div class="vtabs" id="vtabs" role="tablist">${tabs.map(([k, l, n]) => `<a href="#" role="tab" data-q="vtab=${k === 'done' ? '' : k}&all=&lall=" class="${tab === k ? 'on' : ''}">${l}${n !== '' ? ` <span class="n">${n}</span>` : ''}</a>`).join('')}</div>
+  ${body}
+  <div class="cafter"><a class="btn" href="#/referrals${TEAM_KEYS.includes(team) ? '?to=' + team : ''}">Referrals${referOpen(TEAM_KEYS.includes(team) ? team : '').length ? ' · ' + referOpen(TEAM_KEYS.includes(team) ? team : '').length : ''}</a></div>
+  ${pf('target', 'Target of ' + fmtMonth(m), tgCard(team, m))}`;
   return `<div class="top"><div><h1>Monitoring</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap">${tab === 'done' ? monthPicker(m) : ''}<a class="btn" href="#/referrals${TEAM_KEYS.includes(team) ? '?to=' + team : ''}">Referrals${referOpen(TEAM_KEYS.includes(team) ? team : '').length ? ' · ' + referOpen(TEAM_KEYS.includes(team) ? team : '').length : ''}</a>${team === 'School' ? '<a class="btn pri" href="#/schoolvisit">Record a school visit</a>' : `<a class="btn pri" href="#/visit/new?t=${team}">Record a visit</a>`}</div></div>
   ${visitChooser(q, m)}
   ${team === 'School' ? schoolSpot() : ''}
@@ -6883,6 +6902,11 @@ function vGroups(r) {
   const q = r.q, m = q.get('m') || thisMonth(), sec = q.get('s') || '', { a, b } = monthCtx(m), L = grpIn(a, b, sec);
   const row = e => { const ks = grpKids(e), ad = (Number(e.women) || 0) + (Number(e.men) || 0), ot = Number(e.others) || 0;
     return `<div class="cyp-row grprow"><div class="cyp-row__text"><b>${esc(e.kind || 'Group activity')} · ${esc(e.topic || '')}</b><span>${esc(fmtDate(e.date))} · ${esc(grpSecLabel(e.section))} · ${ks.length + ot} children${ks.length ? ' (' + grpSexLine(ks) + ')' : ''}${ad ? ' · ' + ad + ' adults (women ' + (Number(e.women) || 0) + ', men ' + (Number(e.men) || 0) + ')' : ''} · by ${esc(staffName(e.by))}</span>${ks.length ? `<details class="grpnames"><summary>Names</summary><p class="sub">${ks.map(c => childLink(c)).join(', ')}</p></details>` : ''}${e.note ? `<p class="sub">${esc(e.note)}</p>` : ''}</div>${typeof cancelBtn === 'function' ? cancelBtn('event', e) : ''}</div>`; };
+  /* a phone (beta 1.16): the title, the month, the button to record, the list. The sections open from "Change" */
+  if (isPhone()) return `<div class="top attop"><div><h1>Group activities</h1></div>${attMoreBtn()}</div>
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another section</p><div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${GRP_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div></div></div>
+  ${monthPicker(m)}<a class="btn pri" href="#/groups/new${sec ? '?s=' + sec : ''}">Record a group activity</a>
+  <section class="card"><h2>${esc(fmtMonth(m))} · ${L.length} ${L.length === 1 ? 'activity' : 'activities'}</h2>${L.length ? L.map(row).join('') : '<p class="empty">No group activity recorded in this month.</p>'}</section>`;
   return `<div class="top"><div><h1>Group activities</h1><p class="lead">Workshops, parents meetings, Girl Child Program, cookery, school materials: one line each, with the names.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}<a class="btn pri" href="#/groups/new${sec ? '?s=' + sec : ''}">Record a group activity</a></div></div>
   <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${GRP_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>
   <section class="card"><h2>${esc(fmtMonth(m))} · ${L.length} ${L.length === 1 ? 'activity' : 'activities'}</h2>${L.length ? L.map(row).join('') : '<p class="empty">No group activity recorded in this month.</p>'}</section>`;
@@ -8498,7 +8522,7 @@ function vCounseling(r) {
   if (cv) { const q = new URLSearchParams(r.q); q.set('s', 'Counseling'); setTimeout(() => location.replace('#/reports?' + q.toString()), 0); return ''; }
   const m = r.q.get('m') || thisMonth(), { a, b } = monthCtx(m);
   const ss = S.sessions.filter(s => inRange(s.date, a, b)).sort((x, y) => y.date.localeCompare(x.date));
-  return `<div class="top"><div><h1>Counselling</h1><p class="lead">${ss.length} sessions in ${esc(fmtMonth(m))}.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}<button class="btn" data-act="xl" data-k="sessions">Export in Excel</button></div></div>
+  return `<div class="top"><div><h1>Counselling</h1><p class="lead">${ss.length} sessions in ${esc(fmtMonth(m))}.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}<button class="btn hidem" data-act="xl" data-k="sessions">Export in Excel</button></div></div>
   <section class="card"><h2>Record a session</h2><div class="cnew">${SESSION_TYPES.map(t => `<a class="btn pri" href="#/counseling/new?type=${t}">${t} counselling<small>${COUNSEL_FORMS[t][0]}</small></a>`).join('')}</div></section>
   ${counselActions()}
   <section class="card"><h2>Sessions in ${esc(fmtMonth(m))}</h2>${ss.length ? ss.map(s => `<div class="it"><div class="w"><b>${esc(fmtDate(s.date))} · ${esc(s.type)} · ${esc(CENTRE_LABEL[s.centre] || s.centre)}</b><span>${sessSees(s) ? esc(sessWho(s)) + (s.topic ? ' · ' + esc(s.topic.length > 90 ? s.topic.slice(0, 90) + '…' : s.topic) : '') : HIDDEN_TXT} · ${esc(staffName(s.by))}</span></div><a class="btn sm" href="#/session/${esc(s.id)}">Open</a></div>`).join('') : '<p class="empty">No sessions recorded this month.</p>'}</section>`;
