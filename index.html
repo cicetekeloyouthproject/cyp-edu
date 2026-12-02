@@ -2005,6 +2005,14 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
 .repsel select.in{font-weight:700;min-height:48px;color:var(--ink)}
 .repsel .repsec select.in{border-color:var(--blue);background-color:color-mix(in srgb,var(--blue) 8%,var(--surface))}
 
+/* ===== beta 1.22 (2/12): a referral with less to read; the section that receives it plans the visit ===== */
+.refit{display:grid;gap:var(--space-2)}.refit > p{margin:0}
+.refchild{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.refchild b{font:var(--type-body-strong) var(--font-text)}
+.refwhy{font:var(--type-body) var(--font-text)}.refwhy .refnote{color:var(--ink-muted)}
+.refplan{display:grid;gap:var(--space-2)}.refplan .sec{margin:0}
+.refmonths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}.refmonths .btn{min-height:44px;justify-content:center;padding-left:var(--space-2);padding-right:var(--space-2)}
+.repsel--eq{grid-template-columns:repeat(2,minmax(0,1fr))}
+
 
 </style>
 </head>
@@ -2019,7 +2027,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.21';
+const VERSION = 'beta 1.22';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3193,7 +3201,7 @@ function vChild(r) {
   ${pf('school', 'School', schoolBox(c), '', mainFlag(USER) === 'School') /* the School Section opens a file for the school: its part is open for them */}
   ${lite ? '' : pf('monthly', 'Monthly reports', monthlyBox(c))}
   ${playerBox(c)}
-  ${pf('case', 'Case studies', caseBox(c))}
+  ${casesFor(c) ? pf('case', 'Case studies', caseBox(c)) : ''}
   ${lite ? '' : pf('docs', 'Documents', docsBox(c))}
   ${c.sameAs && child(c.sameAs) ? `<div class="note">Probably the same child as <a href="#/child/${esc(c.sameAs)}">${esc(fullName(child(c.sameAs)))}, ID ${esc(c.sameAs)}</a> in ${esc(SECTIONS[child(c.sameAs).section].label)}: same name and a similar age. Check with the section before using two files.</div>` : ''}
   ${backAskHtml(c)}
@@ -3370,8 +3378,8 @@ function vVisits(r) {
   /* a phone (beta 1.16): the title with the button to record, the month, the tabs, the list. The referrals and the target of the month come after the list */
   const ph = isPhone();
   if (ph) return `<div class="top attop"><div><h1>Monitoring</h1></div>${team === 'School' ? '<a class="btn pri sm" href="#/schoolvisit">Record a school visit</a>' : `<a class="btn pri sm" href="#/visit/new?t=${team}">Record a visit</a>`}</div>
+  ${visitPick(team, centre)}
   ${tab === 'done' ? monthPicker(m) : ''}
-  ${visitChooser(q, m)}
   ${team === 'School' ? schoolSpot() : ''}
   <div class="vtabs" id="vtabs" role="tablist">${tabs.map(([k, l, n]) => `<a href="#" role="tab" data-q="vtab=${k === 'done' ? '' : k}&all=&lall=" class="${tab === k ? 'on' : ''}">${l}${n !== '' ? ` <span class="n">${n}</span>` : ''}</a>`).join('')}</div>
   ${body}
@@ -4615,6 +4623,9 @@ function luigiStepsCard(r) {
     </div></section>`;
 }
 
+/* Monitoring on a phone (beta 1.22, comment of 2/12): the section and the centre are the first thing on the page, in two lists */
+function visitPick(team, centre) { const cs = [{ v: 'all', l: 'All centres' }].concat(['Luigi', 'Minsundu', 'Nkwazi'].filter(k => !(noLuigi(team) && k === 'Luigi')).map(k => ({ v: k, l: CENTRE_LABEL[k] })));
+  return `<div class="repsel repsel--eq"><label class="repsec">Section<select class="in" data-filter="vt">${opt([{ v: 'Family', l: 'Family Section' }, { v: 'School', l: 'School Section' }, { v: 'Others', l: 'Others' }], TEAM_KEYS.includes(team) ? team : 'Others')}</select></label><label>Children of<select class="in" data-filter="vc">${opt(cs, centre)}</select></label></div>`; }
 /* ---------- the plan on the Visits page ---------- */
 function visitChooser(q, m) {
   const { team, centre } = visitSel(q);
@@ -4777,7 +4788,9 @@ function centreGuide(full) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-pact]'); if (!b) return;
   const act = b.dataset.pact;
-  if (act === 'plan') { const c = child(b.dataset.id), tm = b.dataset.team || teamFor(c); if (addPlan(b.dataset.id, b.dataset.m, tm)) { save(); toast(fullName(c) + ' is in the plan of ' + teamLabel(tm) + ' for ' + fmtMonth(b.dataset.m), 'ok'); } const q = $('#planq'), keep = q ? q.value : ''; render(); const q2 = $('#planq'); if (keep && q2) { q2.value = keep; $('#planbox').innerHTML = planSearchHtml(keep, q2.dataset.m, q2.dataset.team, q2.dataset.centre); } }
+  if (act === 'plan') { const c = child(b.dataset.id), tm = b.dataset.team || teamFor(c), rf = b.dataset.ref && S.events.find(x => x.id === b.dataset.ref);
+    if (rf && !referClosed(rf.id) && referCan(rf)) { addPlan(b.dataset.id, b.dataset.m, tm); S.events.push({ id: uid('e'), childId: String(rf.childId), type: 'Referral closed', ref: rf.id, date: today(), note: 'Visit planned for ' + fmtMonth(b.dataset.m), by: USER.id }); save(); toast(fullName(c) + ' is in the plan of ' + fmtMonth(b.dataset.m) + '. The referral is closed', 'ok'); render(); return; } /* beta 1.22: planning the visit closes the referral */
+    if (addPlan(b.dataset.id, b.dataset.m, tm)) { save(); toast(fullName(c) + ' is in the plan of ' + teamLabel(tm) + ' for ' + fmtMonth(b.dataset.m), 'ok'); } const q = $('#planq'), keep = q ? q.value : ''; render(); const q2 = $('#planq'); if (keep && q2) { q2.value = keep; $('#planbox').innerHTML = planSearchHtml(keep, q2.dataset.m, q2.dataset.team, q2.dataset.centre); } }
   else if (act === 'ptoggle') {
     const c = child(b.dataset.id), tm = b.dataset.team, m = b.dataset.m; if (!c) return;
     const p = plans().find(x => String(x.childId) === String(c.id) && x.month === m && tmatch(planTeam(x), tm));
@@ -5273,7 +5286,7 @@ function vMore() {
   ${group('kids', 'Children and sections', [
     out('children') ? item('#/children', 'Children', 'Find a child, open the profile') : '',
     out('school') ? item('#/school', 'Pupils by school', 'School visits and results per term') : '',
-    item('#/cases', 'Case studies', 'Background, change and outcome of a child'),
+    casesOn() ? item('#/cases', 'Case studies', 'Sports: background, change and outcome of a child') : '',
     item('#/groups', 'Group activities', 'Workshops, parents meetings, Girl Child Program'),
     item('#/referrals', 'Referrals', 'Between sections'),
     item('#/monthly', 'Monthly reports', 'Minsundu key child form'),
@@ -6272,16 +6285,18 @@ function refIcon(k) { const p = (typeof PLACE_ICON !== 'undefined' && PLACE_ICON
 /* beta 1.21 (comment of 2/12): the people of the section that receives the child act on a referral; the others, the Education office too, see it */
 function referCan(e) { return !!USER && hasFlag(e.to); }
 function referItem(e) {
-  const c = child(e.childId), src = referSource(e), cut = t => t.length > 160 ? t.slice(0, 160) + '…' : t, go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go');
+  /* beta 1.22 (comment of 2/12): less to read. The route, the child, the reason, who and when; the Family and School Sections plan the visit,
+     and the plan closes the referral (the visit is then recorded from Monitoring); the other sections write what was done */
+  const c = child(e.childId), can = referCan(e), team = TEAM_KEYS.includes(e.to);
+  const months = [0, 1, 2].map(i => addMonths(thisMonth(), i));
   return `<article class="cyp-card cyp-referral refit">
     <p class="cyp-referral__route label-caps">${refIcon(e.from)}${esc(referLabel(e.from) || 'A section')} ${dsIcon('arrow')} ${refIcon(e.to)}${esc(referLabel(e.to))}</p>
-    <div class="cyp-referral__head"><h3 class="heading-3">${esc(e.reason || 'No reason written')}</h3><span class="cyp-tag cyp-tag--warn">${dsIcon('clock')}Waiting</span></div>
-    <p class="cyp-referral__child">${childLink(c)} ${centreChip(c)}</p>
-    ${e.note ? `<div class="cyp-note"><p><q>${esc(e.note)}</q></p></div>` : ''}
+    <p class="refchild"><b>${childLink(c)}</b> ${centreChip(c)}</p>
+    <p class="refwhy">${esc(e.reason || 'No reason written')}${e.note ? ` · <span class="refnote">${esc(e.note.length > 90 ? e.note.slice(0, 90) + '…' : e.note)}</span>` : ''}</p>
     <p class="small cyp-referral__meta">${esc(staffName(e.by))}, ${esc(fmtDate(e.date))}</p>
-    ${src ? `<div class="cyp-rows"><a class="cyp-row cyp-row--link" href="${src.href}">${src.sec ? secDisc(src.sec) : ''}<span class="cyp-row__text"><b>${esc(src.title)}</b>${src.detail ? `<span>${esc(cut(src.detail))}</span>` : ''}</span>${go}</a></div>` : ''}
-    ${!referCan(e) ? `<p class="small refro">${esc(referLabel(e.to))} writes what was done.</p>` : ''}${referCan(e) && TEAM_KEYS.includes(e.to) ? `<div class="refact"><a class="btn sm" href="#/visit/new?child=${esc(c.id)}&t=${esc(e.to)}">Record a visit</a><span class="sub">Plan for</span>${[0, 1, 2].map(i => { const m = addMonths(thisMonth(), i), inp = plans().some(p => String(p.childId) === String(c.id) && p.month === m && planTeam(p) === e.to); return inp ? `<span class="chip c-green">${esc(fmtMonth(m))} ✓</span>` : `<button type="button" class="btn sm" data-pact="plan" data-id="${esc(c.id)}" data-m="${m}" data-team="${esc(e.to)}">${esc(fmtMonth(m))}</button>`; }).join('')}</div>` : ''}
-    ${referCan(e) ? `<form data-form="referdone" class="refdone"><input type="hidden" name="id" value="${esc(e.id)}"><input class="in" name="note" placeholder="What was done" aria-label="What was done" required><button class="btn sm pri">Done</button></form>` : ''}</article>`;
+    ${!can ? `<p class="small refro">${esc(referLabel(e.to))} plans what to do.</p>` : team ? `<div class="refplan"><span class="sec">Plan the visit</span><div class="refmonths">${months.map(m => `<button type="button" class="btn" data-pact="plan" data-ref="${esc(e.id)}" data-id="${esc(c.id)}" data-m="${m}" data-team="${esc(e.to)}" aria-label="Plan the visit for ${esc(fmtMonth(m))}">${esc(fmtMonth(m).replace(/^(\w{3})\w*/, '$1'))}</button>`).join('')}</div></div>`
+      : `<form data-form="referdone" class="refdone"><input type="hidden" name="id" value="${esc(e.id)}"><input class="in" name="note" placeholder="What was done" aria-label="What was done" required><button class="btn sm pri">Done</button></form>`}
+  </article>`;
 }
 /* what the colleagues asked of a section: shown where that section works (Monitoring, Activities) */
 function referFor(team, centre) { return referOpen().filter(e => (TEAM_KEYS.includes(team) || team === 'Sports' ? e.to === team : team === 'Others' ? e.to !== 'Family' && e.to !== 'School' : true) && (!centre || centre === 'all' || centreOf(child(e.childId)) === centre)); }
@@ -6316,7 +6331,7 @@ function vReferrals(r) {
   const open = referOpen(to), done = S.events.filter(e => e.type === 'Referral' && referClosed(e.id) && (!to || e.to === to) && child(e.childId)).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 30);
   return `<div class="top"><div><h1>Referrals between sections</h1><p class="lead">One section asks another to follow a child.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="in" data-filter="to" style="width:auto" aria-label="Referred to">${opt([{ v: 'all', l: 'To every section' }].concat(REFER_TO.map(([v, l]) => ({ v, l: 'To ' + l }))), to || 'all')}</select><button class="btn sm" data-act="xl" data-k="referrals">Export in Excel</button><a class="btn pri" href="#/referrals/new">Refer a child</a></div></div>
-  <section class="card refcard"><h2>Open · ${open.length}</h2>${open.some(referCan) ? '<p class="sub" style="margin:2px 0 6px">Write what was done, then tap Done.</p>' : ''}${open.length ? open.map(referItem).join('') : '<p class="empty">No open referral.</p>'}</section>
+  <section class="card refcard"><h2>Open · ${open.length}</h2>${open.some(referCan) ? '<p class="sub" style="margin:2px 0 6px">Plan the visit, or write what was done. The referral then leaves this list.</p>' : ''}${open.length ? open.map(referItem).join('') : '<p class="empty">No open referral.</p>'}</section>
   <section class="card"><h2>Done · ${done.length}</h2>${done.length ? done.map(e => { const c = child(e.childId), cl = referClosed(e.id); return `<div class="it"><div class="w"><b>${childLink(c)}</b><span>${esc(referLabel(e.from) || 'A section')} → ${esc(referLabel(e.to))}: ${esc(e.reason || '')} · ${esc(fmtDate(e.date))}</span><span>Done ${esc(fmtDate(cl.date))} by ${esc(staffName(cl.by))}: ${esc(cl.note || '')}</span></div></div>`; }).join('') : '<p class="empty">Nothing yet.</p>'}</section>`;
 }
 
@@ -6710,7 +6725,8 @@ function editFill() {
 }
 /* a visit written by an Education admin needs no validation: it counts as it is */
 function visitFree(v) { const s = S.staff.find(x => x.id === (v.recordedBy || v.by)); return !!(s && s.admin); }
-function visitState(v) { if ((v.recordedOn || v.date || '') < VALID_FROM || visitFree(v)) return 'old'; const e = visitCheck(v); return !e || e.type === 'Visit sent again' ? 'wait' : e.type === 'Visit validated' ? 'ok' : 'back'; }
+const VALID_TEAMS = ['Family', 'School']; /* beta 1.22 (comment of 2/12): only the visits of the Family and School Sections are validated; the others count as they are */
+function visitState(v) { if ((v.recordedOn || v.date || '') < VALID_FROM || visitFree(v) || !VALID_TEAMS.includes(visitTeam(v))) return 'old'; const e = visitCheck(v); return !e || e.type === 'Visit sent again' ? 'wait' : e.type === 'Visit validated' ? 'ok' : 'back'; }
 function visitCounts(v) { const s = visitState(v); return s === 'old' || s === 'ok'; }
 function visitChip(v) { const s = visitState(v), e = visitCheck(v); return s === 'ok' ? `<span class="chip c-green">Validated by ${esc(staffName(e.by))}</span>` : s === 'back' ? `<span class="chip c-red">Sent back: ${esc(e.note || '')}</span>` : s === 'wait' ? '<span class="chip c-orange">To validate</span>' : ''; }
 /* a visit recorded by mistake is cancelled: it leaves the lists, a line stays in the history of the child */
@@ -6814,7 +6830,7 @@ FORMS.visitagain = function (o) {
   S.events.push({ id: uid('e'), childId: String(v.childId), type: 'Visit sent again', ref: visitKey(v), date: today(), ts: Date.now(), note, file: ph ? ph.id : '', by: USER.id }); save(); toast(ph && !note ? 'Photo added' : 'Sent again', 'ok'); render();
 };
 function backLine(lines, team) { const n = visitsToCheck(team, 'all').filter(v => visitState(v) === 'back').length; if (n) lines.unshift({ n, text: n === 1 ? 'visit sent back by the Education office' : 'visits sent back by the Education office', href: '#/visits?vt=' + team + '&vtab=check', lvl: 'red' }); return lines; }
-function checkLine(lines) { const n = visitsToCheck('all', 'all').filter(v => visitState(v) === 'wait').length; if (n) lines.unshift({ n, text: n === 1 ? 'visit to validate' : 'visits to validate', href: '#/visits?vt=all&vtab=check', lvl: 'red' }); return lines; }
+function checkLine(lines) { for (const t of VALID_TEAMS.slice().reverse()) { const n = visitsToCheck(t, 'all').filter(v => visitState(v) === 'wait').length; if (n) lines.unshift({ n, text: teamLabel(t) + (n === 1 ? ' visit to validate' : ' visits to validate'), href: '#/visits?vt=' + t + '&vc=all&vtab=check', lvl: 'red' }); } return lines; } /* beta 1.22: one line for each section, opening its own list */
 
 /* a question with two buttons that say what they do; with why:true it also asks the reason. Gives the reason (or '') on yes, null on no */
 function askBox(o) {
@@ -7168,6 +7184,9 @@ function caseGet(id) { const e = caseAll().find(x => x.id === id); return e ? ca
 function caseReader(s) { s = s || USER; return !!s && !GUEST && ((s.areas || []).includes('Cases') || staffAreas(s).includes('Cases') || /\bhead of department\b/i.test(s.role || '')); }
 function caseSees(e) { return !!USER && !GUEST && (caseReader(USER) || e.by === USER.id); }
 const GRP_AREA_OF = { UCC: 'Minsundu', Youth: 'Minsundu' };
+/* beta 1.22 (comment of 2/12): case studies are for Sports for now; the Education office reads them */
+function casesOn() { return !!USER && !GUEST && (hasFlag('Sports') || seesOverview()); }
+function casesFor(c) { return casesOn() && (hasFlag('Sports') || caseAll().some(e => String(e.childId) === String(c.id)) || (typeof actOf === 'function' && typeof actGroups === 'function' && actOf(c).some(x => (actGroups().Sports || []).includes(x)))); }
 function caseCanChange(e) { return !!USER && !GUEST && (e.by === USER.id || !!USER.admin); }
 function caseDefSec() { if (!USER) return 'Sports'; const a = staffAreas(USER); if (a.includes('Sports')) return 'Sports'; for (const k of ['Luigi', 'Nkwazi', 'Family', 'School', 'Counseling']) if (a.includes(k)) return k; return a.includes('Minsundu') ? 'UCC' : 'Sports'; }
 const caseSecLabel = k => (CASE_SECS.find(x => x[0] === k) || [k, k])[1];
@@ -7208,7 +7227,7 @@ function vCase(r) {
   if (!caseSees(e)) return `<h1>Case study</h1><p>${HIDDEN_TXT}</p>`;
   const c = child(e.childId), P = caseParts(e);
   return `<div class="top"><div><h1>Case study <span class="chip c-orange">Draft</span></h1><p class="lead">${c ? childLink(c) : ''} · ${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}${e.changedBy ? ' · changed by ' + esc(staffName(e.changedBy)) : ''}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-cs="word" data-id="${esc(e.id)}">Download in Word</button>${caseCanChange(e) ? `<a class="btn" href="#/case/${esc(e.id)}/edit">Change</a>` : ''}${c ? `<a class="btn" href="#/child/${esc(c.id)}">The file of the child</a>` : ''}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-cs="word" data-id="${esc(e.id)}">Download in Word</button>${caseCanChange(e) ? `<a class="btn" href="#/case/${esc(e.id)}/edit">Change</a>` : ''}${c ? `<a class="btn" href="#/child/${esc(c.id)}">Go to the file of the child</a>` : ''}</div></div>
     <section class="card" style="max-width:720px">${e.title ? `<p class="cstitle">${esc(e.title)}</p>` : ''}${CASE_PARTS.map(([k, l], i) => `<h2 style="margin-top:${i ? 18 : 0}px">${i + 1}. ${esc(l)}</h2><p style="white-space:pre-wrap;margin:4px 0 0">${P[k] ? esc(P[k]) : '<span class="sub">Not written</span>'}</p>`).join('')}</section>
     ${typeof cancelBtn === 'function' && caseCanChange(e) ? `<p>${cancelBtn('event', e)}</p>` : ''}`;
 }
@@ -7537,7 +7556,7 @@ function wpOkMon(w) { return /^\d{4}-\d{2}-\d{2}$/.test(w || '') && new Date(w +
 function wpDate(d, o) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', o); }
 function wpDayLong(d) { return wpDate(d, { weekday: 'long', day: 'numeric', month: 'long' }); }
 function wpShort(mon) { const sun = addDays(mon, 6), same = mon.slice(0, 7) === sun.slice(0, 7); return Number(mon.slice(8)) + (same ? '' : ' ' + wpDate(mon, { month: 'short' })) + ' to ' + Number(sun.slice(8)) + ' ' + wpDate(sun, { month: 'short' }); }
-function wpLabel(mon) { return 'Mon ' + wpShort(mon).replace(' to ', ' to Sun ') + ' ' + addDays(mon, 6).slice(0, 4); }
+function wpLabel(mon) { const d = x => Number(x.slice(8)) + '/' + Number(x.slice(5, 7)), sun = addDays(mon, 6); return d(mon) + ' to ' + d(sun) + '/' + sun.slice(0, 4); } /* beta 1.22 (comment of 2/12): the week in numbers, shorter */
 function wpRef(centre, mon) { return centre + '|' + mon; }
 function wpByTs(a, b) { return (a.ts || 0) - (b.ts || 0); }
 /* a weekend programme of beta 1.9, read as the last two days of its week. Its lines have no id: the id comes from what the line says, so a mark stays on its line when the programme is sent again with one line more */
@@ -8322,14 +8341,14 @@ function tdCentres() {
 function vToday(r) {
   const more = cls => `<a class="btn ${cls}" href="#/home?all=1">See everything</a>`;
   if (seesOverview()) {
-    const t = today(), regs = officeRegs(t), W = officeWeek(), queue = officeQueue(), urgent = Math.min(5, queue.filter(x => x.lvl === 'red').length), /* beta 1.21 (comment of 2/12): the most urgent lines, five at most, then the way to all */ late = W.open.filter(taskLate).length, wait = visitsToCheck('all', 'all').filter(v => visitState(v) === 'wait').length; /* beta 1.21 (comment of 2/12): the tile counts and opens the visits of every section, as the line of the To do */
+    const t = today(), regs = officeRegs(t), W = officeWeek(), queue = officeQueue(), urgent = Math.min(5, queue.filter(x => x.lvl === 'red').length), /* beta 1.21 (comment of 2/12): the most urgent lines, five at most, then the way to all */ late = W.open.filter(taskLate).length, wait = visitsToCheck('all', 'all').filter(v => visitState(v) === 'wait').length, wt = VALID_TEAMS.filter(k => visitsToCheck(k, 'all').some(v => visitState(v) === 'wait')); /* beta 1.21 (comment of 2/12): the tile counts and opens the visits of every section, as the line of the To do */
     /* beta 1.19 (comment of 2/12): the first number is the children active or semi-active; the reintegrated ones in follow-up are its note */
     const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span>${statGo()}</a>`;
     return `<div class="top otop tdtop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1 class="keyh">${USER.admin || isSite() ? secDisc('Education office') + 'Education office' : secDisc('Administration') + 'Overview'}</h1></div>${more('sm tdsee')}</div>
     <div class="tdtiles" id="tdtiles">
       ${tile('Active children', S.children.filter(isCurrent).length.toLocaleString('en-GB'), S.children.filter(c => c.status === 'Follow-up').length.toLocaleString('en-GB') + ' in follow-up', '#/children?status=current')}
       ${tile('Present today', regs.reduce((s, x) => s + x.present, 0).toLocaleString('en-GB'), regs.filter(x => x.marked).length + ' of ' + regs.length + ' registers', '#/attendance')}
-      ${tile('To validate', String(wait), wait === 1 ? 'Visit' : 'Visits', '#/visits?vt=all&vtab=check')}
+      ${tile('To validate', String(wait), wait === 1 ? 'Visit' : 'Visits', wt.length === 1 ? '#/visits?vt=' + wt[0] + '&vc=all&vtab=check' : '#/visits?vt=all&vtab=check')}
       ${tile('Tasks open', String(W.open.length), late ? late + ' late' : 'None late', '#/tasks?v=all')}
     </div>
     <section class="card ocard" id="tdcentres"><h2>Centres today</h2><div class="cyp-rows">${tdCentres().join('')}</div></section>
