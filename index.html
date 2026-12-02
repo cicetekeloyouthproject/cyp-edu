@@ -1889,6 +1889,8 @@ a.cyp-stat:active{background:var(--surface-soft)}
 @media (max-width:899.98px){
   form.card > button.pri:not(.sm):last-child,form.card > div:last-child:has(> button.pri:not(.sm)){position:sticky;bottom:calc(var(--bar-height) + var(--space-2) + env(safe-area-inset-bottom));z-index:3;margin-right:calc(var(--space-12) * 2 + var(--space-8));box-shadow:0 0 0 var(--space-2) var(--surface)}
   form.card > div:last-child:has(> button.pri:not(.sm)){background:var(--surface)}
+  /* beta 1.20 (comment of 2/12): a button of the whole width took the room of the Ask button outside the card, and the page slid sideways */
+  form.card > button.pri:not(.sm):last-child{width:auto;max-width:calc(100% - (var(--space-12) * 2 + var(--space-8)));min-width:min(100%,180px)}
   /* More is a menu: one line of words under each name, cut when it does not fit, so the whole menu is close to one screen */
   .mitem{min-height:var(--bar-height);padding-top:var(--space-2);padding-bottom:var(--space-2)}.mitem > span{min-width:0}.mitem small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
@@ -1962,6 +1964,17 @@ a.cyp-stat:active{background:var(--surface-soft)}
   .st-nav2 .st-navg{padding:var(--space-2) 0}
 }
 
+/* ===== beta 1.20 (2/12, comments written in the app) ===== */
+/* a task: the date, then Done, Edit and Cancel as three buttons of one size on one row */
+.trow .tact .tbtns{display:flex;gap:var(--space-2);justify-content:flex-end}
+.trow .tact .tbtns .btn{min-height:44px;min-width:84px;justify-content:center;gap:var(--space-1)}
+.trow .tact .tbtns .btn .cyp-icon{width:16px;height:16px;flex:none}
+@media (max-width:700px){.trow .tact{flex-direction:column;align-items:stretch}.trow .tact > .chip{align-self:flex-start}.trow .tact .tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.trow .tact .tbtns .btn{min-width:0}}
+/* a date field stays inside the screen of the phone (iOS gives it the width of its value) */
+input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-width:100%;box-sizing:border-box}
+@media (max-width:899.98px){form .fs input[type=date].in,form .fs input[type=time].in{display:block;width:100%;min-height:44px}.fs > *{min-width:0}}
+@supports (-webkit-touch-callout:none){form .fs input[type=date].in,form .fs input[type=time].in{-webkit-appearance:none;appearance:none;text-align:left}input[type=date].in::-webkit-date-and-time-value{text-align:left}}
+
 
 </style>
 </head>
@@ -1976,7 +1989,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.19';
+const VERSION = 'beta 1.20';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -6825,7 +6838,7 @@ function taskRow(t, ends, o2) {
       <span>For: <strong>${esc(taskWho(t))}</strong> · from ${esc(staffName(t.by))}, ${esc(fmtDate(t.date))}${t.repeat ? ' · ' + (t.repeat === 'week' ? 'every week' : 'every month') : ''}${t.changedOn ? ' · changed ' + esc(fmtDate(t.changedOn)) : ''}</span>
       ${t.note ? `<span class="tnote">${esc(t.note)}</span>` : ''}${c ? `<span>About: ${childLink(c)}</span>` : ''}
       ${done ? `<span>Done by <strong>${esc(staffName(done.by))}</strong>, ${esc(fmtDate(done.date))}${done.note ? ': ' + esc(done.note) : ''}</span>` : ''}</div>
-    <div class="tact">${taskDueChip(t, done)}${done ? (can ? `<button type="button" class="btn sm" data-tact="reopen" data-id="${esc(t.id)}">Not done</button>` : '') : can ? `<button type="button" class="btn pri" data-tact="done" data-id="${esc(t.id)}">Done</button>` : ''}${!done && !o2.home && (USER.admin || t.by === USER.id) ? `<a class="btn sm" href="#/tasks/edit?id=${esc(t.id)}">Change the task</a><button type="button" class="btn link sub" data-tact="cancel" data-id="${esc(t.id)}">Cancel the task</button>` : ''}</div></div>`;
+    <div class="tact">${taskDueChip(t, done)}<div class="tbtns">${done ? (can ? `<button type="button" class="btn" data-tact="reopen" data-id="${esc(t.id)}">Not done</button>` : '') : can ? `<button type="button" class="btn pri" data-tact="done" data-id="${esc(t.id)}">${dsIcon('check')}Done</button>` : ''}${!done && !o2.home && (USER.admin || t.by === USER.id) ? `<a class="btn" href="#/tasks/edit?id=${esc(t.id)}" aria-label="Edit the task">Edit</a><button type="button" class="btn" data-tact="cancel" data-id="${esc(t.id)}" aria-label="Cancel the task">${dsIcon('x')}Cancel</button>` : ''}</div></div></div>`; /* beta 1.20 (comment of 2/12): Done, Edit and Cancel are three buttons of one size on one row */
 }
 /* Home: the tasks of the person, the ones of the teams included */
 /* with open tasks the box is the first thing on Home; with none it is one line under Start here */
@@ -6842,9 +6855,9 @@ function taskLateMine() { return USER && !GUEST ? taskOpenFor(USER).filter(taskL
 function taskLine(lines) { const ends = taskEnds(), n = taskAll().filter(t => !taskDone(t, ends) && taskLate(t)).length; if (n) lines.push({ n, text: n === 1 ? 'task late' : 'tasks late', href: '#/tasks?v=all', lvl: 'red' }); return lines; }
 function taskForm(r) {
   const eid = r.id === 'edit' ? r.q.get('id') : '', t0 = eid ? S.events.find(x => x.id === eid && x.type === 'Task') : null, t = t0 ? taskMerged(t0) : null;
-  if (eid && (!t || !(USER.admin || t.by === USER.id))) return `<div class="top"><div><h1>Change the task</h1><p class="lead">Only who gave the task, or the Education office, can change it.</p></div><a class="btn" href="#/tasks">Back</a></div>`;
+  if (eid && (!t || !(USER.admin || t.by === USER.id))) return `<div class="top"><div><h1>Edit the task</h1><p class="lead">Only who gave the task, or the Education office, can change it.</p></div><a class="btn" href="#/tasks">Back</a></div>`;
   const cid = t ? t.childId : r.q.get('child'), c = cid ? child(cid) : null, people = activeStaff().slice().sort((a, b) => a.name.localeCompare(b.name)), has = (l, v) => t && (l || []).includes(v) ? ' checked' : '';
-  return `<div class="top"><div><h1>${t ? 'Change the task' : 'Give a task'}</h1><p class="lead">It shows in the Home of each person you choose.</p></div><a class="btn" href="#/tasks">Back</a></div>
+  return `<div class="top"><div><h1>${t ? 'Edit the task' : 'Give a task'}</h1><p class="lead">It shows in the Home of each person you choose.</p></div><a class="btn" href="#/tasks">Back</a></div>
   <form class="card" data-form="task" style="max-width:760px">${t ? `<input type="hidden" name="edit" value="${esc(t.id)}">` : ''}
     <div class="fs">${field('What has to be done', 'title', t ? t.title : '', 'text', { req: true, wide: true, attrs: ' maxlength="140"' })}
       ${field('Details', 'note', t ? t.note : '', 'textarea', { wide: true, rows: 2 })}</div>
