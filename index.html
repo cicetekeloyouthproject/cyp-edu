@@ -1975,6 +1975,36 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
 @media (max-width:899.98px){form .fs input[type=date].in,form .fs input[type=time].in{display:block;width:100%;min-height:44px}.fs > *{min-width:0}}
 @supports (-webkit-touch-callout:none){form .fs input[type=date].in,form .fs input[type=time].in{-webkit-appearance:none;appearance:none;text-align:left}input[type=date].in::-webkit-date-and-time-value{text-align:left}}
 
+/* ===== beta 1.21 (2/12, comments written in the app) ===== */
+/* To do: red is late, orange soon, grey this month, white for information; the legend shows the same colours at the top */
+.al.red{background:var(--danger-soft);border-color:var(--danger-soft);border-left:5px solid var(--danger)}.al.red b{color:var(--danger)}
+.al.orange{background:var(--warn-soft);border-color:var(--warn-soft);border-left:5px solid var(--warn)}.al.orange b{color:var(--warn)}
+.tdlegend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin:var(--space-2) 0 0;font:var(--type-small) var(--font-text);color:var(--ink)}
+.tdlegend span{display:inline-flex;align-items:center;gap:var(--space-1)}
+.al-sw{width:18px;height:14px;border-radius:3px;background:var(--fill);border:1px solid var(--line2);border-left-width:4px;flex:none}
+.al-sw.red{background:var(--danger-soft);border-color:var(--danger-soft);border-left-color:var(--danger)}.al-sw.orange{background:var(--warn-soft);border-color:var(--warn-soft);border-left-color:var(--warn)}.al-sw.info{background:var(--surface);border:1px solid var(--line2);border-left-width:4px}
+/* the office Home: the most urgent lines, then the way to all of them */
+#tdqueue .tdall{width:100%;justify-content:center;margin-top:var(--space-2)}
+.tdback{margin:0 0 var(--space-3)}
+/* a referral that the person reads but does not close */
+.refro{margin:0;color:var(--ink-muted)}
+/* a list of names to choose: a box that opens, a search, the names one under the other, sliding inside the box */
+.pick{border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface)}
+.pick > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:48px;padding:var(--space-2) var(--space-3);font:var(--type-body) var(--font-text)}
+.pick > summary::-webkit-details-marker{display:none}.pick > summary .cyp-icon{width:18px;height:18px;flex:none;transition:transform var(--motion-state) ease}.pick[open] > summary .cyp-icon{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.pick > summary .cyp-icon{transition:none}}
+.pick > summary .pickn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick .pickq{margin:0 var(--space-3) var(--space-2);width:calc(100% - 2 * var(--space-3))}
+.pick .picklist{max-height:min(320px,50vh);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}
+.pick .picklist label{display:flex;align-items:center;gap:var(--space-3);min-height:48px;padding:0 var(--space-3);border-bottom:1px solid var(--line);cursor:pointer}
+.pick .picklist label:last-child{border-bottom:0}.pick .picklist input{width:20px;height:20px;flex:none}
+.pick .picklist label[hidden]{display:none}
+/* Reports on a phone: the section first, then the period and the month */
+.repsel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--space-2);margin:0 0 var(--space-3)}
+.repsel label{display:grid;gap:4px;font:var(--type-small) var(--font-text);font-weight:600;color:var(--ink-muted)}
+.repsel select.in{font-weight:700;min-height:48px;color:var(--ink)}
+.repsel .repsec select.in{border-color:var(--blue);background-color:color-mix(in srgb,var(--blue) 8%,var(--surface))}
+
 
 </style>
 </head>
@@ -1989,7 +2019,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.20';
+const VERSION = 'beta 1.21';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2826,6 +2856,18 @@ function monthPicker(m, key) {
   return `<div class="cyp-pager" role="group" aria-label="Month"><a class="cyp-btn" href="#" data-q="${k}=${addMonths(m, -1)}">${dsIcon('left')}Before</a><span class="cyp-pager__now">${esc(fmtMonth(m))}</span>${last ? `<button class="cyp-btn" disabled>After${dsIcon('right')}</button>` : `<a class="cyp-btn" href="#" data-q="${k}=${addMonths(m, 1)}">After${dsIcon('right')}</a>`}</div>`;
 }
 
+/* a list of names to choose (beta 1.21, comment of 2/12: "a box that slides, and the names slide"): closed it says who is chosen; open, a search and the names one under the other */
+function pickText(on, none) { return on.length ? on.length > 2 ? on.slice(0, 2).join(', ') + ' and ' + (on.length - 2) + ' more' : on.join(', ') : none; }
+function pickList(name, items, none) {
+  const on = items.filter(x => x.on).map(x => x.l);
+  return `<details class="pick" data-none="${esc(none)}"><summary><span class="pickn">${esc(pickText(on, none))}</span>${dsIcon('down')}</summary>
+    <input class="in pickq" type="search" placeholder="Search a name…" aria-label="Search a name" autocomplete="off">
+    <div class="picklist">${items.map(x => `<label><input type="checkbox" name="${esc(name)}" value="${esc(x.v)}"${x.on ? ' checked' : ''}>${esc(x.l)}</label>`).join('')}</div></details>`;
+}
+document.addEventListener('input', e => { const q = e.target.closest && e.target.closest('.pickq'); if (!q) return; const t = q.value.trim().toLowerCase(); q.closest('.pick').querySelectorAll('.picklist label').forEach(l => { l.hidden = !!t && !l.textContent.toLowerCase().includes(t); }); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('.pickq')) e.preventDefault(); });
+document.addEventListener('change', e => { const k = e.target.closest && e.target.closest('.pick'); if (!k || e.target.type !== 'checkbox') return; k.querySelector('.pickn').textContent = pickText([...k.querySelectorAll('.picklist input:checked')].map(x => x.parentNode.textContent.trim()), k.dataset.none); });
+
 /* ---------- views ---------- */
 function vLogin() {
   if (IS_WEB && !IS_DEMO && !S.children.length && !activeStaff().length) return vConnect();
@@ -2852,7 +2894,8 @@ function sexText(list) { const x = sexSplit(list); return 'M ' + x.m + ' · F ' 
 function childrenLead(list) { return list.length + ' of ' + S.children.length + ' records shown: ' + sexText(list) + '.'; }
 function vHome(r) {
   if (tdOn(r)) return vToday(r); /* beta 1.14: on a phone the Home is the work of today; ?all=1 gives this page */
-  if (seesOverview() && S.children.length && r.q.get('v') !== 'centres') return vOffice(r);
+  const back = isPhone() && r.q.get('all') != null ? '<a class="btn sm tdback" href="#/home">Back to Today</a>' : ''; /* beta 1.21 (comment of 2/12): the short Home is one tap away */
+  if (seesOverview() && S.children.length && r.q.get('v') !== 'centres') return back + vOffice(r);
   const m = r.q.get('m') || thisMonth();
   const filt = r.q.get('f') || 'all';
   const { a, b } = monthCtx(m);
@@ -2988,7 +3031,7 @@ function vChildren(r) {
   const q = r.q; const list = filteredChildren(q);
   const sel = (name, options, val, label, cls) => `<label class="f${cls ? ' ' + cls : ''}">${label}<select class="in" data-filter="${name}">${options}</select></label>`;
   /* a phone (beta 1.15): the title with "Add a child", the search with "Filters", then the names. Age and order are in the filters; the admissions and the files that miss information come after the list */
-  const ph = isPhone(), paths = `<a class="btn" href="#/paths${SECTION_KEYS.includes(q.get('section')) ? '?ps=' + esc(q.get('section')) : q.get('section') === 'Minsundu' ? '?ps=UCC' : ''}">Admissions, transfers and discharges</a>`;
+  const ph = isPhone(), paths = `<a class="btn" href="#/paths${SECTION_KEYS.includes(q.get('section')) ? '?ps=' + esc(q.get('section')) : q.get('section') === 'Minsundu' ? '?ps=UCC' : ''}">Discharges and transfers</a>`;
   return `<div class="top ${ph ? 'ctop2 attop' : 'ctop'}"><div><h1>Children</h1><p class="lead">${childrenLead(list)}</p></div>${ph ? '<a class="btn pri sm" href="#/child/new">Add a child</a>' : `<div class="ctools" style="display:flex;gap:8px;flex-wrap:wrap">${q.get('grp') === 'ABA' ? `<button class="btn" data-mact="abasheet" data-y="${today().slice(0, 4)}">Export in Excel: scheda ABA ${today().slice(0, 4)} (italiano)</button>` : ''}${paths}<button class="btn hidem" data-act="exportlist">Export in Excel</button><a class="btn pri" href="#/child/new">Add a child</a></div>`}</div>
   <div class="card filters fold cfilt frow${UI.fopen ? ' open' : ''}">
     <label class="f"><span class="flab">Search</span><input class="in" id="search" placeholder="Name, nickname, ID or compound" value="${esc(UI.q)}"></label>${filtBtn()}
@@ -3295,7 +3338,7 @@ function vVisits(r) {
   const N = visitNeed(team, centre), acts = visitActions(team, centre);
   const tabs = [['done', 'Visits done', ''], ['need', 'Who needs a visit', N.count], ['plan', 'Plan of the month', planFor(tab === 'plan' ? m : planMonth(), team, centre).length], ['actions', 'Actions still open', acts.length], ['check', 'To validate', visitsToCheck(team, centre).filter(v => visitState(v) === (USER.admin ? 'wait' : 'back')).length]];
   let body;
-  if (tab === 'check') body = checkHtml(team, centre);
+  if (tab === 'check') body = q.get('vt') === 'all' ? checkHtml('all', 'all') : checkHtml(team, centre); /* beta 1.21 (comment of 2/12): the line and the tile of the To do open the visits to validate of every section */
   else if (tab === 'need') body = referTeamBox(team, centre) + needHtml(r, team, centre, N);
   else if (tab === 'plan') body = monthBar(m) + planReminder() + referTeamBox(team, centre) + planCard(m, team, centre);
   else if (tab === 'actions') body = actionsHtml(acts);
@@ -3434,7 +3477,10 @@ function reportTable(def, m) {
   ${rows.map((r, i) => `<tr><td class="sub rcode">${esc(r[0])}</td><td class="rind">${esc(r[1])}</td>${r[2].map((v, j) => `<td class="n" data-l="${esc(def.cols[j] || '')}">${v == null ? '' : esc(v)}</td>`).join('')}<td class="nx">${r[3] && r[3].length ? `<button class="btn link sub" data-act="names" data-i="${i}">Names</button>` : ''}</td></tr><tr class="hide" id="names${i}"><td></td><td colspan="${def.cols.length + 2}" class="sub">${r[3] ? r[3].map(c => esc(fullName(c)) + ' (' + esc(c.id) + ')').join(', ') : ''}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
-function repSecSeg(k) { return `<div class="seg segg" style="align-self:flex-start">${REPORT_KEYS.map(x => `<a href="#" data-q="s=${x}" class="${x === k ? 'on' : ''}">${esc(REPORTS[x].short || REPORTS[x].label)}</a>`).join('')}<a href="#" data-q="s=Sports" class="${k === 'Sports' ? 'on' : ''}">Sports</a><a href="#" data-q="s=${HISTORY_TAB}">2026 from the reports</a></div>`; }
+/* Reports on a phone (beta 1.21, comment of 2/12): the section is the first thing on the page, then the period, then the month */
+function repPick(k, p) { const secs = REPORT_KEYS.map(x => ({ v: x, l: REPORTS[x].label })).concat([{ v: 'Sports', l: 'Sports' }, { v: HISTORY_TAB, l: '2026 from the reports' }]);
+  return `<div class="repsel"><label class="repsec">Section<select class="in" data-filter="s">${opt(secs, k)}</select></label>${k === 'Table6' || k === HISTORY_TAB || k === 'Sports' || k === 'Counseling' ? '' : `<label>Period<select class="in" data-filter="p">${opt(PERIODS.map(([v, l]) => ({ v, l })), p)}</select></label>`}</div>`; }
+function repSecSeg(k) { if (isPhone()) return repPick(k, ''); return `<div class="seg segg" style="align-self:flex-start">${REPORT_KEYS.map(x => `<a href="#" data-q="s=${x}" class="${x === k ? 'on' : ''}">${esc(REPORTS[x].short || REPORTS[x].label)}</a>`).join('')}<a href="#" data-q="s=Sports" class="${k === 'Sports' ? 'on' : ''}">Sports</a><a href="#" data-q="s=${HISTORY_TAB}">2026 from the reports</a></div>`; }
 function vReports(r) {
   const m = r.q.get('m') || addMonths(thisMonth(), 0);
   const k = r.q.get('s') || defReport();
@@ -3454,8 +3500,8 @@ function vReports(r) {
   } else body = abaScope(aba, () => reportTable(def, p === 'M' ? m : rg.a.slice(0, 7) + '~' + rg.b.slice(0, 7)));
   /* a phone (beta 1.15): the title, the month, then the report. The other sections and periods open from "Change" */
   const ph = isPhone();
-  return `${ph ? `<div class="top attop"><div><h1>Reports</h1></div>${attMoreBtn((REPORTS[k].short || REPORTS[k].label) + (k === 'Table6' ? '' : ' · ' + ((PERIODS.find(x => x[0] === p) || [0, p])[1])))}</div>
-  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another section</p>${repSecSeg(k)}${k === 'Table6' ? '' : `<p class="sec" style="margin:0">Another period</p>${periodSeg(p)}`}</div></div>
+  return `${ph ? `<div class="top"><div><h1>Reports</h1></div></div>
+  ${repPick(k, p)}
   ${monthPicker(m)}` : `<div class="top"><div><h1>Reports</h1><p class="lead">Choose the section and the month.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${k === 'Table6' ? '' : periodSeg(p)}${monthPicker(m)}</div></div>
   ${repSecSeg(k)}`}
   ${!def.quarterly && p === 'M' && !aba && repState(m, k).state === 'back' ? repCard(k, m) : ''}
@@ -4696,9 +4742,9 @@ function defReport() { const m = mainFlag(USER); return ['Family', 'School', 'Co
 function centreGuide(full) {
   const lm = planMonth();
   const G = [
-    { k: 'Luigi', title: 'Luigi Drop-in', sub: 'Street outreach and drop-in', color: SECTIONS.Luigi.color, links: [['Attendance', '#/attendance?c=Luigi'], ['Children', '#/children?section=Luigi'], ['Admissions and discharges', '#/paths?ps=Luigi'], ['Monitoring', '#/visits?vt=Luigi&vtab=need'], ['Check a new face', '#/attendance?c=Luigi&go=knownq'], ['Reports', '#/reports?s=Luigi']] },
-    { k: 'Minsundu', title: 'Minsundu', sub: 'UCC and Youth', color: SECTIONS.UCC.color, links: [['Attendance: UCC', '#/attendance?c=Minsundu&g=UCC'], ['Attendance: Youth', '#/attendance?c=Minsundu&g=Youth'], ['Attendance: non-residents', '#/attendance?c=Minsundu&g=Non-resident'], ['Attendance: literacy class', '#/attendance?c=Literacy'], ['Monthly reports', '#/monthly'], ['Children', '#/children?section=Minsundu'], ['Admissions and discharges', '#/paths?ps=Minsundu'], ['Monitoring', '#/visits?vt=Family&vc=Minsundu'], ['Absences to check', '#/attendance?c=Minsundu&go=attcheck'], ['Reports', '#/reports?s=' + ('UCC')]] },
-    { k: 'Nkwazi', title: 'Nkwazi', sub: 'Centre register and community school', color: SECTIONS.Nkwazi.color, links: [['Attendance: centre', '#/attendance?c=Nkwazi'], ['Attendance: community school', '#/attendance?c=School'], ['Children', '#/children?section=Nkwazi'], ['Admissions and discharges', '#/paths?ps=Nkwazi'], ['Monitoring', '#/visits?vt=Family&vc=Nkwazi'], ['Absences to check', '#/attendance?c=Nkwazi&go=attcheck'], ['Reports', '#/reports?s=Nkwazi']] },
+    { k: 'Luigi', title: 'Luigi Drop-in', sub: 'Street outreach and drop-in', color: SECTIONS.Luigi.color, links: [['Attendance', '#/attendance?c=Luigi'], ['Children', '#/children?section=Luigi'], ['Discharges and transfers', '#/paths?ps=Luigi'], ['Monitoring', '#/visits?vt=Luigi&vtab=need'], ['Check a new face', '#/attendance?c=Luigi&go=knownq'], ['Reports', '#/reports?s=Luigi']] },
+    { k: 'Minsundu', title: 'Minsundu', sub: 'UCC and Youth', color: SECTIONS.UCC.color, links: [['Attendance: UCC', '#/attendance?c=Minsundu&g=UCC'], ['Attendance: Youth', '#/attendance?c=Minsundu&g=Youth'], ['Attendance: non-residents', '#/attendance?c=Minsundu&g=Non-resident'], ['Attendance: literacy class', '#/attendance?c=Literacy'], ['Monthly reports', '#/monthly'], ['Children', '#/children?section=Minsundu'], ['Discharges and transfers', '#/paths?ps=Minsundu'], ['Monitoring', '#/visits?vt=Family&vc=Minsundu'], ['Absences to check', '#/attendance?c=Minsundu&go=attcheck'], ['Reports', '#/reports?s=' + ('UCC')]] },
+    { k: 'Nkwazi', title: 'Nkwazi', sub: 'Centre register and community school', color: SECTIONS.Nkwazi.color, links: [['Attendance: centre', '#/attendance?c=Nkwazi'], ['Attendance: community school', '#/attendance?c=School'], ['Children', '#/children?section=Nkwazi'], ['Discharges and transfers', '#/paths?ps=Nkwazi'], ['Monitoring', '#/visits?vt=Family&vc=Nkwazi'], ['Absences to check', '#/attendance?c=Nkwazi&go=attcheck'], ['Reports', '#/reports?s=Nkwazi']] },
     { k: 'Sports', title: 'Sports', sub: 'Trainings, matches and players', color: '#73726E', links: [['Attendance', '#/activities'], ['Players', '#/players'], ['Weekly plan', '#/week/Sports'], ['Case studies', '#/cases?s=Sports']] },
     { k: 'All', title: 'Family, School, Counselling', sub: 'Sections working in all centres', color: '#73726E', links: [[mainFlag(USER) === 'Counseling' ? 'Record a counselling session' : 'Record a home or school visit', mainFlag(USER) === 'Counseling' ? '#/counseling' : '#/visit/new'], ['Monitoring', '#/visits?vtab=need'], ['Plan of visits · ' + fmtMonth(lm), '#/visits?vtab=plan&m=' + lm], ['Pupils by school', '#/school'], ['Referrals', '#/referrals'], ['Counselling', '#/counseling'], ['Reports', '#/reports?s=' + (['Family', 'School', 'Counseling'].includes(mainFlag(USER)) ? mainFlag(USER) : 'Family')]] }
   ];
@@ -5173,9 +5219,9 @@ function vPending(r) {
   const card = c => `<section class="card ovcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h2 class="keyh">${['Luigi', 'Minsundu', 'Nkwazi'].includes(c.k) ? placeSwatch(c.k) : secDisc(c.k)}${esc(c.title)}</h2>${own(c) ? '<span class="chip c-blue">You work here</span>' : ''}</div>
     <p class="ovsum ${open(c) ? 'has' : 'ok'}">${c.empty ? esc(c.empty) : open(c) ? open(c) + (open(c) === 1 ? ' thing' : ' things') + ' to look at' : 'Nothing open'}</p>
     ${c.lines.map(l => `<a class="al ${l.lvl}" href="${l.href}">${l.n !== '' ? `<b>${esc(l.n)}</b>` : '<b>·</b>'}<span>${esc(l.text)}</span><i aria-hidden="true">›</i></a>`).join('')}</section>`;
-  return `<div class="top"><div><h1>To do</h1><p class="lead">Tap a line to open the list.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="xl" data-k="pending">Export in Excel</button></div></div>
+  return `<div class="top"><div><h1>To do</h1><p class="lead">Tap a line to open the list.</p><p class="tdlegend" aria-label="Colours of the lines"><span><i class="al-sw red"></i>Late</span><span><i class="al-sw orange"></i>Soon</span><span><i class="al-sw grey"></i>This month</span><span><i class="al-sw info"></i>For information</span></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="xl" data-k="pending">Export in Excel</button></div></div>
   <div class="grid g3 ovgrid" id="ovgrid" style="align-items:start">${sorted.map(card).join('')}</div>
-  <p class="sub" style="margin:0">Red means late, orange soon, grey this month.</p>`;
+`; /* beta 1.21 (comment of 2/12): the legend is at the top, with the colours themselves */
 }
 
 document.addEventListener('click', e => {
@@ -5193,7 +5239,7 @@ document.addEventListener('click', e => {
 function isPhone() { return window.matchMedia && window.matchMedia('(max-width:899.98px)').matches; }
 /* the phone menu follows the person: Home, the three places of their own work, More.
    The three places come from the main area the Education office gave to the person. Everything else is in More. */
-const MNAV_SET = { Admin: ['pending', 'children', 'reports'], Mgmt: ['pending', 'tasks', 'reports'], Family: ['visits', 'children', 'tasks'], School: ['school', 'children', 'visits'], Counseling: ['counseling', 'children', 'reports'], Sports: ['activities', 'attendance', 'children'], '': ['attendance', 'visits', 'children'] };
+const MNAV_SET = { Admin: ['pending', 'children', 'attendance'], /* beta 1.21 (comment of 2/12): the reports are work of the computer, the registers of the phone */ Mgmt: ['pending', 'tasks', 'reports'], Family: ['visits', 'children', 'tasks'], School: ['school', 'children', 'visits'], Counseling: ['counseling', 'children', 'reports'], Sports: ['activities', 'attendance', 'children'], '': ['attendance', 'visits', 'children'] };
 const MNAV_LAB = { home: 'Home', attendance: 'Attendance', visits: 'Monitoring', children: 'Children', counseling: 'Counselling', reports: 'Reports', pending: 'To do', school: 'Schools', activities: 'Activities', tasks: 'Tasks' };
 function mnavItems(u) { u = u || USER; const k = u && (u.admin || isSite(u)) ? 'Admin' : u && isMgmt(u) ? 'Mgmt' : mainFlag(u); return ['home'].concat(MNAV_SET[k] || MNAV_SET['']); }
 function mobileNav(active, pc) {
@@ -5590,22 +5636,19 @@ function pathSel(q) {
   return { sec, y, a, b, crit, res };
 }
 function pathFlow(q) { const x = pathSel(q); return flowCentre(x.sec, x.a, x.b, x.crit, x.res); }
-function pathRows(q) { const only = q.get('pf') || ''; return pathFlow(q).rows.filter(r => !only || (only === 'in' ? r.startIn : only === 'out' ? r.endIn : !r.s.end)).sort((x, y) => (x.s.a || '').localeCompare(y.s.a || '') || fullName(x.c).localeCompare(fullName(y.c))); }
+/* beta 1.21 (comment of 2/12, the owner agreed): the register keeps the discharges and transfers only; an admission is the date of entry in the file of the child, and the reports count it from there */
+function pathRows(q) { return pathFlow(q).rows.filter(r => r.endIn).sort((x, y) => (y.s.end || '').localeCompare(x.s.end || '') || fullName(x.c).localeCompare(fullName(y.c))); }
 function vPaths(r) {
   const q = r.q, { sec, y, crit, res } = pathSel(q), F = pathFlow(q), only = q.get('pf') || '', M = sec === 'Minsundu';
   const years = ['all']; for (let i = Number(today().slice(0, 4)); i >= 2020; i--) years.push(String(i));
-  const nIn = Object.values(F.inBy).reduce((x, n) => x + n, 0), nOut = Object.values(F.outBy).reduce((x, n) => x + n, 0), nHere = Object.values(F.here).reduce((x, n) => x + n, 0);
   const rows = pathRows(q);
-  const tile = (k, n, l) => `<a href="#" class="tile" data-q="pf=${only === k ? '' : k}" style="${only === k ? 'border-color:var(--ink)' : ''}"><b>${n}</b><span>${l}</span></a>`;
-  return `<div class="top"><div><h1>Admissions, transfers and discharges · ${esc(CENTRE_LABEL[sec])}${crit ? ' · ' + crit : ''}${res ? ' · ' + (res === 'Resident' ? 'residents' : res === 'In transit' ? 'in transit' : 'non-residents') : ''}</h1><p class="lead">${y === 'all' ? 'All years.' : 'Year ' + esc(y) + (y === today().slice(0, 4) ? ', up to today.' : '.')}</p></div>
+  return `<div class="top"><div><h1>Discharges and transfers · ${esc(CENTRE_LABEL[sec])}${crit ? ' · ' + crit : ''}${res ? ' · ' + (res === 'Resident' ? 'residents' : res === 'In transit' ? 'in transit' : 'non-residents') : ''}</h1><p class="lead">${y === 'all' ? 'All years.' : 'Year ' + esc(y) + (y === today().slice(0, 4) ? ', up to today.' : '.')}</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Centre">${CENTRES.map(k => `<a href="#" data-q="ps=${k}&pf=&pk=&pr=" class="${sec === k ? 'on' : ''}">${esc(CENTRE_LABEL[k])}</a>`).join('')}</div>
     ${M ? `<select class="in" data-filter="pk" style="width:auto" aria-label="UCC or Youth">${opt(['UCC', 'Youth'], crit, 'UCC and Youth')}</select><select class="in" data-filter="pr" style="width:auto" aria-label="Resident or not">${opt([{ v: 'Resident', l: 'Residents' }, { v: 'In transit', l: 'In transit' }, { v: 'Non-resident', l: 'Non-residents' }], res, 'Everyone')}</select>` : ''}
     <select class="in" data-filter="py" style="width:auto" aria-label="Year">${opt(years.map(v => ({ v, l: v === 'all' ? 'All years' : v })), y)}</select></div></div>
-  <section class="card">${flowSvg(F, sec)}<p class="sub" style="margin:8px 0 0">A child readmitted counts once for each stay.</p></section>
-  <div class="grid g4">${tile('', F.rows.length, 'Worked with in the period')}${tile('in', nIn, 'Admitted')}${tile('out', nOut, 'Discharged or transferred')}${tile('here', nHere, 'Still at the centre')}</div>
-  <section class="card" style="padding:6px 8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 4px"><h2 style="margin:0">Admissions and discharges register · ${rows.length}</h2><button class="btn sm" data-act="xl" data-k="paths">Export in Excel</button></div>
+  <section class="card" style="padding:6px 8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 4px"><h2 style="margin:0">Files closed or moved · ${rows.length}</h2><button class="btn sm" data-act="xl" data-k="paths">Export in Excel</button></div>
     <div class="tw"><table class="mt"><thead><tr><th>Name</th>${M ? '<th>UCC or Youth</th><th>Resident or not</th>' : ''}<th>Admitted</th><th>From</th><th>Out</th><th>Date</th><th>Reason</th></tr></thead><tbody>${rows.map(x => `<tr><td>${childLink(x.c)}<div class="sub">ID ${esc(x.c.id)} · ${esc(x.c.sex || '?')}</div></td>${M ? `<td>${esc(x.s.sec)}</td><td>${esc(x.c.residence || '')}</td>` : ''}<td>${esc(x.s.a ? (x.s.approx ? x.s.a.slice(0, 4) : fmtDate(x.s.a)) : 'not written')}</td><td>${esc(x.srcLab)}</td><td>${x.s.end ? esc(x.outLab) : `<span class="chip ${STATUS_CHIP[x.c.status] || ''}">${esc(x.c.status)}</span>`}</td><td>${esc(x.s.end ? fmtDate(x.s.b) || 'not written' : '')}</td><td>${esc(reasonLabel(x.s.reason) || x.c.admissionNote || '')}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Nobody.</td></tr>'}</tbody></table></div></section>
-  <p class="sub" style="margin:0">Add a child for a new admission, close the file for a discharge, and use Change status or centre for a transfer.${M ? ' From resident to non-resident is not a discharge. From UCC to Youth is not a transfer.' : ''}</p>`;
+  <p class="sub" style="margin:0">Close the file for a discharge, and use Change status or centre for a transfer. A new admission is a new file in Children.${M ? ' From resident to non-resident is not a discharge. From UCC to Youth is not a transfer.' : ''}</p>`;
 }
 
 /* ---------- absences: a short alert, and a long absence that asks to review the status ---------- */
@@ -6226,6 +6269,8 @@ function referSource(e) {
 /* the icon of a section or a place, inline, for the route line of a referral */
 function refIcon(k) { const p = (typeof PLACE_ICON !== 'undefined' && PLACE_ICON[k]) || SEC_ICON[SEC_KEY[k] || k]; return p ? `<svg class="cyp-icon" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>` : ''; }
 /* a referral as the Referral of the design system (24/11): route, reason with its state, the note as written, who and when, the record behind it, then the actions */
+/* beta 1.21 (comment of 2/12): the people of the section that receives the child act on a referral; the others, the Education office too, see it */
+function referCan(e) { return !!USER && hasFlag(e.to); }
 function referItem(e) {
   const c = child(e.childId), src = referSource(e), cut = t => t.length > 160 ? t.slice(0, 160) + '…' : t, go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go');
   return `<article class="cyp-card cyp-referral refit">
@@ -6235,8 +6280,8 @@ function referItem(e) {
     ${e.note ? `<div class="cyp-note"><p><q>${esc(e.note)}</q></p></div>` : ''}
     <p class="small cyp-referral__meta">${esc(staffName(e.by))}, ${esc(fmtDate(e.date))}</p>
     ${src ? `<div class="cyp-rows"><a class="cyp-row cyp-row--link" href="${src.href}">${src.sec ? secDisc(src.sec) : ''}<span class="cyp-row__text"><b>${esc(src.title)}</b>${src.detail ? `<span>${esc(cut(src.detail))}</span>` : ''}</span>${go}</a></div>` : ''}
-    ${TEAM_KEYS.includes(e.to) ? `<div class="refact"><a class="btn sm" href="#/visit/new?child=${esc(c.id)}&t=${esc(e.to)}">Record a visit</a><span class="sub">Plan for</span>${[0, 1, 2].map(i => { const m = addMonths(thisMonth(), i), inp = plans().some(p => String(p.childId) === String(c.id) && p.month === m && planTeam(p) === e.to); return inp ? `<span class="chip c-green">${esc(fmtMonth(m))} ✓</span>` : `<button type="button" class="btn sm" data-pact="plan" data-id="${esc(c.id)}" data-m="${m}" data-team="${esc(e.to)}">${esc(fmtMonth(m))}</button>`; }).join('')}</div>` : ''}
-    <form data-form="referdone" class="refdone"><input type="hidden" name="id" value="${esc(e.id)}"><input class="in" name="note" placeholder="What was done" aria-label="What was done" required><button class="btn sm pri">Done</button></form></article>`;
+    ${!referCan(e) ? `<p class="small refro">${esc(referLabel(e.to))} writes what was done.</p>` : ''}${referCan(e) && TEAM_KEYS.includes(e.to) ? `<div class="refact"><a class="btn sm" href="#/visit/new?child=${esc(c.id)}&t=${esc(e.to)}">Record a visit</a><span class="sub">Plan for</span>${[0, 1, 2].map(i => { const m = addMonths(thisMonth(), i), inp = plans().some(p => String(p.childId) === String(c.id) && p.month === m && planTeam(p) === e.to); return inp ? `<span class="chip c-green">${esc(fmtMonth(m))} ✓</span>` : `<button type="button" class="btn sm" data-pact="plan" data-id="${esc(c.id)}" data-m="${m}" data-team="${esc(e.to)}">${esc(fmtMonth(m))}</button>`; }).join('')}</div>` : ''}
+    ${referCan(e) ? `<form data-form="referdone" class="refdone"><input type="hidden" name="id" value="${esc(e.id)}"><input class="in" name="note" placeholder="What was done" aria-label="What was done" required><button class="btn sm pri">Done</button></form>` : ''}</article>`;
 }
 /* what the colleagues asked of a section: shown where that section works (Monitoring, Activities) */
 function referFor(team, centre) { return referOpen().filter(e => (TEAM_KEYS.includes(team) || team === 'Sports' ? e.to === team : team === 'Others' ? e.to !== 'Family' && e.to !== 'School' : true) && (!centre || centre === 'all' || centreOf(child(e.childId)) === centre)); }
@@ -6271,7 +6316,7 @@ function vReferrals(r) {
   const open = referOpen(to), done = S.events.filter(e => e.type === 'Referral' && referClosed(e.id) && (!to || e.to === to) && child(e.childId)).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 30);
   return `<div class="top"><div><h1>Referrals between sections</h1><p class="lead">One section asks another to follow a child.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="in" data-filter="to" style="width:auto" aria-label="Referred to">${opt([{ v: 'all', l: 'To every section' }].concat(REFER_TO.map(([v, l]) => ({ v, l: 'To ' + l }))), to || 'all')}</select><button class="btn sm" data-act="xl" data-k="referrals">Export in Excel</button><a class="btn pri" href="#/referrals/new">Refer a child</a></div></div>
-  <section class="card refcard"><h2>Open · ${open.length}</h2><p class="sub" style="margin:2px 0 6px">Write what was done, then tap Done.</p>${open.length ? open.map(referItem).join('') : '<p class="empty">No open referral.</p>'}</section>
+  <section class="card refcard"><h2>Open · ${open.length}</h2>${open.some(referCan) ? '<p class="sub" style="margin:2px 0 6px">Write what was done, then tap Done.</p>' : ''}${open.length ? open.map(referItem).join('') : '<p class="empty">No open referral.</p>'}</section>
   <section class="card"><h2>Done · ${done.length}</h2>${done.length ? done.map(e => { const c = child(e.childId), cl = referClosed(e.id); return `<div class="it"><div class="w"><b>${childLink(c)}</b><span>${esc(referLabel(e.from) || 'A section')} → ${esc(referLabel(e.to))}: ${esc(e.reason || '')} · ${esc(fmtDate(e.date))}</span><span>Done ${esc(fmtDate(cl.date))} by ${esc(staffName(cl.by))}: ${esc(cl.note || '')}</span></div></div>`; }).join('') : '<p class="empty">Nothing yet.</p>'}</section>`;
 }
 
@@ -6435,7 +6480,7 @@ function promotedIn(y) { const all = [], ok = []; for (const c of S.children) { 
 
 /* ---------- saving ---------- */
 FORMS.refer = function (o) { const c = child(o.id); if (!c) return toast('Choose a child', 'no'); if (!o.referTo) return toast('Choose the section', 'no'); referAdd(c.id, o.from, o.referTo, o.referWhy, o.referNote, o.date); save(); toast('Referred to ' + referLabel(o.referTo), 'ok'); go('#/child/' + c.id); };
-FORMS.referdone = function (o) { const e = S.events.find(x => x.id === o.id); if (!e || referClosed(e.id)) return render(); S.events.push({ id: uid('e'), childId: String(e.childId), type: 'Referral closed', ref: e.id, date: today(), note: (o.note || '').trim(), by: USER.id }); save(); toast('Referral closed', 'ok'); render(); };
+FORMS.referdone = function (o) { const e = S.events.find(x => x.id === o.id); if (!e || referClosed(e.id)) return render(); if (!referCan(e)) { toast('Only ' + referLabel(e.to) + ' closes this referral', 'no'); return render(); } S.events.push({ id: uid('e'), childId: String(e.childId), type: 'Referral closed', ref: e.id, date: today(), note: (o.note || '').trim(), by: USER.id }); save(); toast('Referral closed', 'ok'); render(); };
 FORMS.term = function (o) {
   const c = child(o.id), y = Number(o.y), t = Number(o.t); if (!c || !y || ![1, 2, 3].includes(t)) return toast('Write the year and the term', 'no');
   const subjects = []; for (let i = 0; i < 10; i++) { const s = (o['ms' + i] || '').trim(); if (s) subjects.push({ s, t1: (o['m1' + i] || '').trim(), t2: (o['m2' + i] || '').trim(), e: (o['me' + i] || '').trim(), g: (o['mg' + i] || '').trim() }); }
@@ -6865,7 +6910,7 @@ function taskForm(r) {
     <p class="sub" style="margin:0 0 6px">Everyone in a team sees the task, and one Done closes it for all.</p>
     <div class="checks tchecks tteams">${TASK_TEAMS.map(([k, l]) => `<label><input type="checkbox" name="teams" value="${k}"${has(t && t.teams, k)}><span><b>${esc(l)}</b><small>${esc(taskTeamPeople(k) || 'Nobody yet')}</small></span></label>`).join('')}</div>
     <h3 class="tlab">People</h3>
-    <div class="checks tchecks">${people.map(s => `<label><input type="checkbox" name="staff" value="${esc(s.id)}"${has(t && t.staff, s.id)}>${esc(s.name)}</label>`).join('')}</div>
+    ${pickList('staff', people.map(s => ({ v: s.id, l: s.name, on: !!has(t && t.staff, s.id) })), 'Choose people')}
     <div class="fs two" style="margin-top:14px">${field('To do by', 'due', t ? t.due : '', 'date', { attrs: t ? '' : ' min="' + today() + '"' })}
       ${field('Repeat', 'repeat', t ? t.repeat : '', 'select', { options: opt(TASK_REPEAT.map(([v, l]) => ({ v, l })), t ? t.repeat : '') })}
       ${childPick('child', c ? c.id : '', 'About a child (not needed)')}</div>
@@ -8277,19 +8322,20 @@ function tdCentres() {
 function vToday(r) {
   const more = cls => `<a class="btn ${cls}" href="#/home?all=1">See everything</a>`;
   if (seesOverview()) {
-    const t = today(), regs = officeRegs(t), W = officeWeek(), queue = officeQueue(), late = W.open.filter(taskLate).length, wait = S.visits.filter(v => visitState(v) === 'wait').length;
+    const t = today(), regs = officeRegs(t), W = officeWeek(), queue = officeQueue(), urgent = Math.min(5, queue.filter(x => x.lvl === 'red').length), /* beta 1.21 (comment of 2/12): the most urgent lines, five at most, then the way to all */ late = W.open.filter(taskLate).length, wait = visitsToCheck('all', 'all').filter(v => visitState(v) === 'wait').length; /* beta 1.21 (comment of 2/12): the tile counts and opens the visits of every section, as the line of the To do */
     /* beta 1.19 (comment of 2/12): the first number is the children active or semi-active; the reintegrated ones in follow-up are its note */
     const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span>${statGo()}</a>`;
     return `<div class="top otop tdtop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1 class="keyh">${USER.admin || isSite() ? secDisc('Education office') + 'Education office' : secDisc('Administration') + 'Overview'}</h1></div>${more('sm tdsee')}</div>
     <div class="tdtiles" id="tdtiles">
       ${tile('Active children', S.children.filter(isCurrent).length.toLocaleString('en-GB'), S.children.filter(c => c.status === 'Follow-up').length.toLocaleString('en-GB') + ' in follow-up', '#/children?status=current')}
       ${tile('Present today', regs.reduce((s, x) => s + x.present, 0).toLocaleString('en-GB'), regs.filter(x => x.marked).length + ' of ' + regs.length + ' registers', '#/attendance')}
-      ${tile('To validate', String(wait), wait === 1 ? 'Visit' : 'Visits', '#/visits?vtab=check')}
+      ${tile('To validate', String(wait), wait === 1 ? 'Visit' : 'Visits', '#/visits?vt=all&vtab=check')}
       ${tile('Tasks open', String(W.open.length), late ? late + ' late' : 'None late', '#/tasks?v=all')}
     </div>
     <section class="card ocard" id="tdcentres"><h2>Centres today</h2><div class="cyp-rows">${tdCentres().join('')}</div></section>
-    <section class="card ocard" id="tdqueue">${tdHead('Waiting for a decision', queue.length, 1, 'Nothing open')}
-      ${queue.length ? `<div class="cyp-rows oqlist">${queue.slice(0, 1).map(x => tdLine(x, 1)).join('')}</div>` : '<p class="onone">Nothing is late in any section.</p>'}</section>
+    <section class="card ocard" id="tdqueue">${tdHead('Most urgent', urgent, urgent, 'Nothing open')}
+      ${queue.length ? `<div class="cyp-rows oqlist">${(urgent ? queue.filter(x => x.lvl === 'red').slice(0, 5) : queue.slice(0, 1)).map(x => tdLine(x, 1)).join('')}</div>` : '<p class="onone">Nothing is late in any section.</p>'}
+      <a class="btn tdall" href="#/pending">Open all the to dos · ${queue.length}</a></section>
 `; /* beta 1.17: "Give a task" is the first button of Tasks, one tap away on the tile "Tasks open"; its room on the Home goes to the centres of today */
   }
   const R = tdRegs(), regs = R.rows, writes = tdWrites(), lines = tdMine().concat(tdUrgent().map(x => tdLine(x))), shown = tdShown(regs.length + writes.length);
