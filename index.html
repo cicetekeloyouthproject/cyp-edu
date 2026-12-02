@@ -1927,6 +1927,41 @@ a.cyp-stat:active{background:var(--surface-soft)}
 .pfold > summary .pft{flex:0 1 auto}.pfold > summary .pfn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (min-width:900px){.onlyph{display:none!important}} /* on the computer Sign out is in the blue bar */
 
+/* ===== beta 1.19 (2/12, two comments) ===== */
+/* Change: a tinted button with the choice of now and an arrow that turns when the panel is open */
+.attmorebtn{display:inline-flex;align-items:center;gap:var(--space-1);max-width:62vw;background:color-mix(in srgb,var(--blue) 10%,var(--surface));border-color:var(--blue);color:var(--blue);font-weight:700}
+.attmorebtn .amcur{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attmorebtn .cyp-icon{width:16px;height:16px;flex:none;transition:transform var(--motion-state) var(--ease-standard,ease)}
+.attmorebtn[aria-expanded=true] .cyp-icon{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.attmorebtn .cyp-icon{transition:none}}
+/* the phone: the initials of the person in the blue bar open the name and Sign out */
+.hdme{position:relative;flex:none}.hdme > summary{list-style:none;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:transparent}
+.hdme > summary::-webkit-details-marker{display:none}
+.hdme > summary.av{width:44px;height:44px;background:transparent;position:relative}
+.hdme > summary.av::after{content:attr(data-i);position:absolute;inset:6px;border-radius:50%;background:var(--surface);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px}
+.hdme > summary:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:50%}
+.hdmein{position:absolute;right:0;top:calc(100% + 6px);z-index:70;display:grid;gap:var(--space-2);min-width:240px;max-width:calc(100vw - 24px);padding:var(--space-4);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-control);box-shadow:0 8px 24px rgba(10,42,92,.18)}
+.hdmein b{font:var(--type-body-strong) var(--font-text)}.hdmein small{font:var(--type-small) var(--font-text);color:var(--ink-muted)}
+.hdmein .btn{justify-content:center}
+/* sign-in: the last person of this device first */
+.loginlast .lastile{width:100%;max-width:420px}.loginlast > .btn{min-width:200px}
+/* Children on the phone: Export in Excel at the end of the filters */
+.filters.fold.open > .cxl{display:inline-flex;justify-self:start;gap:var(--space-1)}
+/* Interactive report: what each part does before its figures */
+.st-what{margin:0;font:var(--type-body) var(--font-text);color:var(--ink);max-width:var(--content-narrow)}
+.st-whos .st-who{align-items:center}.st-who .cyp-row__text > span{white-space:normal}
+.st-who{align-items:flex-start}.st-who > .cyp-disc,.st-who > .cyp-go{margin-top:2px}
+.st-who .cyp-row__text > span.st-whofig{font:var(--type-body-strong) var(--font-text);color:var(--blue);margin:2px 0}
+@media (max-width:899.98px){
+  .cyp-donut:not(.cyp-doc *, .cyp-page *) svg{width:168px;height:168px}
+  /* the chapters keep their names on the phone, in one row each that slides sideways */
+  .st-nav2 .st-navg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .st-nav2 .st-navg::-webkit-scrollbar{display:none}
+  .st-nav2 .st-navl{flex-basis:auto;min-width:auto;white-space:nowrap;position:sticky;left:0;z-index:1;background:var(--blue);padding-top:0}
+  .cyp-nav--chapters.st-nav2 .cyp-nav__name{display:inline}
+  .st-nav2 .st-navg{padding:var(--space-2) 0}
+}
+
 
 </style>
 </head>
@@ -1941,7 +1976,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.18';
+const VERSION = 'beta 1.19';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2015,6 +2050,7 @@ function toast(msg, kind) { if (kind === 'ok') vib([90, 70, 90]); else if (kind 
 const IS_DEMO = typeof DEMO_STATE !== 'undefined';
 const DB_NAME = IS_DEMO ? 'cicetekelo-records-demo' : 'cicetekelo-records', DB_STORE = 'kv';
 const USER_KEY = IS_DEMO ? 'cyp-demo-user' : 'cyp-user';
+const LAST_KEY = IS_DEMO ? 'cyp-demo-last' : 'cyp-last'; /* the last person who entered on this device (comment of 2/12): the sign-in page shows that person first */
 /* Demo: the invented data was made for DEMO_BASE; every date moves forward so that the demo always looks current. */
 function demoState() {
   const st = JSON.parse(JSON.stringify(DEMO_STATE));
@@ -2754,6 +2790,7 @@ function shell(active, body) {
       <span class="chip c-orange hidem">${VERSION}</span>
       <a href="#/more" class="av" title="${esc(USER.name)}" style="text-decoration:none">${esc(initials(USER.name))}</a><span class="nm">${esc(USER.name)}</span>
       <button class="btn sm hidem" data-act="logout">Sign out</button>
+      <details class="hdme onlyph"><summary class="av" data-i="${esc(initials(USER.name))}" aria-label="${esc(USER.name)}, sign out"></summary><div class="hdmein"><b>${esc(USER.name)}</b>${staffAreas(USER).length ? `<small>${esc(areasText(USER))}</small>` : ''}<button class="btn pri" data-act="logout">${dsIcon('signout')}Sign out</button></div></details>
     </div>
   </header>
   <nav class="nav" aria-label="Main">${nav}</nav>
@@ -2780,7 +2817,14 @@ function monthPicker(m, key) {
 function vLogin() {
   if (IS_WEB && !IS_DEMO && !S.children.length && !activeStaff().length) return vConnect();
   if (UI.pinFor && S.staff.find(x => x.id === UI.pinFor)) return vPin();
-  const st = activeStaff();
+  const st = activeStaff(), last = UI.loginAll ? null : st.find(x => x.id === lsGet(LAST_KEY));
+  if (last) return `<div class="login loginlast">
+    ${brandMark()}
+    ${IS_DEMO ? '<div class="demobar" style="border-radius:8px">Demo version with invented children.</div>' : ''}
+    <div><h1>Is this you?</h1><p class="lead">CYP EDU ${VERSION} · the last person who used this ${isPhone() ? 'phone' : 'computer'}.</p></div>
+    <button class="stile lastile" data-act="login" data-id="${esc(last.id)}"><span class="av">${esc(initials(last.name))}</span>${esc(last.name)}<small>${esc(staffAreas(last).length > 1 ? areasText(last) : (last.role || areasText(last)))}</small></button>
+    <button class="btn" data-act="loginall">Someone else</button>
+  </div>`;
   return `<div class="login">
     ${brandMark()}
     ${IS_DEMO ? '<div class="demobar" style="border-radius:8px">Demo version with invented children. Choose any name to try it, then tap "Start the guided tour" at the top of the page.</div>' : ''}
@@ -2943,6 +2987,7 @@ function vChildren(r) {
     ${sel('who', opt(S.staff.map(s => ({ v: s.id, l: s.name })), q.get('who'), 'Anyone'), '', 'Followed by')}
     ${sel('grp', opt(GROUPS.map(([k, l]) => ({ v: k, l })), q.get('grp'), 'All children'), '', 'Group')}
     ${sel('issue', opt(Object.entries(ISSUES).map(([k, l]) => ({ v: k, l })), q.get('issue'), 'Any'), '', 'Missing information')}
+    ${ph ? `<button class="btn cxl" data-act="exportlist">${dsIcon('excel')}Export in Excel</button>` : ''}
   </div>
   <div class="card csort"><label class="f">Age<select class="in" data-filter="age">${opt(AGE_BANDS.map(x => ({ v: x[0], l: x[1] })), q.get('age'), 'All ages')}</select></label><label class="f">Sort by<select class="in" data-filter="cs">${opt(CHILD_SORTS.map(x => ({ v: x[0], l: x[1] })), /^(sex|res)/.test(q.get('cs') || '') ? '' : q.get('cs') || 'name')}</select></label>${catSelect(q, 'cwide')}${childFiltersOn(q) ? '<a class="btn" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=&cat=">Clear filters and order</a>' : ''}</div>
   ${ph ? '' : recordsPanel()}
@@ -3310,7 +3355,8 @@ function dayBar(d, param) {
 }
 /* the door to what a phone does not show at once on a register: other registers, another day, the other views.
    The panel closes when the page or one of its choices changes: the choice is made, the person looks at the result. A page calls this before it draws the panel */
-function attMoreBtn() { if (UI.attMore && UI.attMoreAt !== location.hash) UI.attMore = false; return `<button type="button" class="btn sm attmorebtn" data-mact="attmore" aria-expanded="${UI.attMore ? 'true' : 'false'}" aria-controls="attmore">${UI.attMore ? 'Close' : 'Change'}</button>`; }
+function attMoreBtn(cur) { if (UI.attMore && UI.attMoreAt !== location.hash) UI.attMore = false; /* beta 1.19 (comment of 2/12): a filled button with the choice of now and an arrow */
+  return `<button type="button" class="btn sm attmorebtn" data-mact="attmore" aria-expanded="${UI.attMore ? 'true' : 'false'}" aria-controls="attmore">${UI.attMore ? 'Close' : cur ? `<span class="amcur">${esc(cur)}</span>` : 'Change'}${dsIcon('down')}</button>`; }
 function vAttendance(r) {
   const q = r.q, centre = q.get('c') || defCentre();
   if (centre === 'Luigi') return vLuigiAtt(r);
@@ -3395,7 +3441,7 @@ function vReports(r) {
   } else body = abaScope(aba, () => reportTable(def, p === 'M' ? m : rg.a.slice(0, 7) + '~' + rg.b.slice(0, 7)));
   /* a phone (beta 1.15): the title, the month, then the report. The other sections and periods open from "Change" */
   const ph = isPhone();
-  return `${ph ? `<div class="top attop"><div><h1>Reports</h1></div>${attMoreBtn()}</div>
+  return `${ph ? `<div class="top attop"><div><h1>Reports</h1></div>${attMoreBtn((REPORTS[k].short || REPORTS[k].label) + (k === 'Table6' ? '' : ' · ' + ((PERIODS.find(x => x[0] === p) || [0, p])[1])))}</div>
   <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another section</p>${repSecSeg(k)}${k === 'Table6' ? '' : `<p class="sec" style="margin:0">Another period</p>${periodSeg(p)}`}</div></div>
   ${monthPicker(m)}` : `<div class="top"><div><h1>Reports</h1><p class="lead">Choose the section and the month.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${k === 'Table6' ? '' : periodSeg(p)}${monthPicker(m)}</div></div>
   ${repSecSeg(k)}`}
@@ -3810,8 +3856,9 @@ document.addEventListener('click', e => {
   if (act === 'guest') { guestIn(); return; }
   if (act === 'login' && needPin()) { UI.pinFor = b.dataset.id; UI.pinErr = ''; render(); const pi = $('#pinin'); if (pi) pi.focus(); return; }
   if (act === 'pinback') { UI.pinFor = null; render(); return; }
-  if (act === 'login') { guestOut(); const s = S.staff.find(x => x.id === b.dataset.id); USER = s; lsSet(USER_KEY, s.id); if (!location.hash) location.hash = '#/home'; render(); }
-  else if (act === 'logout') { guestOut(); USER = null; UI.pinFor = null; lsSet(USER_KEY, null); try { sessionStorage.removeItem('cyp-ok'); } catch (e) {} render(); }
+  if (act === 'login') { guestOut(); const s = S.staff.find(x => x.id === b.dataset.id); USER = s; lsSet(USER_KEY, s.id); lsSet(LAST_KEY, s.id); UI.loginAll = false; if (!location.hash) location.hash = '#/home'; render(); }
+  else if (act === 'loginall') { UI.loginAll = true; render(); }
+  else if (act === 'logout') { guestOut(); USER = null; UI.pinFor = null; UI.loginAll = true; /* after Sign out the next person chooses from the whole list; when the app opens again it shows the last person first */ lsSet(USER_KEY, null); try { sessionStorage.removeItem('cyp-ok'); } catch (e) {} render(); }
   else if (act === 'att') { const d = b.dataset.d; S.attendance[d] = S.attendance[d] || {}; touchAtt(d, b.dataset.id); if (S.attendance[d][b.dataset.id] === b.dataset.v) delete S.attendance[d][b.dataset.id]; else S.attendance[d][b.dataset.id] = b.dataset.v; save(); render(); }
   else if (act === 'allpresent') { const d = b.dataset.d, g = b.dataset.g; if (!confirm('Mark as present everyone who is not marked yet for ' + fmtDate(d) + '? You can still change each child afterwards.')) return; S.attendance[d] = S.attendance[d] || {}; for (const c of S.children) { const k = attKey(c, b.dataset.c || 'Minsundu'); if (isCurrent(c) && attIn(c, b.dataset.c || 'Minsundu', g) && S.attendance[d][k] == null) { S.attendance[d][k] = 'P'; touchAtt(d, k); } } save(); render(); }
   else if (attQuickAct(act, b)) return;
@@ -6659,7 +6706,7 @@ function checkHtml(team, centre) {
   const item = v => { const c = child(v.childId), st = visitState(v), ph = visitPhotos(v);
     return `<div class="chk"><div class="w"><b>${childLink(c)}</b> ${centreChip(c)} ${visitChip(v)}<div class="sub">${esc(fmtDate(v.date))} · ${esc(teamLabel(visitTeam(v)))} · ${esc(v.purpose || '')} · ${esc(staffName(v.by))}${v.successful === 'No' ? ' · nobody found' : ''}${v.metWith ? ' · met ' + esc(v.metWith) : ''}${v.place ? ' · ' + esc(v.place) : ''}</div>${v.findings ? `<div>${esc(v.findings.slice(0, 200))}${v.findings.length > 200 ? '…' : ''}</div>` : ''}${v.action ? `<div class="sub">Action: ${esc(v.action)}</div>` : ''}</div>
       <div class="chka">${ph.length ? `<button class="btn sm" data-dact="open" data-id="${esc(ph[ph.length - 1])}" data-name="Visit ${esc(fullName(c))} ${esc(v.date)}">See the photo</button>` : '<span class="chip c-orange">No photo</span>'}<a class="btn sm pri" href="#/visitrep/${esc(v.id)}">Open the report</a>${visitCanValidate(v) && st === 'wait' ? `<button class="btn sm" data-dact="valid" data-id="${esc(v.id)}">Validate</button><input class="in" name="note" placeholder="What is missing" aria-label="What is missing"><button class="btn sm" data-dact="back" data-id="${esc(v.id)}">Send back</button>` : ''}${st === 'back' && visitCanValidate(v) ? `<button class="btn sm" data-dact="valid" data-id="${esc(v.id)}">Validate</button>` : ''}</div></div>`; };
-  return `<section class="card" id="checkbox"><h2>${USER.admin ? 'Visits to validate · ' + wait.length : back.length ? 'Sent back · ' + back.length : 'Waiting for the Education office · ' + wait.length}</h2><p class="sub" style="margin:2px 0 6px">The reports count the visits validated by the Education office. Visits written by the Education office and visits before ${esc(fmtDate(VALID_FROM))} count as they are.</p>${list.length ? list.map(item).join('') : '<p class="empty">Nothing to validate.</p>'}</section>`;
+  return `<section class="card" id="checkbox"><h2>${USER.admin ? 'Visits to validate · ' + wait.length : back.length ? 'Sent back · ' + back.length : 'Waiting for the Education office · ' + wait.length}</h2><p class="sub" style="margin:2px 0 6px">The reports count the visits validated by the Education office.</p>${list.length ? list.map(item).join('') : '<p class="empty">Nothing to validate.</p>'}</section>`;
 }
 
 /* ---------- the report of one visit on a full page: what the supervisor reads before validating ---------- */
@@ -8013,7 +8060,7 @@ function dsNavSlide() {
     on.style.setProperty('--nav-dx', Math.round(map[was].x - map[href].x) + 'px'); on.style.setProperty('--nav-sx', (map[was].w / map[href].w).toFixed(3)); on.classList.add('nav-slide'); }
   requestAnimationFrame(() => { const m = {}; for (const sel of ['.nav', '.mnav']) { m[sel] = {}; document.querySelectorAll(sel + ' a').forEach(a => { const b = a.getBoundingClientRect(); if (b.width) m[sel][a.getAttribute('href')] = { x: b.left, w: b.width }; }); } UI.navMap = m; });
 }
-function dsAfter() { try { dsChoice(); dsOnePrimary(); dsTools(); dsEnter(); dsNavSlide(); } catch (e) { console.error(e); } }
+function dsAfter() { try { dsChoice(); dsOnePrimary(); dsTools(); dsEnter(); dsNavSlide(); if (typeof stNavShow === 'function') stNavShow(); } catch (e) { console.error(e); } }
 
 /* the photo of a child, or the initials, at the start of a row: the cyp-avatar of the system (48px circle) */
 function dsAvatar(c) { const p = photoOf(c); return '<span class="cyp-avatar" aria-hidden="true">' + (p ? '<img class="cph" data-name="' + esc(fullName(c)) + '" src="' + p + '" alt="">' : esc(initials(fullName(c)))) + '</span>'; }
@@ -8218,10 +8265,11 @@ function vToday(r) {
   const more = cls => `<a class="btn ${cls}" href="#/home?all=1">See everything</a>`;
   if (seesOverview()) {
     const t = today(), regs = officeRegs(t), W = officeWeek(), queue = officeQueue(), late = W.open.filter(taskLate).length, wait = S.visits.filter(v => visitState(v) === 'wait').length;
+    /* beta 1.19 (comment of 2/12): the first number is the children active or semi-active; the reintegrated ones in follow-up are its note */
     const tile = (label, fig, note, href) => `<a class="cyp-stat otile" href="${href}"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(fig)}</span><span class="cyp-stat__note">${esc(note)}</span>${statGo()}</a>`;
     return `<div class="top otop tdtop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1 class="keyh">${USER.admin || isSite() ? secDisc('Education office') + 'Education office' : secDisc('Administration') + 'Overview'}</h1></div>${more('sm tdsee')}</div>
     <div class="tdtiles" id="tdtiles">
-      ${tile('Open files', S.children.filter(c => c.status !== 'Closed').length.toLocaleString('en-GB'), 'Children', '#/children')}
+      ${tile('Active children', S.children.filter(isCurrent).length.toLocaleString('en-GB'), S.children.filter(c => c.status === 'Follow-up').length.toLocaleString('en-GB') + ' in follow-up', '#/children?status=current')}
       ${tile('Present today', regs.reduce((s, x) => s + x.present, 0).toLocaleString('en-GB'), regs.filter(x => x.marked).length + ' of ' + regs.length + ' registers', '#/attendance')}
       ${tile('To validate', String(wait), wait === 1 ? 'Visit' : 'Visits', '#/visits?vtab=check')}
       ${tile('Tasks open', String(W.open.length), late ? late + ' late' : 'None late', '#/tasks?v=all')}
@@ -8303,6 +8351,17 @@ function stPages(D) {
 /* ---------- the year (the owner's comment of 25/11): first what CYP reports every year (the annual report of APJ23, 2025),
    then some indicators of the new logframe, then the chapters of the month read from the records ----------
    Figures of the annual report 2025 are shown beside, as they were printed. */
+/* beta 1.19 (comment of 2/12): the report says what CYP is and what each part does before its figures. From the CYP leaflet of the project */
+const ST_WHAT = {
+  cyp: 'The Cicetekelo Youth Project of the Association Pope John XXIII started in Ndola in 1997. It works with girls and boys from 9 to 22 years who live or work on the street, and with other vulnerable children of Ndola.',
+  luigi: 'Luigi meets the children who live or work on the street, at the drop-in centre and in the streets of Ndola by day and by night.',
+  minsundu: 'Minsundu is the residential centre. Children taken from the street or sent by Luigi live in the UCC section, youth up to grade 12 in the Youth section.',
+  cschool: 'Nkwazi Centre works on prevention. Its community school prepares vulnerable children for the government schools.',
+  family: 'The Family Section visits the families at home and follows the children who went back to their families.',
+  school: 'The School Section pays school fees, books and uniforms and visits the pupils at their schools.',
+  counsel: 'Counselling meets the children alone, in groups and with their families.',
+  sports: 'The Sports Section coaches children and youth in football, netball and other games.'
+};
 const ST_AR2025 = { luigi: 320, nkwazi: 144, minsundu: 128, family: 145, school: 197 };
 function stOpenIn(c, a, b) { return inCareOn(c, a) || inRange(c.entryDate, a, b) || S.moves.some(x => x.type === 'reopened' && String(x.childId) === String(c.id) && inRange(x.date, a, b)); }
 function stYear(y) {
@@ -8340,24 +8399,44 @@ function stYearPages(Y, month) {
   const yr = 'in ' + Y.y, C4 = ['navy', 'sky', 'luigi', 'nkwazi'], L = Y.luigi, Sc = Y.school, M = Y.mins, LF = Y.lf;
   const draft = '<span class="cyp-tag cyp-tag--warn">Draft</span>';
   return [
-    { k: 'luigi', nav: 'Luigi', title: 'Luigi Drop-in Centre ' + yr, html: `<div class="cyp-tiles st-narrow st-one">${tile('Children worked with', L.all, 'Each child counted once · months with records: ' + L.months)}</div>
+    { k: 'luigi', nav: 'Luigi', title: 'Luigi Drop-in Centre ' + yr, html: `<p class="st-what">${esc(ST_WHAT.luigi)}</p><div class="cyp-tiles st-narrow st-one">${tile('Children worked with', L.all, 'Each child counted once · months with records: ' + L.months)}</div>
         ${donut('Where the children were met', [['Drop-in centre', L.parts[0]], ['Night outreach only', L.parts[1]], ['Day outreach only', L.parts[2]], ['Other organisations and transfers', L.parts[3]]], C4)}${was('luigi')}<div><a class="cyp-btn" href="#/reports?s=Luigi&p=Y&m=${month}">Open the Luigi report of the year</a></div>` },
-    { k: 'cschool', nav: 'Community school', title: 'Nkwazi community school ' + yr, html: `<div class="cyp-tiles st-narrow st-one">${tile('Pupils', Sc.all.n, 'With a file open during the year')}</div>
+    { k: 'cschool', nav: 'Community school', title: 'Nkwazi community school ' + yr, html: `<p class="st-what">${esc(ST_WHAT.cschool)}</p><div class="cyp-tiles st-narrow st-one">${tile('Pupils', Sc.all.n, 'With a file open during the year')}</div>
         ${donut('The pupils', [['Boys of Nkwazi Centre', Sc.nb], ['Girls of Nkwazi Centre', Sc.ng], ['Children of Minsundu', Sc.mi]], ['navy', 'sky', 'minsundu'])}${was('nkwazi')}` },
-    { k: 'minsundu', nav: 'Minsundu', title: 'Minsundu Centre ' + yr, html: `<div class="cyp-tiles">${tile('Children worked with', M.worked.n, 'UCC and Youth, each child once')}${tile('Residents on 1 January', M.start, 'In care at the start of the year')}${tile('Non-residents', M.non, 'Worked with during the year')}</div>
+    { k: 'minsundu', nav: 'Minsundu', title: 'Minsundu Centre ' + yr, html: `<p class="st-what">${esc(ST_WHAT.minsundu)}</p><div class="cyp-tiles">${tile('Children worked with', M.worked.n, 'UCC and Youth, each child once')}${tile('Residents on 1 January', M.start, 'In care at the start of the year')}${tile('Non-residents', M.non, 'Worked with during the year')}</div>
         <div class="cyp-tiles">${tile('New admissions', M.nw, 'During the year')}${tile('Files closed', M.out, 'Discharged, transferred or returned')}${tile('Reintegrated', M.rein, 'Back with the family')}${tile('Residents at the end', M.end, Y.b < Y.y + '-12-31' ? 'On ' + dxDate(Y.b) : 'On 31 December')}</div><p class="st-lead">Residents and non-residents as written in the file today.</p>${was('minsundu')}` },
-    { k: 'famsch', nav: 'Family and School', title: 'Family and School Sections ' + yr, html: `<div class="cyp-tiles">${tile('Family Section', Y.family.n, 'Children worked with (FML 1) · annual report 2025: ' + n(ST_AR2025.family))}${tile('School Section', Y.schoolSec.n, 'Children worked with (SCH 1) · annual report 2025: ' + n(ST_AR2025.school))}</div>
+    { k: 'famsch', nav: 'Family and School', title: 'Family and School Sections ' + yr, html: `<p class="st-what">${esc(ST_WHAT.family)} ${esc(ST_WHAT.school)}</p><div class="cyp-tiles">${tile('Family Section', Y.family.n, 'Children worked with (FML 1) · annual report 2025: ' + n(ST_AR2025.family))}${tile('School Section', Y.schoolSec.n, 'Children worked with (SCH 1) · annual report 2025: ' + n(ST_AR2025.school))}</div>
         <p class="st-lead">The first row of each section report, counted on the whole year. Counted from the records in CYP EDU; what was not recorded in the app is missing.</p>` },
     { k: 'logframe', nav: 'Logframe', title: 'Indicators of the new logframe ' + yr, html: `<p class="st-lead">Logframe v0.6 ${draft}: the indicators the records can already give.</p><div class="cyp-tiles">${tile('R.1 Children supported', LF.reach.n, 'Girls ' + LF.reach.f + ', boys ' + LF.reach.m + ' · present, met, visited or counselled')}${tile('OP1.3.1 Reintegrated', LF.rein.n, 'Reintegration date in the year')}</div>
         <div class="cyp-tiles">${tile('SO1.2 Promoted', LF.pr.all.length ? pct(LF.pr.ok.length, LF.pr.all.length) : 0, LF.pr.all.length ? '% of ' + LF.pr.all.length + ' pupils with an end-of-year result' : 'No end-of-year result written yet')}${tile('OP1.6.1 In coached sport', LF.sport.n, 'Enrolled or present in Activities')}</div>${seesOverview() ? '<div><a class="cyp-btn" href="#/logframe">Open the logframe</a></div>' : ''}` },
   ];
+}
+/* the first chapter of the year: what CYP is, how many children it reached, then each centre and section with what it does and its figure */
+function stOverview(Y, D, href) {
+  const n = v => (Number(v) || 0).toLocaleString('en-GB'), go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go'), cs = counselStats(Y.a, Y.b).all;
+  const tile = (label, fig, note) => `<div class="cyp-stat"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${stNum(fig)}</span><span class="cyp-stat__note">${esc(note)}</span></div>`;
+  const row = (disc, name, what, fig, unit, link) => { const inner = `${disc}<span class="cyp-row__text"><b>${esc(name)}</b><span class="st-whofig">${stNum(fig)} ${esc(unit)}</span><span>${esc(what)}</span></span>${link ? go : ''}`; return link ? `<a class="cyp-row cyp-row--link st-who" href="${link}">${inner}</a>` : `<div class="cyp-row st-who">${inner}</div>`; };
+  const pd = k => typeof placeDisc === 'function' ? placeDisc(k) : '';
+  return { k: 'cyp', nav: 'CYP', title: 'Cicetekelo Youth Project in ' + Y.y, html: `<p class="st-what">${esc(ST_WHAT.cyp)}</p>
+    <div class="cyp-tiles">${tile('Children reached in ' + Y.y, Y.lf.reach.n, 'Girls ' + n(Y.lf.reach.f) + ', boys ' + n(Y.lf.reach.m) + ' · present, met, visited or counselled')}${tile('Files open today', D.open.n, 'Girls ' + n(D.open.f) + ', boys ' + n(D.open.m))}</div>
+    <div class="cyp-card st-narrow"><h3 class="heading-3">Three centres and four sections</h3><div class="cyp-rows st-whos">
+      ${row(pd('Luigi'), 'Luigi Drop-in Centre', ST_WHAT.luigi, Y.luigi.all, 'children met', href('luigi'))}
+      ${row(pd('Minsundu'), 'Minsundu Centre', ST_WHAT.minsundu, Y.mins.worked.n, 'children', href('minsundu'))}
+      ${row(pd('Nkwazi'), 'Nkwazi Centre', ST_WHAT.cschool, Y.school.all.n, 'pupils', href('cschool'))}
+      ${row(secDisc('Family Section'), 'Family Section', ST_WHAT.family, Y.family.n, 'children', href('famsch'))}
+      ${row(secDisc('School Section'), 'School Section', ST_WHAT.school, Y.schoolSec.n, 'children', href('famsch'))}
+      ${row(secDisc('Counselling'), 'Counselling', ST_WHAT.counsel, cs.all.length + cs.others, 'counselled', '#/reports?s=Counseling&cv=month')}
+      ${row(secDisc('Sports'), 'Sports Section', ST_WHAT.sports, Y.lf.sport.n, 'children', '#/reports?s=Sports')}
+    </div></div>
+    <p class="st-lead">Each child is counted once in each line. Counted from the records in CYP EDU; what was not recorded in the app is missing.</p>` };
 }
 function vStory(r) {
   /* the year comes first (#/story or #/story?y=2026); a month (#/story?m=2026-11) keeps the report of the month as before */
   const mq = r.q.get('m'), yq = r.q.get('y'), yearMode = !mq || !!yq;
   const y = yearMode ? (yq || (mq || thisMonth()).slice(0, 4)) : mq.slice(0, 4), m = yearMode ? (y === thisMonth().slice(0, 4) ? thisMonth() : y + '-12') : mq;
   const D = stData(m), mp = stPages(D);
-  const P = yearMode ? [stYearCover(y, m)].concat(stYearPages(stYear(y), m), mp.filter(x => !x.cover).map(x => Object.assign({}, x, { month: true }))) : mp;
+  const Y = yearMode ? stYear(y) : null, P = yearMode ? [stYearCover(y, m), null].concat(stYearPages(Y, m), mp.filter(x => !x.cover).map(x => Object.assign({}, x, { month: true }))) : mp;
+  if (yearMode) P[1] = stOverview(Y, D, k => `#/story?y=${y}&p=${P.findIndex(x => x && x.k === k && !x.month)}`);
   /* beta 1.13 (comment of 1/12): the report opens on its first chapter; the cover shows only when asked with p=0 */
   const p = Math.max(0, Math.min(P.length - 1, r.q.get('p') == null ? 1 : Number(r.q.get('p')) || 0)), pg = P[p], base = yearMode ? `y=${y}` : `m=${m}`;
   UI.stDir = UI.stLast != null && UI.stLast > p ? 'prev' : 'next'; UI.stLast = p; UI.stCount = P.length; UI.stMonth = m; UI.stBase = base;
@@ -8377,13 +8456,15 @@ function vStory(r) {
     <div class="st-foot">${p > 1 ? `<a class="cyp-btn" href="${go(p - 1)}">${dsIcon('left')}Back</a>` : '<span></span>'}${p + 1 < P.length ? `<a class="cyp-btn cyp-btn--primary" href="${go(p + 1)}">Next: ${esc(P[p + 1].nav)}${dsIcon('right')}</a>` : ''}</div></div></section>`;
 }
 function stYearCover(y, m) {
-  return { k: 'cover', cover: true, html: `<div class="cyp-ground st-cover"><div class="cyp-plate st-seal"><img src="${LOGO}" alt="Seal of the Cicetekelo Youth Project"></div><p class="label-caps">Cicetekelo Youth Project</p><h1 class="cover-title">Education Department</h1><p class="st-sub">The year ${esc(y)}</p><p class="small">First what CYP reports every year, then the new logframe, then the month of ${esc(fmtMonth(m))}. Read from the records of CYP EDU on ${dxDate(today())}</p><a class="cyp-btn st-start" href="#/story?y=${y}&p=1">Open the report${dsIcon('right')}</a></div>` };
+  return { k: 'cover', cover: true, html: `<div class="cyp-ground st-cover"><div class="cyp-plate st-seal"><img src="${LOGO}" alt="Seal of the Cicetekelo Youth Project"></div><p class="label-caps">Cicetekelo Youth Project</p><h1 class="cover-title">Education Department</h1><p class="st-sub">The year ${esc(y)}</p><p class="small">What CYP is and does, each centre and section, the new logframe, then the month of ${esc(fmtMonth(m))}. Read from the records of CYP EDU on ${dxDate(today())}</p><a class="cyp-btn st-start" href="#/story?y=${y}&p=1">Open the report${dsIcon('right')}</a></div>` };
 }
 /* keyboard arrows, swipe, and the numbers that count up when their page arrives */
 function stGo(d) { if (!/^#\/story/.test(location.hash)) return; const q = new URLSearchParams(location.hash.split('?')[1] || ''), p = Number(q.get('p') || 0), n = p + d; if (n < 0 || n >= (UI.stCount || 1)) return; location.hash = `#/story?${UI.stBase || 'm=' + (q.get('m') || UI.stMonth || thisMonth())}&p=${n}`; }
 document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight') stGo(1); else if (e.key === 'ArrowLeft') stGo(-1); });
 (() => { let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { const s = e.target.closest && e.target.closest('#stchap'); x0 = s ? e.touches[0].clientX : null; y0 = s ? e.touches[0].clientY : 0; }, { passive: true });
   document.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) stGo(dx < 0 ? 1 : -1); }, { passive: true }); })();
+/* the phone: the row of chapters slides so that the open chapter is in sight */
+function stNavShow() { document.querySelectorAll('.st-nav2 .st-navg').forEach(g => { const a = g.querySelector('[aria-current]'); if (a && g.scrollWidth > g.clientWidth) { const x = a.getBoundingClientRect().left - g.getBoundingClientRect().left + g.scrollLeft; g.scrollLeft = Math.max(0, x - g.clientWidth / 2 + a.offsetWidth / 2); } }); }
 /* ====================================================================
    Word files (.docx) on the letterhead of the Cicetekelo (alpha 5.29), no library.
    A document is a list of blocks:
@@ -8834,7 +8915,7 @@ FORMS.pinlogin = function (o) {
   }
   UI.pinTries = 0; UI.pinErr = ''; UI.pinFor = null; guestOut();
   try { sessionStorage.setItem('cyp-ok', '1'); } catch (e) {}
-  USER = s; lsSet(USER_KEY, s.id); if (!location.hash) location.hash = '#/home'; render();
+  USER = s; lsSet(USER_KEY, s.id); lsSet(LAST_KEY, s.id); UI.loginAll = false; if (!location.hash) location.hash = '#/home'; render();
 };
 FORMS.pin = function (o) {
   if (!isSite()) return toast('Only a site admin changes the PIN', 'no');
