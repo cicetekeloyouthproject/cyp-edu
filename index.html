@@ -2013,6 +2013,12 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
 .refmonths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}.refmonths .btn{min-height:44px;justify-content:center;padding-left:var(--space-2);padding-right:var(--space-2)}
 .repsel--eq{grid-template-columns:repeat(2,minmax(0,1fr))}
 
+/* ===== beta 1.23 (2/12): Tasks in two folds; the next follow-up of a player ===== */
+.tkfold{display:grid;gap:var(--space-2);padding:0 var(--space-3) var(--space-3)}.tkfold > .empty{margin:var(--space-2) 0}
+.tkxl{margin:var(--space-2) 0 0}.tkxl .btn{gap:var(--space-1)}
+.tkrep{margin:0 0 var(--space-3)}
+.pcard__next{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 0;font:var(--type-small) var(--font-text);color:var(--ink)}.pcard__next .cyp-icon{width:16px;height:16px}
+
 
 </style>
 </head>
@@ -2027,7 +2033,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.22';
+const VERSION = 'beta 1.23';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3697,6 +3703,7 @@ const XL = {
   },
   outreach() { const m = route().q.get('m') || thisMonth(), { a, b } = monthCtx(m); const name = x => { const c = child(x); return c ? fullName(c) : ''; }; downloadXlsx('outreach-' + m, [{ name: 'Sessions', rows: colsToRows(S.outreach.filter(s => inRange(s.date, a, b)), [{ key: 'date', label: 'Date' }, { key: 'type', label: 'Session' }, { key: 'staff', label: 'Staff' }, { label: 'Children', get: v => (v.children || []).length }, { label: 'Names', get: v => (v.children || []).map(name).join('; ') }, { key: 'notes', label: 'Notes' }]) }]); },
   sessions() { const m = route().q.get('m') || thisMonth(), { a, b } = monthCtx(m); const name = x => { const c = child(x); return c ? fullName(c) : ''; }; downloadXlsx('counseling-' + m, [{ name: 'Sessions', rows: colsToRows(S.sessions.filter(s => inRange(s.date, a, b)), [{ key: 'date', label: 'Date' }, { key: 'type', label: 'Type' }, { key: 'centre', label: 'Centre' }, { label: 'Child', get: v => (v.children || []).map(name).join('; ') }, { key: 'others', label: 'Other participants' }, { label: 'Topic or issues', get: v => sessSees(v) ? v.topic || '' : 'Hidden' }, { label: 'Strengths', get: v => sessSees(v) ? v.strengths || '' : '' }, { label: 'Summary', get: v => sessSees(v) ? v.summary || '' : '' }, { label: 'Conclusion and way forward', get: v => sessSees(v) ? v.conclusion || '' : '' }, { label: 'Counsellor', get: v => staffName(v.by) }, { label: 'Co-counsellor', get: v => v.co ? staffName(v.co) : '' }, { key: 'referred', label: 'Referred' }, { key: 'budget', label: 'Budget used (ZMW)' }, { key: 'action', label: 'Action' }]) }]); },
+  tasks() { const ends = taskEnds(), L = taskAll().filter(taskSees).sort((a, b) => (b.date || '').localeCompare(a.date || '')); downloadXlsx('tasks-' + today(), [{ name: 'Tasks', rows: [['Given on', 'Task', 'Details', 'For', 'From', 'To do by', 'Repeat', 'State', 'Done on', 'Done by', 'What was done']].concat(L.map(t => { const d = taskDone(t, ends); return [t.date || '', t.title || '', t.note || '', taskWho(t), staffName(t.by), t.due || '', t.repeat === 'week' ? 'Every week' : t.repeat === 'month' ? 'Every month' : '', d ? 'Done' : taskLate(t) ? 'Late' : 'Open', d ? d.date || '' : '', d ? staffName(d.by) : '', d ? d.note || '' : '']; })) }]); },
   pending() {
     const P = pendingData();
     const base = c => [c.id, fullName(c), (SECTIONS[c.section] || {}).label || '', c.residence || '', STATUS_LABEL[c.status], c.compound || c.familyAddress || '', staffName(c.responsible)];
@@ -6922,14 +6929,15 @@ function taskForm(r) {
   <form class="card" data-form="task" style="max-width:760px">${t ? `<input type="hidden" name="edit" value="${esc(t.id)}">` : ''}
     <div class="fs">${field('What has to be done', 'title', t ? t.title : '', 'text', { req: true, wide: true, attrs: ' maxlength="140"' })}
       ${field('Details', 'note', t ? t.note : '', 'textarea', { wide: true, rows: 2 })}</div>
+    <div class="fs two" style="margin-top:4px">${field('To do by', 'due', t ? t.due : '', 'date', { attrs: t ? '' : ' min="' + today() + '"' })}
+      ${field('Repeat', 'repeat', t ? t.repeat : '', 'select', { options: opt(TASK_REPEAT.map(([v, l]) => ({ v, l })), t ? t.repeat : '') })}</div>
+    <p class="sub tkrep">When it is marked Done, a task that repeats comes back by itself for the next week or month, with the same people.</p>
     <h3 class="tlab">For whom <span class="req">*</span></h3>
     <p class="sub" style="margin:0 0 6px">Everyone in a team sees the task, and one Done closes it for all.</p>
     <div class="checks tchecks tteams">${TASK_TEAMS.map(([k, l]) => `<label><input type="checkbox" name="teams" value="${k}"${has(t && t.teams, k)}><span><b>${esc(l)}</b><small>${esc(taskTeamPeople(k) || 'Nobody yet')}</small></span></label>`).join('')}</div>
     <h3 class="tlab">People</h3>
     ${pickList('staff', people.map(s => ({ v: s.id, l: s.name, on: !!has(t && t.staff, s.id) })), 'Choose people')}
-    <div class="fs two" style="margin-top:14px">${field('To do by', 'due', t ? t.due : '', 'date', { attrs: t ? '' : ' min="' + today() + '"' })}
-      ${field('Repeat', 'repeat', t ? t.repeat : '', 'select', { options: opt(TASK_REPEAT.map(([v, l]) => ({ v, l })), t ? t.repeat : '') })}
-      ${childPick('child', c ? c.id : '', 'About a child (not needed)')}</div>
+    <div class="fs two" style="margin-top:14px">${childPick('child', c ? c.id : '', 'About a child (not needed)')}</div>
     <button class="btn pri" style="margin-top:14px">${t ? 'Save the task' : 'Give the task'}</button></form>`;
 }
 function vTasks(r) {
@@ -6939,13 +6947,13 @@ function vTasks(r) {
   const sets = { me: all.filter(t => taskMine(t)), by: all.filter(t => t.by === USER.id), all };
   const tabs = [['me', 'For me'], ['by', 'Given by me']].concat(seesOverview() ? [['all', 'All']] : []);
   const list = sets[tabs.some(t => t[0] === v) ? v : 'me'], open = list.filter(t => !taskDone(t, ends)).sort(taskOrder);
-  const done = list.filter(t => taskDone(t, ends)).sort((a, b) => (taskDone(b, ends).ts || 0) - (taskDone(a, ends).ts || 0)).slice(0, 40);
+  const since = addMonths(thisMonth(), -1) + '-01', done = list.filter(t => { const d = taskDone(t, ends); return d && (d.date || '') >= since; }).sort((a, b) => (taskDone(b, ends).ts || 0) - (taskDone(a, ends).ts || 0)); /* beta 1.23 (comment of 2/12): Done shows the last two months; the Excel file keeps them all */
   const n = k => sets[k].filter(t => !taskDone(t, ends)).length;
   return `<div class="top"><div><h1>Tasks</h1><p class="lead">Given to a person, to several people or to a team.</p></div><a class="btn pri" href="#/tasks/new">Give a task</a></div>
   <div class="seg tseg" role="group" aria-label="Which tasks">${tabs.map(([k, l]) => `<a href="#" data-q="v=${k}" class="${(v === k) || (k === 'me' && !tabs.some(t => t[0] === v)) ? 'on' : ''}">${l} · ${n(k)}</a>`).join('')}</div>
-  <section class="card taskcard"><h2>Open · ${open.length}</h2>${open.length ? open.map(t => taskRow(t, ends)).join('') : '<p class="empty">No open task.</p>'}</section>
-  ${v === 'all' && seesOverview() ? taskByPerson(ends) : ''}
-  <section class="card taskcard"><h2>Done · ${done.length}</h2>${done.length ? done.map(t => taskRow(t, ends)).join('') : '<p class="empty">Nothing yet.</p>'}</section>`;
+  ${fold('tk-open', 'Open', `<div class="taskcard tkfold">${open.length ? open.map(t => taskRow(t, ends)).join('') : '<p class="empty">No open task.</p>'}</div>`, String(open.length), true)}
+  ${fold('tk-done', 'Done', `<div class="taskcard tkfold">${done.length ? done.map(t => taskRow(t, ends)).join('') : '<p class="empty">Nothing done in ' + esc(fmtMonth(since.slice(0, 7))) + ' and ' + esc(fmtMonth(thisMonth())) + '.</p>'}<p class="tkxl"><button class="btn" data-act="xl" data-k="tasks">${dsIcon('excel')}Export all the tasks in Excel</button></p></div>`, done.length + ' since ' + esc(fmtMonth(since.slice(0, 7))))}
+  ${v === 'all' && seesOverview() ? taskByPerson(ends) : ''}`; /* beta 1.23 (comments of 2/12): Open and Done open with the arrow; Person by person comes last */
 }
 /* for the Education office: open, late and done, person by person */
 function taskByPerson(ends) {
@@ -7255,7 +7263,7 @@ function vCases(r) {
 /* ---------- Player profile (beta 1.7, the head of Sports 24/11) ----------
    An openable box in the file of the child: for each sport the child plays, the role, the team or class, the level, strengths, weaknesses, goals.
    Stored as an event "Player profile" (childId, sport, fields): the latest for each sport counts. The fields will follow what the head of Sports reports. */
-const PLAYER_FIELDS = [['role', 'Role or position', 'text'], ['team', 'Team or class', 'text'], ['level', 'Level', 'select'], ['strengths', 'Strengths', 'textarea'], ['weaknesses', 'Weaknesses', 'textarea'], ['goals', 'Goals for the next months', 'textarea'], ['note', 'Notes of the coach', 'textarea']];
+const PLAYER_FIELDS = [['role', 'Role or position', 'text'], ['team', 'Team or class', 'text'], ['level', 'Level', 'select'], ['strengths', 'Strengths', 'textarea'], ['weaknesses', 'Weaknesses', 'textarea'], ['goals', 'Goals for the next months', 'textarea'], ['note', 'Notes of the coach', 'textarea'], ['next', 'Next follow-up', 'date']]; /* beta 1.23 (comment of 2/12): the date of the profile and of the next follow-up */
 const PLAYER_LEVELS = ['Beginner', 'Improving', 'Good', 'Plays in competitions'];
 function sportsList() { const g = typeof actGroups === 'function' ? actGroups() : {}; return (g.Sports || ['Football', 'Basketball', 'Golf', 'Tennis']).slice(); }
 function playerProfiles(c) { const by = {}; for (const e of (S.events || []).filter(e => e.type === 'Player profile' && String(e.childId) === String(c.id)).sort((a, b) => (a.ts || 0) - (b.ts || 0))) by[e.sport] = e; return by; }
@@ -7278,7 +7286,7 @@ function playerOne(c, s, e, can) {
   const team = typeof actTeamOf === 'function' ? actTeamOf(c, s) : '', sub = [e && e.team || team, e && e.role].filter(Boolean);
   return `<article class="pcard" id="pc-${esc(s)}"><header class="pcard__head"><span class="cyp-disc cyp-disc--sm cyp-c-blue">${refIcon('Sports')}</span><span class="pcard__name"><b>${esc(s)}</b>${sub.length ? `<small>${esc(sub.join(' · '))}</small>` : ''}</span>${can ? `<a class="btn sm" href="#/child/${esc(c.id)}/player?sport=${encodeURIComponent(s)}">${e ? 'Change' : 'Write the profile'}</a>` : ''}</header>
     ${playerLevel(e && e.level)}${playerFacts(c, s)}${playerAwards(c, s)}
-    ${e ? playerCols(e) + `<p class="sub pcard__by">By ${esc(staffName(e.by))}, ${esc(fmtDate(e.date))}</p>` : '<p class="empty pcard__none">No profile written yet.</p>'}</article>`;
+    ${e ? playerCols(e) + `<p class="sub pcard__by">By ${esc(staffName(e.by))}, ${esc(fmtDate(e.date))}</p>` : '<p class="empty pcard__none">No profile written yet.</p>'}${e && e.next ? `<p class="pcard__next">${e.next < today() ? `<span class="cyp-tag cyp-tag--warn">${dsIcon('alert')}Late</span>` : dsIcon('clock')}Next follow-up ${esc(fmtDate(e.next))}</p>` : ''}</article>`;
 }
 function playerBox(c) {
   const P = playerProfiles(c), sports = sportsList().filter(s => actOf(c).includes(s) || P[s]);
@@ -7306,9 +7314,9 @@ function vPlayers(r) {
 function vPlayerForm(c, q) {
   const s = q.get('sport') || sportsList()[0], e = playerProfiles(c)[s] || {};
   if (!(hasFlag('Sports') || (USER && USER.admin))) return `<h1>Player profile</h1><p>Only the Sports Section and the Education office write it.</p>`;
-  return `<div class="top"><div><h1>Player profile · ${esc(s)} <span class="chip c-orange">Draft</span></h1><p class="lead">${esc(fullName(c))} · ID ${esc(c.id)}</p></div><a class="btn" href="#/child/${esc(c.id)}">Back</a></div>
+  return `<div class="top"><div><h1>Player profile · ${esc(s)} <span class="chip c-orange">Draft</span></h1><p class="lead">${esc(fullName(c))} · ID ${esc(c.id)}${e.date ? ' · last written on ' + esc(fmtDate(e.date)) + ' by ' + esc(staffName(e.by)) : ' · not written yet'}</p></div><a class="btn" href="#/child/${esc(c.id)}">Back</a></div>
   <form class="card" data-form="player" style="max-width:720px"><input type="hidden" name="childId" value="${esc(c.id)}"><input type="hidden" name="sport" value="${esc(s)}"><div class="fs two">
-    ${PLAYER_FIELDS.map(([k, l, t]) => t === 'select' ? field(l, k, e[k] || '', 'select', { options: opt(PLAYER_LEVELS, e[k] || '', 'Choose') }) : t === 'textarea' ? field(l, k, e[k] || '', 'textarea', { wide: true, rows: 3 }) : field(l, k, e[k] || '')).join('')}</div>
+    ${PLAYER_FIELDS.map(([k, l, t]) => t === 'select' ? field(l, k, e[k] || '', 'select', { options: opt(PLAYER_LEVELS, e[k] || '', 'Choose') }) : t === 'textarea' ? field(l, k, e[k] || '', 'textarea', { wide: true, rows: 3 }) : t === 'date' ? field(l, k, e[k] || '', 'date', { attrs: ' min="' + today() + '"' }) : field(l, k, e[k] || '')).join('')}</div>
     <button class="btn pri" style="margin-top:12px">Save the profile</button></form>`;
 }
 FORMS.player = function (o) {
