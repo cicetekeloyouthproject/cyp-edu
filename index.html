@@ -1879,7 +1879,7 @@ a.cyp-stat:active{background:var(--surface-soft)}
 .pfold > summary .pft{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfold > summary .pfn{flex:none;margin-left:auto;font:var(--type-small) var(--font-text)}
 .pfold > .schcard > div:first-child{justify-content:flex-end}
 /* the end of a register on a phone: said in green, with the next thing to do under the thumb */
-.qdone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2) var(--space-3);align-items:center;margin:var(--space-2) 0;padding:var(--space-4) var(--space-3);border:1px solid var(--line);border-left:var(--space-1) solid var(--ok);border-radius:var(--radius-control);background:var(--surface)}
+.qdone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2) var(--space-3);align-items:center;margin:var(--space-2) 0;padding:var(--space-4) var(--space-3);border:1px solid var(--ok);border-radius:var(--radius-control);background:var(--ok-soft)}
 .qdone > .cyp-icon{width:24px;height:24px;color:var(--ok)}.qdonet{display:grid}.qdonet > b{font:var(--type-heading-3) var(--font-display)}.qdonet > span{font:var(--type-small) var(--font-text);color:var(--ink-muted)}
 .qdone > .btn{grid-column:1 / -1}
 @media (prefers-reduced-motion:no-preference){.qdone{animation:cyp-rise var(--motion-sheet) var(--ease-enter) both}}
@@ -1905,6 +1905,28 @@ a.cyp-stat:active{background:var(--surface-soft)}
 #tdcentres .tdcentre{padding-top:var(--space-2);padding-bottom:var(--space-2)}
 .attop > .btn,.attop > a.btn{flex:none;white-space:nowrap}
 
+/* ===== beta 1.18 (2/12): slim menus on the computer and on the phone. More, People and settings, Data: one line for each thing, closed under its title,
+   a tap on the arrow opens it. Inside a fold the rows are a list with lines between them, not a card in a card ===== */
+.main > .pfold,.dtlist > .pfold{margin:0}.dtlist{display:flex;flex-direction:column;gap:var(--space-3)}
+.pfold .mlist{gap:0}.pfold .mitem{border:0;border-radius:0;border-top:1px solid var(--line);padding:var(--space-3);min-height:var(--bar-height)}
+.pfold .mlist > .mitem:first-child{border-top:0}
+.mitem .cyp-go{flex:none;width:18px;height:18px;color:var(--ink-muted)}@media (hover:hover){.mitem:hover b{color:var(--blue)}}.mitem:focus-visible b{color:var(--blue)}
+.mlist.adlinks{gap:0;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);overflow:hidden}.mlist.adlinks .mitem{border:0;border-radius:0}.mlist.adlinks .mitem + .mitem{border-top:1px solid var(--line)}
+.pfold > summary .pfn .cyp-tag{white-space:nowrap}
+/* People: a person is a line of the list; open, the boxes are grouped under three short titles */
+.splist{display:flex;flex-direction:column}
+.pfold.sperson{border:0;border-radius:0;border-top:1px solid var(--line);background:transparent}.splist > .sperson:first-child{border-top:0}
+.pfold.sperson > summary{font:var(--type-body) var(--font-text);min-height:var(--bar-height);padding:var(--space-2) var(--space-3)}
+.pfold.sperson > summary .pft{display:grid;white-space:normal;gap:2px}.pfold.sperson > summary .pft b{font:var(--type-body-strong) var(--font-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfold.sperson > summary .pft small{font:var(--type-small) var(--font-text);color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfold.sperson[open] > summary{border-bottom:0}.sperson.sleft > summary .pft{opacity:.6}
+.spbody{display:grid;gap:var(--space-4);padding:0 var(--space-3) var(--space-4)}
+.spgrp{display:grid;gap:var(--space-1)}.spgrp > .sec{margin:0}
+.spfoot{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+@media (min-width:900px){.main:has(> .pfold){max-width:880px}.spbody .fs.two{max-width:560px}}
+.pfold > summary .pft{flex:0 1 auto}.pfold > summary .pfn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:900px){.onlyph{display:none!important}} /* on the computer Sign out is in the blue bar */
+
 
 </style>
 </head>
@@ -1919,7 +1941,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.17';
+const VERSION = 'beta 1.18';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2717,18 +2739,21 @@ function setQuery(changes) {
 }
 
 /* ---------- layout ---------- */
-const NAV = [['home', 'Home'], ['pending', 'To do'], ['tasks', 'Tasks'], ['children', 'Children'], ['attendance', 'Attendance'], ['visits', 'Monitoring'], ['counseling', 'Counselling'], ['reports', 'Reports'], ['activities', 'Activities'], ['logframe', 'Logframe', true], ['staff', 'Admin', true]];
+/* beta 1.18 (the owner, 2/12: "slim menus, on the laptop too"): the bar keeps the pages of every day and More. Counselling and Activities stay in the bar of the people who work there;
+   Tasks is in the bar of the people who do not see the To do. Admin, Logframe and the rest are in More, grouped */
+const NAV = [['home', 'Home'], ['pending', 'To do'], ['tasks', 'Tasks'], ['children', 'Children'], ['attendance', 'Attendance'], ['visits', 'Monitoring'], ['counseling', 'Counselling'], ['reports', 'Reports'], ['activities', 'Activities'], ['more', 'More']];
+function navShow(k, sup) { const a = USER ? staffAreas(USER) : []; return k === 'pending' ? sup : k === 'tasks' ? !sup : k === 'counseling' ? a.includes('Counseling') : k === 'activities' ? a.includes('Sports') : true; }
 function shell(active, body) {
   const pc = todoCount();
   const sup = seesOverview();
-  const nav = NAV.filter(n => (!n[2] && (n[0] !== 'pending' || sup) && (n[0] !== 'activities' || sup || (USER && staffAreas(USER).includes('Sports')))) || (n[2] && (n[0] === 'staff' ? canAdminPage() : sup))).map(([k, l]) => `<a href="#/${k}" class="${active === k ? 'on' : ''}">${l}${k === (sup ? 'pending' : 'home') && pc ? ` <span class="chip c-red">${pc}</span>` : ''}</a>`).join('');
+  const nav = NAV.filter(n => navShow(n[0], sup)).map(([k, l]) => `<a href="#/${k}" class="${active === k || (k === 'more' && MORE_PAGES.includes(active)) ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${l}${k === (sup ? 'pending' : 'home') && pc ? ` <span class="chip c-red">${pc}</span>` : ''}</a>`).join('');
   return `${IS_DEMO ? demoBar() : ''}${GUEST ? guestBar() : ''}<header class="hd">
     <a class="brand" href="#/home" aria-label="CYP EDU, home"><img src="${LOGO}" alt="">${logoSvg(26)}<span class="bsub">Cicetekelo Youth Project · Education Department records · Association Pope John XXIII</span></a><span class="cyp-appbar__where">${esc((NAV.find(n => n[0] === active) || [0, active === 'more' ? 'More' : ''])[1])}</span>
     <div class="who">
       ${syncChip()}${syncDot()}
       <span class="chip c-orange hidem">${VERSION}</span>
       <a href="#/more" class="av" title="${esc(USER.name)}" style="text-decoration:none">${esc(initials(USER.name))}</a><span class="nm">${esc(USER.name)}</span>
-      <button class="btn sm hidem" data-act="logout">Switch user</button>
+      <button class="btn sm hidem" data-act="logout">Sign out</button>
     </div>
   </header>
   <nav class="nav" aria-label="Main">${nav}</nav>
@@ -2926,7 +2951,7 @@ function vChildren(r) {
 }
 
 function secList(v) { const out = []; for (const k of String(v || '').split(',')) { if (k === 'Minsundu') out.push('UCC', 'Youth'); else if (SECTIONS[k]) out.push(k); } return out; }
-function secChips(v) { const on = secList(v); return `<div class="f secf"><span>Centre: tap one or more</span><div class="qchips">${['Luigi', 'UCC', 'Youth', 'Nkwazi'].map(k => { const next = on.includes(k) ? on.filter(x => x !== k) : on.concat([k]); return `<a href="#" data-q="section=${next.join(',')}" class="${on.includes(k) ? 'on' : ''}" aria-pressed="${on.includes(k)}">${esc(SECTIONS[k].label)}</a>`; }).join('')}</div></div>`; }
+function secChips(v) { const on = secList(v); return `<div class="f secf"><span>Centre (tap one or more)</span><div class="qchips">${['Luigi', 'UCC', 'Youth', 'Nkwazi'].map(k => { const next = on.includes(k) ? on.filter(x => x !== k) : on.concat([k]); return `<a href="#" data-q="section=${next.join(',')}" class="${on.includes(k) ? 'on' : ''}" aria-pressed="${on.includes(k)}">${esc(SECTIONS[k].label)}</a>`; }).join('')}</div></div>`; }
 function field(label, name, val, type, extra) {
   extra = extra || {};
   const req = extra.req ? ' <span class="req">*</span>' : '';
@@ -2972,7 +2997,7 @@ function vChildForm(c) {
       ${field('Guardian', 'guardianName', c.guardianName)}${field('Guardian is the child\'s', 'guardianRelation', c.guardianRelation, 'text', { hint: 'Mother, aunt, grandmother…' })}${field('Father', 'father', c.father)}
       ${field('Mother', 'mother', c.mother)}${field('Other relatives', 'otherRelatives', c.otherRelatives)}${field('Family background', 'familyBackground', c.familyBackground)}
     </fieldset></div>
-    ${isNew ? '<details class="more"><summary>More details: school, health, notes. They can be added later.</summary><div style="display:flex;flex-direction:column;gap:18px;margin-top:14px">' : ''}
+    ${isNew ? '<details class="more"><summary>School, health and notes (they can be added later)</summary><div style="display:flex;flex-direction:column;gap:18px;margin-top:14px">' : ''}
     <div><p class="sec">School</p><fieldset class="fs">
       ${field('Education: by day goes to', 'schoolType', '', 'select', { options: opt(dayOpts(), dayType(c), 'Not written'), hint: '' })}${field('School name', 'schoolName', schoolNorm(c.schoolName), 'text', { attrs: ' list="schoolnames"', hint: 'Choose from the list if the school is there.' })}${schoolList()}${field('Class now', 'grade', c.grade, 'text', { attrs: ' list="gradelist"', hint: 'Grade (7, 11) or Form (Form 2).' })}<datalist id="gradelist">${GRADE_LIST.map(g => `<option value="${g}"></option>`).join('')}</datalist>${field('Class (stream)', 'stream', c.stream, 'text', { hint: 'A, B, Blue…' })}
       ${field('Skill or trade', 'skill', c.skill)}${field('Education at entry', 'educationAtEntry', c.educationAtEntry, 'textarea', { wide: true, rows: 2 })}
@@ -3102,11 +3127,13 @@ function vChild(r) {
   </div>`;
 }
 /* a phone (beta 1.15): a part of a long page that is not the first thing to read stays closed under its title. A tap opens it, and it stays open while the person is on that page */
-function pf(id, title, html, note, first) {
-  if (!html || !isPhone()) return html || '';
+function pf(id, title, html, note, first, always) {
+  if (!html || (!always && !isPhone())) return html || '';
   const page = location.hash.split('?')[0], seen = UI.pf && UI.pf.page === page && UI.pf.open[id] != null, open = seen ? UI.pf.open[id] : !!first;
   return `<details class="pfold" data-pf="${esc(id)}"${open ? ' open' : ''}><summary><span class="pft">${esc(title)}</span>${note ? `<span class="pfn">${note}</span>` : ''}</summary>${html}</details>`;
 }
+/* beta 1.18 (the owner, 2/12: "group, and open with the arrow, everywhere"): the menus of Admin, Data and More are folds on the computer too */
+function fold(id, title, html, note, first) { return pf(id, title, html, note, first, true); }
 document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.dataset || !d.dataset.pf) return; const page = location.hash.split('?')[0]; if (!UI.pf || UI.pf.page !== page) UI.pf = { page, open: {} }; UI.pf.open[d.dataset.pf] = d.open; }, true);
 function moveLabel(m) {
   if (m.type === 'section') return 'Moved from ' + ((SECTIONS[m.from] || {}).label || m.from) + ' to ' + ((SECTIONS[m.to] || {}).label || m.to);
@@ -3160,8 +3187,8 @@ function vVisitForm(r) {
       ${field('Visited by', 'by', '', 'select', { options: opt(activeStaff().map(s => ({ v: s.id, l: s.name })), USER.id) })}
       ${field('Was somebody found?', 'successful', '', 'select', { options: opt([{ v: 'Yes', l: 'Yes, the visit took place' }, { v: 'No', l: 'No, nobody found' }], 'Yes') })}
       ${field('Met with', 'metWith', '', 'text', { hint: 'Mother, guardian, teacher…' })}
-      ${field('School or place', 'place', '', 'text', { hint: 'For school visits: the school name' })}
-      ${field('Follow-up only: is the child still living at home?', 'stillHome', '', 'select', { options: opt(['Yes', 'No'], '', 'Not a follow-up visit'), hint: 'Feeds logframe SO1.1' })}
+      ${field('School or place', 'place', '', 'text', { hint: 'The name of the school, for a school visit' })}
+      ${field('Is the child still living at home? (follow-up visit)', 'stillHome', '', 'select', { options: opt(['Yes', 'No'], '', 'Not a follow-up visit'), hint: 'Feeds logframe SO1.1' })}
       ${field('What did you find?', 'findings', '', 'textarea', { wide: true, rows: 4 })}
       ${field('Follow-up action', 'action', '', 'text', { wide: true, hint: 'Stays in Visits, Actions still open, until done.' })}`}
       ${referFields()}
@@ -3321,7 +3348,7 @@ function vAttendance(r) {
     <div id="attTable">${month ? attMonthTable(q) : attTable(q)}</div>
   </div>`}
   ${attCheckList(centre)}
-  <p class="sub" style="margin:0">No longer comes? Open the profile, close the file.</p>`;
+  <p class="sub" style="margin:0">Close the file, in the profile, of a child who no longer comes.</p>`;
 }
 
 function vOutreach(r) {
@@ -3333,7 +3360,7 @@ function vOutreach(r) {
     <form class="card" data-form="outreach" style="display:flex;flex-direction:column;gap:12px"><h2>Record a session</h2>
       <div class="fs two">${field('Date', 'date', today(), 'date', { req: true })}${field('Session', 'type', '', 'select', { options: opt(OUTREACH_TYPES) })}${field('Staff', 'staff', USER.name, 'text', { wide: true })}</div>
       <div class="f"><span>Children met (known to Luigi)</span>${luigi.length ? `<div class="checks" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px">${luigi.map(c => `<label style="width:46%"><input type="checkbox" name="children" value="${esc(c.id)}">${esc(fullName(c))}${c.nickname ? ' "' + esc(c.nickname) + '"' : ''}</label>`).join('')}</div>` : '<span class="sub" style="font-weight:400">No Luigi children yet: add new ones below.</span>'}</div>
-      <div class="f"><span>New face? Check first if the child is already known</span><input class="in" id="knownq" data-ctx="luigi" placeholder="Name or nickname" autocomplete="off"><div id="knownbox"></div></div>
+      <div class="f"><span>Check first if a new face is already known</span><input class="in" id="knownq" data-ctx="luigi" placeholder="Name or nickname" autocomplete="off"><div id="knownbox"></div></div>
       <div class="f"><span>New children met for the first time</span><span class="sub" style="font-weight:400">One per line: name, nickname, sex (M/F), age, compound. Example: Joseph Banda, Shorty, M, 13, Chipulukusu</span><textarea class="in" name="newKids" rows="3"></textarea></div>
       ${field('Notes', 'notes', '', 'textarea', { rows: 2 })}
       <button class="btn pri">Save session</button></form>
@@ -3406,41 +3433,44 @@ function vHistory(r) {
 function vStaff(r) {
   if (!canAdminPage()) return `<h1>Admin</h1><p>Only the Education office and the site admins see this page.</p>`;
   if (r.id === 'data') return isSite() ? vData() : `<h1>Data</h1><p>Only the site admins see this page.</p>`;
-  return `<div class="top"><div><h1>Admin</h1><p class="lead">Who works where. Every change is saved at once: there is no Save button to press.</p></div>${isSite() ? '<a class="btn" href="#/staff/data">Data: import, backup, export</a>' : ''}</div>
-  <section class="card" style="padding:6px 8px">${staffTable()}</section>
-  <p class="sub" style="margin:0">Tick the areas where each person works.</p>
-  <div class="grid g2" style="align-items:start">
-    <form class="card" data-form="staffadd"><h2>Add a staff member</h2><div class="fs two" style="margin-top:10px">${field('Name', 'name', '', 'text', { req: true })}${field('Role', 'role', '', 'text')}<label class="f wide"><span>Areas of work</span>${checks('areas', STAFF_FLAGS.map(x => x[0]), [])}</label></div><button class="btn pri" style="margin-top:12px">Add</button></form>
-    <form class="card" data-form="handover"><h2>Hand over children</h2><p class="sub"></p>
-      <div class="fs two">${field('From', 'from', '', 'select', { options: opt(S.staff.map(s => ({ v: s.id, l: s.name + ' (' + S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length + ')' })), '', '') })}${field('To', 'to', '', 'select', { options: opt(activeStaff().map(s => ({ v: s.id, l: s.name })), '', '') })}</div><button class="btn pri" style="margin-top:12px">Move the children</button></form>
-  </div>
-  ${fbAdminCard()}
-  ${IS_DEMO || !isSite() ? '' : `<form class="card" data-form="pin"><h2>PIN for the staff</h2><p class="sub">One PIN for all staff. Guest does not need it.</p>
-    <div class="fs">${field('New PIN (4 to 8 digits)', 'pin', '', 'text', { attrs: ' inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="off"', req: true })}</div><button class="btn" style="margin-top:12px">Change the PIN</button></form>`}
-  <form class="card" data-form="settings"><h2>Home visit frequency</h2><p class="sub">Days between two home visits.</p>
-    <div class="fs">${field('Residents', 'Resident', S.settings.interval.Resident, 'number')}${field('Non-residents', 'Non-resident', S.settings.interval['Non-resident'], 'number')}${field('Reintegrated, in follow-up', 'Follow-up', S.settings.interval['Follow-up'], 'number')}</div><button class="btn" style="margin-top:12px">Save</button></form>
-  <section class="card" id="tgadmin"><h2>Targets of the month</h2><p class="sub">${esc(fmtMonth(thisMonth()))}. The section proposes its target in Monitoring; the Education office accepts it or sends it back.</p>
-    <div class="cyp-rows">${Object.keys(TG).map(k => { const st = tgState(k, thisMonth()); return `<a class="cyp-row cyp-row--link" href="#/visits?vt=${TG[k].team}&m=${thisMonth()}&go=tgcard">${secDisc(TG[k].sec)}<span class="cyp-row__text"><b>${TG[k].sec}</b><span>${st.wait ? (Number(st.wait.v) || 0) + ' ' + TG[k].what + ' proposed by ' + esc(staffName(st.wait.by)) + ': accept or send back' : st.back ? 'Sent back: ' + esc(st.back.note || '') : st.v ? st.v + ' ' + TG[k].what + ', accepted' : 'No target yet'}</span></span>${st.wait ? '<span class="cyp-tag cyp-tag--warn">To decide</span>' : ''}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`; }).join('')}</div></section>
-  <form class="card" data-form="absence"><h2>Absences</h2><p class="sub">First number: alert. Second number: review the status of the child.</p>
-    <div class="fs">${field('Alert after this many days absent in a row', 'alert', absSet().alert, 'number', { attrs: ' min="1"' })}${field('Review the status after this many days without coming', 'review', absSet().review, 'number', { attrs: ' min="2"' })}</div><button class="btn" style="margin-top:12px">Save</button></form>`;
+  /* beta 1.18 (the owner, 2/12: "slim the admin menus, on the laptop and on the phone"): one line for each thing to set, closed under its title; a tap opens it */
+  const on = S.staff.filter(s => s.active).length, off = S.staff.length - on, fbOpenN = fbList().filter(x => !x.done).length, m = thisMonth();
+  const tgN = Object.keys(TG).filter(k => tgState(k, m).v).length;
+  const go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go');
+  return `<div class="top"><div><h1>People and settings</h1><p class="lead">Every change is saved at once.</p></div></div>
+  ${isSite() ? fold('ad-invite', 'Invite the staff', inviteBody()) : ''}
+  ${fold('ad-people', 'People', staffPeople(), on + ' working' + (off ? ' · ' + off + ' left' : ''))}
+  ${fold('ad-add', 'Add a staff member', `<form class="card" data-form="staffadd"><h2>Add a staff member</h2><div class="fs two" style="margin-top:10px">${field('Name', 'name', '', 'text', { req: true })}${field('Role', 'role', '', 'text')}<label class="f wide"><span>Areas of work</span>${checks('areas', STAFF_FLAGS.map(x => x[0]), [])}</label></div><button class="btn pri" style="margin-top:12px">Add</button></form>`)}
+  ${fold('ad-hand', 'Hand over children', `<form class="card" data-form="handover"><h2>Hand over children</h2><p class="sub"></p>
+      <div class="fs two">${field('From', 'from', '', 'select', { options: opt(S.staff.map(s => ({ v: s.id, l: s.name + ' (' + S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length + ')' })), '', '') })}${field('To', 'to', '', 'select', { options: opt(activeStaff().map(s => ({ v: s.id, l: s.name })), '', '') })}</div><button class="btn pri" style="margin-top:12px">Move the children</button></form>`)}
+  ${fold('ad-tg', 'Targets of the month', `<section class="card" id="tgadmin"><h2>Targets of the month</h2><p class="sub">${esc(fmtMonth(thisMonth()))}. Each section sets its own target in Monitoring.</p>
+    <div class="cyp-rows">${Object.keys(TG).map(k => { const st = tgState(k, thisMonth()); return `<a class="cyp-row cyp-row--link" href="#/visits?vt=${TG[k].team}&m=${thisMonth()}&go=tgcard">${secDisc(TG[k].sec)}<span class="cyp-row__text"><b>${TG[k].sec}</b><span>${st.v ? st.v + ' ' + TG[k].what + (st.acc ? ', set by ' + esc(staffName(st.acc.by)) : '') : 'Not set yet'}</span></span>${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`; }).join('')}</div></section>`, tgN + ' of ' + Object.keys(TG).length + ' set')}
+  ${fold('ad-fb', 'Comments on the app', fbAdminCard(), fbOpenN ? `<span class="cyp-tag cyp-tag--warn">${fbOpenN} open</span>` : 'None open')}
+  ${IS_DEMO || !isSite() ? '' : fold('ad-pin', 'PIN for the staff', `<form class="card" data-form="pin"><h2>PIN for the staff</h2><p class="sub">One PIN for all staff. Guest does not need it.</p>
+    <div class="fs">${field('New PIN (4 to 8 digits)', 'pin', '', 'text', { attrs: ' inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="off"', req: true })}</div><button class="btn" style="margin-top:12px">Change the PIN</button></form>`)}
+  ${fold('ad-freq', 'Home visit frequency', `<form class="card" data-form="settings"><h2>Home visit frequency</h2><p class="sub">Days between two home visits.</p>
+    <div class="fs">${field('Residents', 'Resident', S.settings.interval.Resident, 'number')}${field('Non-residents', 'Non-resident', S.settings.interval['Non-resident'], 'number')}${field('Reintegrated, in follow-up', 'Follow-up', S.settings.interval['Follow-up'], 'number')}</div><button class="btn" style="margin-top:12px">Save</button></form>`)}
+  ${fold('ad-abs', 'Absences', `<form class="card" data-form="absence"><h2>Absences</h2><p class="sub">After the first number of days the app gives an alert; after the second it asks to review the status of the child.</p>
+    <div class="fs">${field('Alert after this many days absent in a row', 'alert', absSet().alert, 'number', { attrs: ' min="1"' })}${field('Review the status after this many days without coming', 'review', absSet().review, 'number', { attrs: ' min="2"' })}</div><button class="btn" style="margin-top:12px">Save</button></form>`)}
+  ${isSite() ? `<div class="mlist adlinks"><a class="mitem" href="#/staff/data"><span><b>Data</b><small>Import, backup, export</small></span>${go}</a><a class="mitem" href="#/sync"><span><b>Shared database</b><small>${syncOn() ? 'Connected' : 'Not connected yet'}</small></span>${go}</a></div>` : ''}`;
 }
 function vData() {
-  return `<div class="top"><div><h1>Data</h1><p class="lead">Import, backup and export.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="#/sync">Shared database</a><a class="btn" href="#/staff">Back to staff</a></div></div>
-  <div class="grid g2" style="align-items:start">
-    ${IS_DEMO ? `<section class="card" style="grid-column:1/-1;border:2px solid var(--orange)"><h2>Demo version</h2><p class="sub">Loading real data is turned off here: this file is for trying the app with invented children. The real version is a separate file.</p><button class="btn" style="margin-top:10px" data-act="resetdemo">Start the demo again</button></section>` : ''}
-    <section class="card${IS_DEMO ? ' hide' : ''}" style="grid-column:1/-1;border:2px solid var(--pri)"><h2>First start: load the starter pack</h2><p class="sub">One file with what was collected before the app. Minsundu: the 179 children of the Minsundu tool, same IDs. Luigi: the children with photos and the 2026 day and night attendance; their IDs get an L in front. Nkwazi: the children of the October 2026 register and of the Data Tool; their IDs get an N in front. A child already in another tool keeps one file. Also the figures of the 2026 section reports. Loading it twice does not create duplicates.${S.meta.starterPack ? ' Loaded already: pack of ' + esc(fmtDate(S.meta.starterPack)) + ', version ' + (S.meta.starterPackVersion || 1) + ' (' + S.history.length + ' report tables).' : ''}</p>
-      <input type="file" accept=".json,application/json" id="starterfile" class="in" style="margin-top:10px" aria-label="Starter pack file"><div id="startermsg" style="margin-top:10px"></div></section>
-    <section class="card${IS_DEMO ? ' hide' : ''}"><h2>Import from the Minsundu tool</h2><p class="sub">In Riccardo's tool, export the children to CSV (users_export.csv), then choose the file here. IDs stay the same (5000 and up). Running it again adds new children and fills empty fields; it never overwrites what was recorded here.</p>
-      <input type="file" accept=".csv,text/csv" id="importfile" class="in" style="margin-top:10px" aria-label="File to import"><div id="importmsg" style="margin-top:10px"></div></section>
-    <section class="card${IS_DEMO ? ' hide' : ''}"><h2>Import a Luigi list (Excel)</h2><p class="sub">The monthly Luigi statistics file with the list of names (NAME, SEX, AGE, PLACE). Children already in the records under the same name and a similar age are not created twice: they are linked. The month is read from the title ("Luigi statistics for ..."). Use the most recent list.</p>
-      <input type="file" accept=".xlsx" id="luigifile" class="in" style="margin-top:10px" aria-label="Luigi list file"><div id="luigimsg" style="margin-top:10px"></div></section>
-    <section class="card" style="grid-column:1/-1"><h2>Add photos from files</h2><p class="sub">Choose the pictures. The file name must be the name of the child. Check, then save.</p>
-      <input type="file" accept="image/*" multiple id="photosfile" class="in" style="margin-top:10px" aria-label="Photos file"><div id="photosmsg" style="margin-top:10px"></div></section>
-    <section class="card"><h2>Backup</h2><p class="sub">Download a full copy of the data. Keep it on a USB key or Google Drive (not shared publicly: it contains children's personal data). ${S.meta.lastBackup ? 'Last backup: ' + esc(fmtDate(S.meta.lastBackup)) + '.' : 'No backup made yet.'}</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="backup">Download backup</button><label class="btn">Restore a backup<input type="file" accept=".json,application/json" id="restorefile" class="hide"></label></div></section>
-    <section class="card"><h2>Export in Excel</h2><p class="sub">Everything in one Excel file (one sheet per table), or one table at a time. Every list in the app has its own "Export in Excel" button: it exports what is on the screen, with the filters you chose.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="export" data-k="all">Everything</button>${['children', 'visits', 'events', 'moves', 'sessions', 'outreach', 'attendance'].map(k => `<button class="btn" data-act="export" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></section>
-    <section class="card"><h2>Start again</h2><p class="sub">Deletes all data on this ${isPhone() ? 'phone' : 'computer'}. Make a backup first.</p><button class="btn danger" style="margin-top:10px" data-act="wipe">Delete all data on this ${isPhone() ? 'phone' : 'computer'}</button></section>
+  return `<div class="top"><div><h1>Data</h1><p class="lead">Import, backup and export.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="#/sync">Shared database</a><a class="btn" href="#/staff">People and settings</a></div></div>
+  <div class="dtlist">
+    ${IS_DEMO ? `<section class="card" style="grid-column:1/-1;border:2px solid var(--orange)"><h2>Demo version</h2><p class="sub">This file is for trying the app with invented children, so loading real data is turned off. The real version is a separate file.</p><button class="btn" style="margin-top:10px" data-act="resetdemo">Start the demo again</button></section>` : ''}
+    ${IS_DEMO ? '' : fold('dt-start', 'First start: load the starter pack', `<section class="card"><h2>First start: load the starter pack</h2><p class="sub">One file with what was collected before the app. Minsundu: the 179 children of the Minsundu tool, same IDs. Luigi: the children with photos and the 2026 day and night attendance; their IDs get an L in front. Nkwazi: the children of the October 2026 register and of the Data Tool; their IDs get an N in front. A child already in another tool keeps one file. Also the figures of the 2026 section reports. Loading it twice does not create duplicates.${S.meta.starterPack ? ' Loaded already: pack of ' + esc(fmtDate(S.meta.starterPack)) + ', version ' + (S.meta.starterPackVersion || 1) + ' (' + S.history.length + ' report tables).' : ''}</p>
+      <input type="file" accept=".json,application/json" id="starterfile" class="in" style="margin-top:10px" aria-label="Starter pack file"><div id="startermsg" style="margin-top:10px"></div></section>`)}
+    ${IS_DEMO ? '' : fold('dt-mins', 'Import from the Minsundu tool', `<section class="card"><h2>Import from the Minsundu tool</h2><p class="sub">In Riccardo's tool, export the children to CSV (users_export.csv), then choose the file here. IDs stay the same (5000 and up). Running it again adds new children and fills empty fields; it never overwrites what was recorded here.</p>
+      <input type="file" accept=".csv,text/csv" id="importfile" class="in" style="margin-top:10px" aria-label="File to import"><div id="importmsg" style="margin-top:10px"></div></section>`)}
+    ${IS_DEMO ? '' : fold('dt-luigi', 'Import a Luigi list (Excel)', `<section class="card"><h2>Import a Luigi list (Excel)</h2><p class="sub">The monthly Luigi statistics file with the list of names (NAME, SEX, AGE, PLACE). Children already in the records under the same name and a similar age are not created twice: they are linked. The month is read from the title ("Luigi statistics for ..."). Use the most recent list.</p>
+      <input type="file" accept=".xlsx" id="luigifile" class="in" style="margin-top:10px" aria-label="Luigi list file"><div id="luigimsg" style="margin-top:10px"></div></section>`)}
+    ${fold('dt-photos', 'Add photos from files', `<section class="card"><h2>Add photos from files</h2><p class="sub">Choose the pictures. The file name must be the name of the child. Check, then save.</p>
+      <input type="file" accept="image/*" multiple id="photosfile" class="in" style="margin-top:10px" aria-label="Photos file"><div id="photosmsg" style="margin-top:10px"></div></section>`)}
+    ${fold('dt-backup', 'Backup', `<section class="card"><h2>Backup</h2><p class="sub">Download a full copy of the data. Keep it on a USB key or Google Drive (not shared publicly, because it holds children's personal data). ${S.meta.lastBackup ? 'Last backup: ' + esc(fmtDate(S.meta.lastBackup)) + '.' : 'No backup made yet.'}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="backup">Download backup</button><label class="btn">Restore a backup<input type="file" accept=".json,application/json" id="restorefile" class="hide"></label></div></section>`, `${S.meta.lastBackup ? 'Last: ' + esc(fmtDate(S.meta.lastBackup)) : 'Never'}`)}
+    ${fold('dt-export', 'Export in Excel', `<section class="card"><h2>Export in Excel</h2><p class="sub">Everything in one Excel file (one sheet per table), or one table at a time. Every list in the app has its own "Export in Excel" button, which exports what is on the screen with the filters you chose.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="export" data-k="all">Everything</button>${['children', 'visits', 'events', 'moves', 'sessions', 'outreach', 'attendance'].map(k => `<button class="btn" data-act="export" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></section>`)}
+    ${fold('dt-wipe', 'Start again', `<section class="card"><h2>Start again</h2><p class="sub">Deletes all data on this ${isPhone() ? 'phone' : 'computer'}. Make a backup first.</p><button class="btn danger" style="margin-top:10px" data-act="wipe">Delete all data on this ${isPhone() ? 'phone' : 'computer'}</button></section>`)}
   </div>`;
 }
 
@@ -3456,7 +3486,7 @@ function vHelp() {
     <section class="card"><h2>Every day</h2><ol style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
       'Open the app and tap your name. Staff names ask for the staff PIN.',
       'Start from Home, in the box of your centre or section.',
-      'Record what you did: attendance, a visit, a session, something that happened.',
+      'Record what you did (attendance, a visit, a session, something that happened).',
       'To do shows what is still open.',
       'On a phone the menu is at the bottom: Home, Attendance, Monitoring, Children, More.'])}</ol></section>
     <section class="card"><h2>Without internet</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
@@ -3467,22 +3497,22 @@ function vHelp() {
     <section class="card"><h2>Visits</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
       'Each section plans and records its own visits. Home visits to Minsundu and Nkwazi children are made by the Family Section.',
       'The Education office opens the report of each visit and validates it, or sends it back.',
-      'A visit sent back: open it, add what is missing, send it again.',
+      'Open a visit sent back, add what is missing and send it again.',
       'The reports count the validated visits.',
-      'Before it is validated you can change it: open its report, Change the report.',
-      'A visit recorded by mistake: open its report, Cancel this visit.'])}</ul></section>
+      'Until a visit is validated, Change the report in its report changes it.',
+      'Cancel this visit, in its report, removes a visit recorded by mistake.'])}</ul></section>
     <section class="card"><h2>The file of the child</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
       'One file per child, with the same ID at Luigi, Minsundu and Nkwazi.',
-      'In the file: path between the centres, school and term results, monthly reports, documents, referrals, history.',
+      'The file holds the path between the centres, school and term results, monthly reports, documents, referrals and history.',
       'A file is closed and reopened, never deleted.',
       'A line written by mistake: Cancel, next to the line in the history.',
-      'Guest (first name on the opening screen): names, photos and personal details are hidden and nothing can be changed.'])}</ul></section>
+      'Guest (first name on the opening screen) hides names, photos and personal details and changes nothing.'])}</ul></section>
     <section class="card"><h2>Reports</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
       'The monthly table of each section is counted from what is recorded.',
       'Copy it into the Word report, or download it for Excel.',
-      'Not in the app yet: clinic and kitchen data.'])}</ul></section>
+      'Clinic and kitchen data are not in the app yet.'])}</ul></section>
     <section class="card soft"${IS_DEMO ? ' style="border:2px solid var(--orange)"' : ''}><h2>Tell us</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
-      'Comment button, on every page: write what is wrong or missing on that page.',
+      'The Comment button, on every page, is for writing what is wrong or missing on that page.',
       'What do you record today that you cannot record here?',
       'What takes longer here than on paper?'])}</ul></section>
   </div>`;
@@ -3598,6 +3628,7 @@ function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location
       case 'staff': body = canAdminPage() ? vStaff(r) : vHome(r); break;
       case 'help': body = vHelp(); active = ''; break;
       case 'more': body = vMore(); active = 'more'; break;
+      case 'invite': body = vInvite(); active = 'more'; break;
       case 'sync': body = vSync(); active = 'more'; break;
       case 'feedback': body = vFeedback(r); active = 'staff'; break;
       case 'activities': body = vActivities(r); break;
@@ -3814,7 +3845,7 @@ document.addEventListener('click', e => {
   else if (act === 'wipe') { if (confirm('Delete all data on this ' + (isPhone() ? 'phone' : 'computer') + '? This cannot be undone.')) { const staff = S.staff; S = blankState(); S.staff = staff; save(); toast('All data deleted', 'ok'); go('#/home'); } }
 });
 function copyText(t) {
-  const done = () => toast('Table copied: paste it into Word or Excel');
+  const done = () => toast('Table copied. Paste it into Word or Excel.');
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
   function fallback() { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copy not allowed here', 'no'); } ta.remove(); }
 }
@@ -4152,7 +4183,7 @@ function luigiStaffHtml(d, sh) {
       <select class="in" data-lstaffadd="${sh.k}" data-d="${d}" style="width:auto;min-height:44px" aria-label="Add another person"><option value="">Add another person</option>${others.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></div>
     ${s && s.staff && !ids.length ? `<div class="sub">Recorded before as: ${esc(s.staff)}</div>` : ''}
     <div class="fs two" style="margin-top:8px"><label class="f">Places and facts of the day<textarea class="in" rows="2" data-lnote="${sh.k}" data-lf="notes" data-d="${d}" placeholder="Where you went, what happened">${esc(s ? s.notes || '' : '')}</textarea></label>
-    <label class="f">Findings: what is your assessment?<textarea class="in" rows="2" data-lnote="${sh.k}" data-lf="findings" data-d="${d}" placeholder="What you understood today about the children and the street: new faces, changes, risks, what to do next">${esc(s ? s.findings || '' : '')}</textarea></label></div>${s && !GUEST ? `<p style="margin:10px 0 0"><button type="button" class="btn sm danger" data-dact="clearsheet" data-k="${sh.k}" data-d="${d}">Cancel this sheet</button></p>` : ''}</details>`;
+    <label class="f">Findings (your assessment)<textarea class="in" rows="2" data-lnote="${sh.k}" data-lf="findings" data-d="${d}" placeholder="New faces, changes, risks and what to do next">${esc(s ? s.findings || '' : '')}</textarea></label></div>${s && !GUEST ? `<p style="margin:10px 0 0"><button type="button" class="btn sm danger" data-dact="clearsheet" data-k="${sh.k}" data-d="${d}">Cancel this sheet</button></p>` : ''}</details>`;
 }
 function luigiKids(m, mode) {
   const map = luigiMonthMap(m, mode), cat = route().q.get('lcat') || '', term = (UI.lattq || '').trim().toLowerCase(), seen = route().q.get('lseen') === '1';
@@ -4270,7 +4301,7 @@ function vLuigiAtt(r) {
   }
   const lead = tab === 'today' ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : tab === 'sum' ? 'Year ' + m.slice(0, 4) : (L_MODE[tab] ? lSheet(tab === 'centre' ? 'dropin' : tab).label + ' · ' : '') + fmtMonth(m);
   /* a phone (beta 1.15): the title, the day, the three sheets, then the names. The other registers, the month views and another day open from "Change" */
-  const ph = isPhone(), known = `<details class="card soft more knowncard"${r.q.get('go') === 'knownq' ? ' open' : ''}><summary>New face? Check if the child is already known</summary>
+  const ph = isPhone(), known = `<details class="card soft more knowncard"${r.q.get('go') === 'knownq' ? ' open' : ''}><summary>Check if a new face is already known</summary>
     <div style="margin-top:10px"><input class="in" id="knownq" data-ctx="luigi" placeholder="Name or nickname" autocomplete="off" aria-label="Name or nickname of the child"><div id="knownbox" style="margin-top:8px"></div></div></details>`;
   if (ph) return `<div class="top attop"><div><h1>Attendance · Luigi</h1>${tab === 'today' ? '' : `<p class="lead">${esc(lead)}</p>`}</div>${attMoreBtn()}</div>
   <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg('Luigi')}<p class="sec" style="margin:0">Daily sheet, month or year</p>${tabs}${when ? `<p class="sec" style="margin:0">${tab === 'today' ? 'Another day' : 'Another month'}</p><div>${when}</div>` : ''}</div></div>
@@ -4280,7 +4311,7 @@ function vLuigiAtt(r) {
   ${tab === 'today' ? dayBar(d, 'ld') + filters : ''}
   ${tabs}
   ${when ? `<div class="attctl">${when}</div>` : ''}
-  <details class="card soft more knowncard"${r.q.get('go') === 'knownq' ? ' open' : ''}><summary>New face? Check if the child is already known</summary>
+  <details class="card soft more knowncard"${r.q.get('go') === 'knownq' ? ' open' : ''}><summary>Check if a new face is already known</summary>
     <div style="margin-top:10px"><input class="in" id="knownq" data-ctx="luigi" placeholder="Name or nickname" autocomplete="off" aria-label="Name or nickname of the child"><div id="knownbox" style="margin-top:8px"></div></div></details>
   ${tab === 'today' ? '' : filters}${body}`;
 }
@@ -4534,7 +4565,7 @@ function planPicker(m, team, centre) {
     <div class="pfil"><div class="seg" role="group" aria-label="Centre">${centres.map(k => `<a href="#" data-q="vc=${k}&pcmp=&pall=" class="${centre === k ? 'on' : ''}">${esc(CENTRE_LABEL[k])}</a>`).join('')}<a href="#" data-q="vc=all&pcmp=&pall=" class="${centre === 'all' ? 'on' : ''}">All centres</a></div>
       <div class="seg" role="group" aria-label="Which children">${PLAN_F.filter(([k, l, f]) => !k || k === pf || base.some(f)).map(([k, l, f]) => `<a href="#" data-q="pf=${k}&pall=" class="${pf === k ? 'on' : ''}">${l} · ${base.filter(f).length}</a>`).join('')}</div>
       <select class="in" data-filter="pcmp" aria-label="Compound" style="width:auto">${opt(Object.entries(places).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ v: k, l: k + ' · ' + n })), cmp, 'All compounds')}</select></div>
-    <p class="sub" style="margin:8px 0 0">Longest without a visit first. Tap a face: in the plan. Tap again: out. Purple ring: referred by a colleague. Red ring: late. Orange ring: never visited.</p>
+    <p class="sub" style="margin:8px 0 0">Children longest without a visit come first. A tap puts a child in the plan, a second tap takes the child out. A purple ring means referred by a colleague, red late, orange never visited.</p>
     <div id="pgridbox">${planGrid(m, team, centre)}</div>${sch ? '</details>' : ''}
   </div>`;
 }
@@ -4605,7 +4636,7 @@ function defReport() { const m = mainFlag(USER); return ['Family', 'School', 'Co
 function centreGuide(full) {
   const lm = planMonth();
   const G = [
-    { k: 'Luigi', title: 'Luigi Drop-in', sub: 'Street outreach and drop-in', color: SECTIONS.Luigi.color, links: [['Attendance', '#/attendance?c=Luigi'], ['Children', '#/children?section=Luigi'], ['Admissions and discharges', '#/paths?ps=Luigi'], ['Monitoring', '#/visits?vt=Luigi&vtab=need'], ['New face? Check', '#/attendance?c=Luigi&go=knownq'], ['Reports', '#/reports?s=Luigi']] },
+    { k: 'Luigi', title: 'Luigi Drop-in', sub: 'Street outreach and drop-in', color: SECTIONS.Luigi.color, links: [['Attendance', '#/attendance?c=Luigi'], ['Children', '#/children?section=Luigi'], ['Admissions and discharges', '#/paths?ps=Luigi'], ['Monitoring', '#/visits?vt=Luigi&vtab=need'], ['Check a new face', '#/attendance?c=Luigi&go=knownq'], ['Reports', '#/reports?s=Luigi']] },
     { k: 'Minsundu', title: 'Minsundu', sub: 'UCC and Youth', color: SECTIONS.UCC.color, links: [['Attendance: UCC', '#/attendance?c=Minsundu&g=UCC'], ['Attendance: Youth', '#/attendance?c=Minsundu&g=Youth'], ['Attendance: non-residents', '#/attendance?c=Minsundu&g=Non-resident'], ['Attendance: literacy class', '#/attendance?c=Literacy'], ['Monthly reports', '#/monthly'], ['Children', '#/children?section=Minsundu'], ['Admissions and discharges', '#/paths?ps=Minsundu'], ['Monitoring', '#/visits?vt=Family&vc=Minsundu'], ['Absences to check', '#/attendance?c=Minsundu&go=attcheck'], ['Reports', '#/reports?s=' + ('UCC')]] },
     { k: 'Nkwazi', title: 'Nkwazi', sub: 'Centre register and community school', color: SECTIONS.Nkwazi.color, links: [['Attendance: centre', '#/attendance?c=Nkwazi'], ['Attendance: community school', '#/attendance?c=School'], ['Children', '#/children?section=Nkwazi'], ['Admissions and discharges', '#/paths?ps=Nkwazi'], ['Monitoring', '#/visits?vt=Family&vc=Nkwazi'], ['Absences to check', '#/attendance?c=Nkwazi&go=attcheck'], ['Reports', '#/reports?s=Nkwazi']] },
     { k: 'Sports', title: 'Sports', sub: 'Trainings, matches and players', color: '#73726E', links: [['Attendance', '#/activities'], ['Players', '#/players'], ['Weekly plan', '#/week/Sports'], ['Case studies', '#/cases?s=Sports']] },
@@ -4618,7 +4649,7 @@ function centreGuide(full) {
   if (adm || hasFlag('School')) fsc.push(['Record a school visit', '#/schoolvisit'], ['Pupils by school', '#/school']);
   if (adm || hasFlag('Counseling')) fsc.push(['Record a counselling session', '#/counseling']);
   if (!adm && mainFlag(USER) === 'Counseling') fsc.push(['Weekly report', '#/reports?s=Counseling&cv=week'], ['Monthly report', '#/reports?s=Counseling&cv=month']);
-  const DAILY = { Luigi: [['Attendance', '#/attendance?c=Luigi'], ['New face? Check', '#/attendance?c=Luigi&go=knownq']], Minsundu: [['Attendance', '#/attendance?c=Minsundu'], ['Attendance: literacy class', '#/attendance?c=Literacy'], ['Monthly reports', '#/monthly']], Nkwazi: [['Attendance: centre', '#/attendance?c=Nkwazi'], ['Attendance: community school', '#/attendance?c=School']], All: fsc, Sports: [['Attendance', '#/activities'], ['Players', '#/players']] };
+  const DAILY = { Luigi: [['Attendance', '#/attendance?c=Luigi'], ['Check a new face', '#/attendance?c=Luigi&go=knownq']], Minsundu: [['Attendance', '#/attendance?c=Minsundu'], ['Attendance: literacy class', '#/attendance?c=Literacy'], ['Monthly reports', '#/monthly']], Nkwazi: [['Attendance: centre', '#/attendance?c=Nkwazi'], ['Attendance: community school', '#/attendance?c=School']], All: fsc, Sports: [['Attendance', '#/activities'], ['Players', '#/players']] };
   if (!full) G.forEach(g => { g.links = DAILY[g.k]; });
   /* the supervisors of a centre write its weekly plan on any day: a button in Start here (the owner, 30/11 and 1/12) */
   if (!full && typeof wkWriter === 'function') G.forEach(g => { if (WK_UNITS.includes(g.k) && wkWriter(USER, g.k)) g.links = g.links.concat([['Weekly plan', '#/week/' + g.k + '/edit']]); });
@@ -4644,7 +4675,7 @@ document.addEventListener('click', e => {
   else if (act === 'ptoggle') {
     const c = child(b.dataset.id), tm = b.dataset.team, m = b.dataset.m; if (!c) return;
     const p = plans().find(x => String(x.childId) === String(c.id) && x.month === m && tmatch(planTeam(x), tm));
-    if (p && planStatus(p).k !== 'planned') return toast('A visit is already recorded: it stays in the plan', 'no');
+    if (p && planStatus(p).k !== 'planned') return toast('A visit is already recorded, so the child stays in the plan', 'no');
     if (p) { S.plans = plans().filter(x => x.id !== p.id); syncMeta().rmPlans[p.id] = Date.now(); } else addPlan(c.id, m, tm === 'all' ? teamFor(c) : tm);
     save(); render();
   }
@@ -4736,6 +4767,22 @@ function staffTable() {
   ${list.map(s => `<tr style="${s.active ? '' : 'opacity:.55'}"><td class="sname"><b>${esc(s.name)}</b><input class="in" data-staff="role" data-id="${esc(s.id)}" value="${esc(s.role || '')}" placeholder="Role" aria-label="Role of ${esc(s.name)}"><input class="in snick" data-staff="nick" data-id="${esc(s.id)}" value="${esc(staffNick(s))}" placeholder="Nickname" aria-label="Nickname of ${esc(s.name)}"></td>${flagChecks(s, s.id === USER.id)}<td data-l="Confidential"><label class="sflag"><input type="checkbox" data-staff="conf" data-id="${esc(s.id)}"${['Admin', 'Site', 'Mgmt', 'Counseling'].some(k => staffAreas(s).includes(k)) ? ' checked disabled title="Education office, administration, site admins and counsellors always see it"' : s.conf ? ' checked' : ''}>All centres</label></td><td class="num" data-l="Children followed"><a href="#/children?who=${esc(s.id)}">${S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length}</a></td><td data-l="Status"><span class="sstat">${s.active ? officeTag('ok', 'Active') : '<span class="cyp-tag">Left</span>'}${s.id === USER.id ? '' : `<button class="btn sm" data-act="staffactive" data-id="${esc(s.id)}" aria-label="${s.active ? 'Set ' + esc(s.name) + ' as left' : 'Set ' + esc(s.name) + ' as active'}">${s.active ? 'Set as left' : 'Set as active'}</button>`}</span></td></tr>`).join('')}
   </tbody></table></div>`;
 }
+/* People (beta 1.18): one line for each person (name, what the person does, and Left for who left); a tap opens the role, the access, the areas, the confidential notes,
+   the children followed and the button to set the person as left. Same boxes as the table of beta 1.9.1, so every change is saved as before */
+function staffPeople() {
+  const list = S.staff.slice().sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name)), self = s => s.id === USER.id;
+  const group = (t, html) => `<div class="spgrp"><p class="sec">${t}</p>${html}</div>`;
+  const one = s => { const kids = S.children.filter(c => c.responsible === s.id && c.status !== 'Closed').length, conf = ['Admin', 'Site', 'Mgmt', 'Counseling'].some(k => staffAreas(s).includes(k));
+    return `<details class="pfold sperson${s.active ? '' : ' sleft'}" data-pf="st-${esc(s.id)}"${UI.pf && UI.pf.page === location.hash.split('?')[0] && UI.pf.open['st-' + s.id] ? ' open' : ''}><summary><span class="pft"><b>${esc(s.name)}</b><small>${esc([s.role, areasText(s)].filter(Boolean).join(' · ') || 'No area yet')}</small></span>${s.active ? '' : '<span class="pfn"><span class="cyp-tag">Left</span></span>'}</summary>
+    <div class="spbody">
+      <div class="fs two"><label class="f"><span>Role</span><input class="in" data-staff="role" data-id="${esc(s.id)}" value="${esc(s.role || '')}" aria-label="Role of ${esc(s.name)}"></label><label class="f"><span>Nickname</span><input class="in snick" data-staff="nick" data-id="${esc(s.id)}" value="${esc(staffNick(s))}" aria-label="Nickname of ${esc(s.name)}"></label></div>
+      ${group('Works in', `<div class="sflags">${STAFF_FLAGS.filter(([k]) => !ACCESS_FLAGS.includes(k) && !SUP_FLAGS.includes(k)).map(([k]) => flagBox(s, k, FLAG_AREA[k] || FLAG_LABEL[k], self(s))).join('')}</div>`)}
+      ${group('Access', `<div class="sflags">${ACCESS_FLAGS.concat(SUP_FLAGS).map(k => flagBox(s, k, FLAG_LABEL[k], self(s))).join('')}</div>`)}
+      ${group('Confidential notes', `<label class="sflag"><input type="checkbox" data-staff="conf" data-id="${esc(s.id)}"${conf ? ' checked disabled title="Education office, administration, site admins and counsellors always see it"' : s.conf ? ' checked' : ''}>Sees them in all centres</label>`)}
+      <div class="spfoot"><a href="#/children?who=${esc(s.id)}">${kids} ${kids === 1 ? 'child' : 'children'} followed</a>${self(s) ? '' : `<button class="btn sm" data-act="staffactive" data-id="${esc(s.id)}" aria-label="${s.active ? 'Set ' + esc(s.name) + ' as left' : 'Set ' + esc(s.name) + ' as active'}">${s.active ? 'Set as left' : 'Set as active'}</button>`}</div>
+    </div></details>`; };
+  return `<div class="splist">${list.map(one).join('')}</div>`;
+}
 function loginTiles() {
   const st = activeStaff(), groups = FLAG_PRIORITY.map(f => [f, st.filter(s => mainFlag(s) === f)]).concat([['', st.filter(s => !mainFlag(s))]]).filter(g => g[1].length);
   const order = ['Site', 'Mgmt', 'Admin', 'Minsundu', 'Nkwazi', 'Luigi', 'Family', 'School', 'Counseling', 'Sports', ''];
@@ -4747,7 +4794,7 @@ document.addEventListener('change', e => {
   const s = S.staff.find(x => x.id === el.dataset.id); if (!s) return;
   const said = () => toast('Saved: ' + s.name, 'ok');
   if (el.dataset.staff === 'flag') { if (ACCESS_FLAGS.includes(el.dataset.flag) && !isSite()) { el.checked = !el.checked; return toast('Only a site admin gives this access', 'no'); } const a = new Set(staffAreas(s)); if (el.checked) a.add(el.dataset.flag); else a.delete(el.dataset.flag); s.areas = STAFF_FLAGS.map(x => x[0]).filter(k => a.has(k)); s.admin = s.areas.includes('Admin'); s.section = mainFlag(s) || 'Other'; save(); said(); }
-  else if (el.dataset.staff === 'role') { s.role = el.value.trim(); save(); said(); }
+  else if (el.dataset.staff === 'role') { s.role = el.value.trim(); save(); const y = window.scrollY; render(); window.scrollTo(0, y); said(); } /* beta 1.18: the line of the person shows the new role */
   else if (el.dataset.staff === 'conf') { s.conf = !!el.checked; save(); said(); }
   else if (el.dataset.staff === 'prog') { s.prog = !!el.checked; save(); said(); }
   else if (el.dataset.staff === 'nick') { const v = el.value.replace(/[()]/g, '').trim(); s.name = staffBase(s) + (v ? ' (' + v + ')' : ''); save(); render(); said(); }
@@ -4930,13 +4977,13 @@ function attCheckTop(centre, grp, d) {
   const g = attGap(centre, grp), miss = missingIn(centre), out = [];
   if (g && d === today() && (g.days == null || g.days >= 2)) out.push(`<div class="warn">${g.days == null ? 'No attendance has been marked yet' : `Attendance not marked for <b>${g.days} days</b>`} for ${esc(CENTRE_LABEL[centre] || centre)}, ${esc(grpText(grp))}${g.last ? '. Last day marked: ' + esc(fmtDate(g.last)) + '. Use the arrows or the date to fill the days missed' : ''}.</div>`);
   const lg = longIn(centre);
-  if (lg.length) out.push(`<div class="warn" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span><b>${lg.length} ${lg.length === 1 ? 'child has' : 'children have'}</b> not come for ${absSet().review} days or more: check if the status has to change.</span><a class="btn sm" href="#" data-scroll="attlong">See who</a></div>`);
+  if (lg.length) out.push(`<div class="warn" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span><b>${lg.length} ${lg.length === 1 ? 'child has' : 'children have'}</b> not come for ${absSet().review} days or more. Check if the status has to change.</span><a class="btn sm" href="#" data-scroll="attlong">See who</a></div>`);
   if (miss.length) out.push(`<div class="note" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span><b>${miss.length} ${miss.length === 1 ? 'child' : 'children'}</b> absent ${absSet().alert} days or more in a row.</span><a class="btn sm" href="#" data-scroll="attcheck">See who</a></div>`);
   return out.join('');
 }
 function attCheckList(centre) {
   const miss = missingIn(centre), lg = longIn(centre); if (!miss.length && !lg.length) return '';
-  const longHtml = lg.length ? `<section class="card" id="attlong" style="border-color:var(--red,#E03E3E)"><h2>Not coming for ${absSet().review} days or more: check the status · ${lg.length}</h2><p class="sub" style="margin:2px 0 6px">Comes rarely: make semi-active. Has left: close the file.</p>
+  const longHtml = lg.length ? `<section class="card" id="attlong" style="border-color:var(--red,#E03E3E)"><h2>Not coming for ${absSet().review} days or more: check the status · ${lg.length}</h2><p class="sub" style="margin:2px 0 6px">Make semi-active a child who comes rarely, and close the file of a child who has left.</p>
     ${lg.map(x => `<div class="it">${avatar(x.c, 34)}<div class="w"><b>${childLink(x.c)}</b><span>${esc(SECTIONS[x.c.section].label)} · ${esc(x.c.status)} · absent since ${esc(fmtDate(x.since))}</span></div><span class="chip c-red">${x.days} days</span><a class="btn sm" href="#/child/${esc(x.c.id)}/status">Check the status</a></div>`).join('')}</section>` : '';
   if (!miss.length) return longHtml;
   return longHtml + `<section class="card" id="attcheck"><h2>Absent ${absSet().alert} days or more in a row · ${miss.length}</h2><p class="sub" style="margin:2px 0 6px">Counted on the days when attendance was marked.</p>
@@ -5055,7 +5102,7 @@ function homeTodo() {
   <div class="grid ${cards.length >= 3 ? 'g3' : cards.length === 2 ? 'g2' : ''} ovgrid" id="ovgrid" style="align-items:start${cards.length === 1 ? ';max-width:640px' : ''}">${cards.map(c => `<section class="card ovcard" style="border-top:5px solid ${c.color}"><h2>${esc(c.title)}</h2>
     <p class="ovsum ${open(c) ? 'has' : 'ok'}">${c.empty ? esc(c.empty) : open(c) ? open(c) + (open(c) === 1 ? ' thing' : ' things') + ' to look at' : 'Nothing open'}</p>
     ${c.lines.map(l => `<a class="al ${l.lvl}" href="${l.href}">${l.n !== '' ? `<b>${esc(l.n)}</b>` : '<b>·</b>'}<span>${esc(l.text)}</span><i aria-hidden="true">›</i></a>`).join('')}</section>`).join('')}</div>
-  <p class="sub" style="margin:6px 0 0">Red: late. Orange: soon. Grey: this month.</p></section>`;
+  <p class="sub" style="margin:6px 0 0">Red means late, orange soon, grey this month.</p></section>`;
 }
 function vPending(r) {
   const cards = overviewData(), mine = USER ? staffAreas(USER) : [];
@@ -5068,7 +5115,7 @@ function vPending(r) {
     ${c.lines.map(l => `<a class="al ${l.lvl}" href="${l.href}">${l.n !== '' ? `<b>${esc(l.n)}</b>` : '<b>·</b>'}<span>${esc(l.text)}</span><i aria-hidden="true">›</i></a>`).join('')}</section>`;
   return `<div class="top"><div><h1>To do</h1><p class="lead">Tap a line to open the list.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="xl" data-k="pending">Export in Excel</button></div></div>
   <div class="grid g3 ovgrid" id="ovgrid" style="align-items:start">${sorted.map(card).join('')}</div>
-  <p class="sub" style="margin:0">Red: late. Orange: soon. Grey: this month.</p>`;
+  <p class="sub" style="margin:0">Red means late, orange soon, grey this month.</p>`;
 }
 
 document.addEventListener('click', e => {
@@ -5099,34 +5146,55 @@ function mobileNav(active, pc) {
   const n = k => k === 'tasks' ? taskOpenFor(USER).length : k === (main.includes('pending') ? 'pending' : 'home') ? pc : 0;
   return `<nav class="mnav" aria-label="Main, phone">${main.map(k => `<a href="#/${k}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${svg(k)}<span>${lab[k]}${n(k) ? ` <span class="cyp-badge">${n(k) > 99 ? '99+' : n(k)}</span>` : ''}</span></a>`).join('')}<a href="#/more" class="${cur === 'more' ? 'on' : ''}"${cur === 'more' ? ' aria-current="page"' : ''}>${svg('more')}<span>More</span></a></nav>`;
 }
+/* the pages reached from More: the bar marks More while one of them is open */
+const MORE_PAGES = ['more', 'staff', 'logframe', 'sync', 'invite', 'cases', 'groups', 'week', 'referrals', 'monthly', 'school', 'players', 'feedback', 'help'];
+/* More (beta 1.18, the owner, 2/12: "slim, easy to understand everywhere; group and open with the arrow"). The same page on the phone and on the computer:
+   four groups closed under their title, the first one open; a row is a name and one line of words. What is already in the bar is not repeated */
 function vMore() {
-  const pc = todoCount(), bar = mnavItems(), item = (h, t, s, n) => `<a class="mitem" href="${h}"><span><b>${t}</b><small>${s}</small></span>${n ? `<span class="chip c-red">${n}</span>` : ''}<i aria-hidden="true">›</i></a>`;
-  const out = k => !bar.includes(k);
-  return `<div class="top attop"><div><h1>More</h1><p class="lead">${esc(USER.name)}${staffAreas(USER).length ? ' · ' + esc(areasText(USER)) : ''}</p></div><button class="btn sm" data-act="logout">Sign out</button></div>
-  <div class="mlist">
-    ${seesOverview() && out('pending') ? item('#/pending', 'To do', 'What is still open, section by section', pc) : ''}
-    ${out('attendance') ? item('#/attendance', 'Attendance', 'Registers of Minsundu, Nkwazi and Luigi') : ''}
-    ${out('visits') ? item('#/visits', 'Monitoring', 'Home visits and school visits') : ''}
-    ${out('children') ? item('#/children', 'Children', 'Find a child, open the profile') : ''}
-    ${out('tasks') ? item('#/tasks', 'Tasks', 'Given to a person or to a team', taskOpenFor(USER).length) : ''}
-    ${out('counseling') ? item('#/counseling', 'Counselling', 'Record a session') : ''}
-    ${out('reports') ? item('#/reports', 'Reports', 'Tables of each section') : ''}
-    ${out('activities') && (seesOverview() || staffAreas(USER).includes('Sports')) ? item('#/activities', 'Activities', 'Sports and VET training · draft') : ''}
-    ${out('players') && (seesOverview() || staffAreas(USER).includes('Sports')) ? item('#/players', 'Players', 'Profiles by sport and group · draft') : ''}
-    ${out('school') ? item('#/school', 'Pupils by school', 'School visits and results per term') : ''}
-    ${item('#/cases', 'Case studies', 'Background, change and outcome of a child, in six parts')}
-    ${item('#/groups', 'Group activities', 'Workshops, parents meetings, Girl Child Program, school materials')}
-    ${item('#/week', 'Weekly plan', seesOverview() ? 'The week, sector by sector' : 'Monday to Sunday in each centre')}
-    ${item('#/referrals', 'Referrals', 'Between sections')}
-    ${item('#/monthly', 'Monthly reports', 'Minsundu key child form')}
-    <a class="mitem" href="#/sync"><span><b>Shared database</b><small>${syncOn() ? (SY.state === 'off' ? 'No connection: saved here, sent later' : 'Connected: sent and received by itself') : 'Not connected yet'}</small></span>${syncOn() && pendingCount() ? '<span class="chip c-blue">Sending</span>' : ''}<i aria-hidden="true">›</i></a>
-    ${seesOverview() ? item('#/logframe', 'Logframe', 'Indicators · draft') : ''}
-    ${canAdminPage() ? item('#/staff', 'Admin', isSite() ? 'People, areas, PIN, backup' : 'People, areas, targets') : ''}
-    ${typeof fbCan === 'function' && fbCan() ? `<a class="mitem mo" href="#" data-cmt="1"><span><b>Comment</b><small>Goes back to the page you were on. Then tap what is not clear.</small></span><i aria-hidden="true">›</i></a>` : ''}
-    ${item('#/help', 'How it works', 'And what we want to know from you')}
-  </div>
+  const pc = todoCount(), bar = isPhone() ? mnavItems() : NAV.filter(n => navShow(n[0], seesOverview())).map(n => n[0]), out = k => !bar.includes(k), sports = seesOverview() || staffAreas(USER).includes('Sports');
+  const item = (h, t, s, n) => `<a class="mitem" href="${h}"><span><b>${t}</b><small>${s}</small></span>${n ? `<span class="chip c-red">${n}</span>` : ''}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`;
+  const group = (id, title, rows, first) => { const L = rows.filter(Boolean); return L.length ? fold('mg-' + id, title, `<div class="mlist">${L.join('')}</div>`, '', first) : ''; };
+  const dev = isPhone() ? 'phone' : 'computer';
+  return `<div class="top attop"><div><h1>More</h1><p class="lead">${esc(USER.name)}${staffAreas(USER).length ? ' · ' + esc(areasText(USER)) : ''}</p></div><button class="btn sm onlyph" data-act="logout">Sign out</button></div>
+  ${group('work', 'Every day', [
+    seesOverview() && out('pending') ? item('#/pending', 'To do', 'What is still open, section by section', pc) : '',
+    out('attendance') ? item('#/attendance', 'Attendance', 'Registers of Minsundu, Nkwazi and Luigi') : '',
+    out('visits') ? item('#/visits', 'Monitoring', 'Home visits and school visits') : '',
+    out('tasks') ? item('#/tasks', 'Tasks', 'Given to a person or to a team', taskOpenFor(USER).length) : '',
+    out('counseling') ? item('#/counseling', 'Counselling', 'Record a session') : '',
+    item('#/week', 'Weekly plan', seesOverview() ? 'The week, sector by sector' : 'Monday to Sunday in each centre'),
+    out('activities') && sports ? item('#/activities', 'Activities', 'Sports and VET training') : ''], true)}
+  ${group('kids', 'Children and sections', [
+    out('children') ? item('#/children', 'Children', 'Find a child, open the profile') : '',
+    out('school') ? item('#/school', 'Pupils by school', 'School visits and results per term') : '',
+    item('#/cases', 'Case studies', 'Background, change and outcome of a child'),
+    item('#/groups', 'Group activities', 'Workshops, parents meetings, Girl Child Program'),
+    item('#/referrals', 'Referrals', 'Between sections'),
+    item('#/monthly', 'Monthly reports', 'Minsundu key child form'),
+    out('players') && sports ? item('#/players', 'Players', 'Profiles by sport and group') : ''])}
+  ${group('rep', 'Reports', [
+    out('reports') ? item('#/reports', 'Reports', 'Tables of each section') : '',
+    seesOverview() ? item('#/story', 'Interactive report', 'The year, the logframe and the month') : '',
+    seesOverview() ? item('#/logframe', 'Logframe', 'Indicators · draft') : ''])}
+  ${group('admin', 'Admin', canAdminPage() ? [
+    isSite() ? item('#/invite', 'Invite the staff', 'The link and the PIN to send') : '',
+    item('#/staff', 'People and settings', isSite() ? 'Who works where, PIN, targets' : 'Who works where, targets'),
+    isSite() ? item('#/staff/data', 'Data', 'Import, backup, export') : '',
+    item('#/feedback', 'Comments on the app', 'What the staff wrote')] : [])}
+  ${group('dev', 'This ' + dev + ' and help', [
+    `<a class="mitem" href="#/sync"><span><b>Shared database</b><small>${syncOn() ? (SY.state === 'off' ? 'No connection: saved here, sent later' : 'Connected: sent and received by itself') : 'Not connected yet'}</small></span>${syncOn() && pendingCount() ? '<span class="chip c-blue">Sending</span>' : ''}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`,
+    typeof fbCan === 'function' && fbCan() ? `<a class="mitem mo" href="#" data-cmt="1"><span><b>Comment</b><small>Tap what is not clear, then write</small></span>${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>` : '',
+    item('#/help', 'How it works', 'And what we want to know from you')])}
   ${installCard()}
-  <div class="card soft" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span class="sub">${storageOk ? 'Saved on this ' + (isPhone() ? 'phone' : 'computer') : 'Not saving: open the file in Chrome'} · ${VERSION}</span></div>`;
+  ${storageOk ? '' : '<div class="warn">Not saving: open the file in Chrome.</div>'}`;
+}
+/* the link for the staff, for a site admin (the owner, 2/12: "where is the link to give to the others?") */
+function inviteBody() {
+  const card = typeof staffLinkCard === 'function' ? staffLinkCard() : '';
+  return card || `<section class="card"><h2>Invite the staff</h2><p class="sub" style="margin:0">${!isSite() ? 'Only a site admin sees the link.' : IS_DEMO ? 'The demo has no link: it keeps its invented children on this device.' : 'The link exists once this ' + (isPhone() ? 'phone' : 'computer') + ' is connected to the shared database.'}</p>${isSite() && !IS_DEMO ? '<a class="btn pri" href="#/sync" style="margin-top:12px">Shared database</a>' : ''}</section>`;
+}
+function vInvite() {
+  return `<div class="top"><div><h1>Invite the staff</h1><p class="lead">Send the link, then the PIN, to each person. Staff only.</p></div></div>${inviteBody()}`;
 }
 function filtBtn() { return `<button type="button" class="btn mfbtn" data-mact="filters" aria-expanded="${UI.fopen ? 'true' : 'false'}">${UI.fopen ? 'Hide filters' : 'Filters'}</button>`; }
 
@@ -5477,7 +5545,7 @@ function vPaths(r) {
   <div class="grid g4">${tile('', F.rows.length, 'Worked with in the period')}${tile('in', nIn, 'Admitted')}${tile('out', nOut, 'Discharged or transferred')}${tile('here', nHere, 'Still at the centre')}</div>
   <section class="card" style="padding:6px 8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 4px"><h2 style="margin:0">Admissions and discharges register · ${rows.length}</h2><button class="btn sm" data-act="xl" data-k="paths">Export in Excel</button></div>
     <div class="tw"><table class="mt"><thead><tr><th>Name</th>${M ? '<th>UCC or Youth</th><th>Resident or not</th>' : ''}<th>Admitted</th><th>From</th><th>Out</th><th>Date</th><th>Reason</th></tr></thead><tbody>${rows.map(x => `<tr><td>${childLink(x.c)}<div class="sub">ID ${esc(x.c.id)} · ${esc(x.c.sex || '?')}</div></td>${M ? `<td>${esc(x.s.sec)}</td><td>${esc(x.c.residence || '')}</td>` : ''}<td>${esc(x.s.a ? (x.s.approx ? x.s.a.slice(0, 4) : fmtDate(x.s.a)) : 'not written')}</td><td>${esc(x.srcLab)}</td><td>${x.s.end ? esc(x.outLab) : `<span class="chip ${STATUS_CHIP[x.c.status] || ''}">${esc(x.c.status)}</span>`}</td><td>${esc(x.s.end ? fmtDate(x.s.b) || 'not written' : '')}</td><td>${esc(reasonLabel(x.s.reason) || x.c.admissionNote || '')}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Nobody.</td></tr>'}</tbody></table></div></section>
-  <p class="sub" style="margin:0">New admission: add the child. Discharge: close the file. Transfer: Change status or centre.${M ? ' From resident to non-resident is not a discharge. From UCC to Youth is not a transfer.' : ''}</p>`;
+  <p class="sub" style="margin:0">Add a child for a new admission, close the file for a discharge, and use Change status or centre for a transfer.${M ? ' From resident to non-resident is not a discharge. From UCC to Youth is not a transfer.' : ''}</p>`;
 }
 
 /* ---------- absences: a short alert, and a long absence that asks to review the status ---------- */
@@ -5760,7 +5828,7 @@ function vFeedback(r) {
 function fbAct(act, b) {
   if (act === 'fbdone') { S.feedback.push({ id: uid('fb'), ref: b.dataset.id, ts: Date.now(), date: today(), by: USER ? USER.name : '' }); save(); render(); return true; }
   if (act === 'fball') { S.settings.feedbackAll = !!b.checked; S.meta.adminTs = Date.now(); if (S.meta.sync) syncMeta().adminDirty = Date.now(); save(); render(); return true; }
-  if (act === 'fbcopy') { const t = fbText(fbList().filter(x => !x.done)); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Could not copy: use Export in Excel', 'no')); else toast('Could not copy: use Export in Excel', 'no'); return true; }
+  if (act === 'fbcopy') { const t = fbText(fbList().filter(x => !x.done)); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('The table was not copied. Use Export in Excel.', 'no')); else toast('The table was not copied. Use Export in Excel.', 'no'); return true; }
   if (act === 'fbxl') { downloadXlsx('cyp-edu-comments-' + today(), [{ name: 'Comments', rows: [['Date', 'By', 'Page', 'Phone', 'Version', 'On the screen', 'Comment', 'Done']].concat(fbList().map(x => [x.date, x.by || '', x.page, x.phone ? 'yes' : '', x.v || '', x.text, x.note, x.done ? 'yes' : ''])), filter: true }]); return true; }
   return false;
 }
@@ -6375,7 +6443,7 @@ function monthlyBox(c) {
 function vMonthly(r) {
   const q = r.q, m = /^\d{4}-\d{2}$/.test(q.get('m') || '') ? q.get('m') : (monthDue() || thisMonth()), kids = monthlyKids(q), g = q.get('mg') || 'Resident';
   const done = kids.filter(c => monthlyOf(c, m)), chk = done.filter(c => monthlyOf(c, m).checkedBy), tile = (n, l) => `<div class="tile"><b>${n}</b><span>${l}</span></div>`;
-  return `<div class="top"><div><h1>Monthly reports · ${esc(fmtMonth(m))}</h1><p class="lead">Minsundu key child form: one for each child, every month.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}<button class="btn" data-act="xl" data-k="monthly">Export in Excel</button></div></div>
+  return `<div class="top"><div><h1>Monthly reports · ${esc(fmtMonth(m))}</h1><p class="lead">The Minsundu key child form is written for each child every month.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}<button class="btn" data-act="xl" data-k="monthly">Export in Excel</button></div></div>
   <div class="seg" role="group" aria-label="Children" style="margin-bottom:10px">${[['Resident', 'Residents'], ['UCC', 'UCC'], ['Youth', 'Youth'], ['Non-resident', 'Non-residents'], ['all', 'Everyone']].map(([k, l]) => `<a href="#" data-q="mg=${k}" class="${g === k ? 'on' : ''}">${l}</a>`).join('')}</div>
   <div class="grid g4">${tile(kids.length, 'Children')}${tile(done.length, 'Reports written')}${tile(kids.length - done.length, 'Still to write')}${tile(chk.length, 'Checked by the supervisor')}</div>
   <section class="card" style="padding:6px 8px">${kids.length ? kids.map(c => { const x = monthlyOf(c, m); return `<div class="it">${avatar(c, 34)}<div class="w"><b>${childLink(c)}</b><span>${esc(c.section)} · ${esc(c.residence || '')}${x ? ' · ' + esc(staffName(x.by)) + ' · ' + esc(fmtDate(x.on)) : ''}</span></div>${x ? (x.checkedBy ? '<span class="chip c-green">Checked</span>' : '<span class="chip">Written</span>') : '<span class="chip c-orange">To write</span>'}<a class="btn sm${x ? '' : ' pri'}" href="#/child/${esc(c.id)}/month?m=${m}">${x ? 'Open' : 'Write'}</a></div>`; }).join('') : '<p class="empty">No child here.</p>'}</section>`;
@@ -6734,7 +6802,7 @@ function taskForm(r) {
     <div class="fs">${field('What has to be done', 'title', t ? t.title : '', 'text', { req: true, wide: true, attrs: ' maxlength="140"' })}
       ${field('Details', 'note', t ? t.note : '', 'textarea', { wide: true, rows: 2 })}</div>
     <h3 class="tlab">For whom <span class="req">*</span></h3>
-    <p class="sub" style="margin:0 0 6px">A team: everyone who works there sees the task. One Done closes it for all.</p>
+    <p class="sub" style="margin:0 0 6px">Everyone in a team sees the task, and one Done closes it for all.</p>
     <div class="checks tchecks tteams">${TASK_TEAMS.map(([k, l]) => `<label><input type="checkbox" name="teams" value="${k}"${has(t && t.teams, k)}><span><b>${esc(l)}</b><small>${esc(taskTeamPeople(k) || 'Nobody yet')}</small></span></label>`).join('')}</div>
     <h3 class="tlab">People</h3>
     <div class="checks tchecks">${people.map(s => `<label><input type="checkbox" name="staff" value="${esc(s.id)}"${has(t && t.staff, s.id)}>${esc(s.name)}</label>`).join('')}</div>
@@ -6832,7 +6900,7 @@ function repCard(k, m) {
   let tag, line, acts = '';
   /* the Education office can approve a report as it is, sent or not, and take back its last step with Undo (comment of 25/11) */
   const approve = btn('check', R.state === 'sent' ? 'Approve' : 'Approve as it is', true), undo = adm && R.last && R.last.by && (R.last.type === 'Report checked' || R.last.type === 'Report sent back') ? btn('undo', 'Undo') : '';
-  if (R.state === 'open') { tag = '<span class="cyp-tag">Not sent</span>'; line = adm ? 'The section has not sent it yet. You can approve it as it is: the records of the month close.' : 'When the report is ready, send it. After that the records of the month cannot be changed.'; acts = adm ? approve : btn('send', 'Send to the Education office', true); }
+  if (R.state === 'open') { tag = '<span class="cyp-tag">Not sent</span>'; line = adm ? 'The section has not sent it yet. Approving it as it is closes the records of the month.' : 'When the report is ready, send it. After that the records of the month cannot be changed.'; acts = adm ? approve : btn('send', 'Send to the Education office', true); }
   else if (R.state === 'sent') { tag = '<span class="cyp-tag cyp-tag--warn">Sent</span>'; line = 'Sent by ' + who(R.sent) + '. The records of the month are closed.' + (adm ? '' : ' Waiting for the Education office.'); if (adm) acts = approve + btn('back', 'Send back'); }
   else if (R.state === 'checked') { tag = `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Approved</span>`; line = (R.sent ? 'Sent by ' + who(R.sent) + '. ' : 'Not sent by the section. ') + 'Approved by ' + who(R.last) + '. The records of the month are closed.'; if (adm) acts = undo + btn('back', 'Send back'); }
   else { tag = `<span class="cyp-tag cyp-tag--danger">${dsIcon('alert')}Sent back</span>`; line = 'Sent back by ' + who(R.last) + ': <b>' + esc(R.last.note || '') + '</b><br>The records of the month can be changed. Then send the report again.'; acts = adm ? approve + undo : btn('send', 'Send again to the Education office', true); }
@@ -6919,7 +6987,7 @@ function vGroups(r) {
   <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another section</p><div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${GRP_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div></div></div>
   ${monthPicker(m)}<a class="btn pri" href="#/groups/new${sec ? '?s=' + sec : ''}">Record a group activity</a>
   <section class="card"><h2>${esc(fmtMonth(m))} · ${L.length} ${L.length === 1 ? 'activity' : 'activities'}</h2>${L.length ? L.map(row).join('') : '<p class="empty">No group activity recorded in this month.</p>'}</section>`;
-  return `<div class="top"><div><h1>Group activities</h1><p class="lead">Workshops, parents meetings, Girl Child Program, cookery, school materials: one line each, with the names.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}<a class="btn pri" href="#/groups/new${sec ? '?s=' + sec : ''}">Record a group activity</a></div></div>
+  return `<div class="top"><div><h1>Group activities</h1><p class="lead">One line for each workshop, parents meeting, Girl Child Program session, cookery class or handing out of school materials, with the names.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}<a class="btn pri" href="#/groups/new${sec ? '?s=' + sec : ''}">Record a group activity</a></div></div>
   <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${GRP_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>
   <section class="card"><h2>${esc(fmtMonth(m))} · ${L.length} ${L.length === 1 ? 'activity' : 'activities'}</h2>${L.length ? L.map(row).join('') : '<p class="empty">No group activity recorded in this month.</p>'}</section>`;
 }
@@ -6928,7 +6996,7 @@ function vGroups(r) {
 function vGroupNew(r) {
   const q = r.q, sec = GRP_SECS.some(x => x[0] === q.get('s')) ? q.get('s') : grpDefSec();
   UI.grpKids = UI.grpKids || new Set();
-  return `<div class="top"><div><h1>Record a group activity</h1><p class="lead">One line for each activity: the day, what it was about, who took part.</p></div><a class="btn" href="#/groups">Back</a></div>
+  return `<div class="top"><div><h1>Record a group activity</h1><p class="lead">Each line says the day, what the activity was about and who took part.</p></div><a class="btn" href="#/groups">Back</a></div>
   <form class="card" data-form="group" style="max-width:860px"><div class="fs two">
     ${field('Section', 'section', sec, 'select', { req: true, options: opt(GRP_SECS.map(([v, l]) => ({ v, l })), sec) })}
     ${field('Kind of activity', 'kind', '', 'select', { req: true, options: opt(GRP_KINDS, q.get('k') || '', 'Choose') })}
@@ -6946,7 +7014,7 @@ function grpKidsHtml() {
   const f = document.querySelector('form[data-form="group"]'); if (!f) return '';
   const sec = f.elements.section ? f.elements.section.value : '';
   UI.grpKids = UI.grpKids || new Set();
-  return pickHtml('grp', { sel: UI.grpKids, def: GRP_REG[sec] || '', label: 'Who took part: tick the names' });
+  return pickHtml('grp', { sel: UI.grpKids, def: GRP_REG[sec] || '', label: 'Tick the names of who took part' });
 }
 function grpKidsDraw() { const b = document.getElementById('grpkids'); if (!b) return; b.innerHTML = grpKidsHtml(); }
 PICK_ON.grp = { sel: () => (UI.grpKids = UI.grpKids || new Set()), draw: () => grpKidsDraw() };
@@ -7055,7 +7123,7 @@ function vCases(r) {
   const q = r.q, m = q.get('m') || thisMonth(), sec = q.get('s') || '', { a, b } = monthCtx(m);
   const L = caseAll().map(caseMerged).filter(e => inRange(e.date, a, b) && (!sec || e.section === sec) && caseSees(e)).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
   const go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go');
-  return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1><p class="lead">Six parts each: background, how the child came, activities, achievements, change, outcome.</p></div>${monthPicker(m)}</div>
+  return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1><p class="lead">Each case study has six parts (background, how the child came, activities, achievements, change, outcome).</p></div>${monthPicker(m)}</div>
   <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${CASE_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>
   <section class="card"><h2>${esc(fmtMonth(m))} · ${L.length} ${L.length === 1 ? 'case study' : 'case studies'}</h2>${L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}</b><span>${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${go}</a>`; }).join('')}</div>` : '<p class="empty">No case study in this month. Write one from the file of the child.</p>'}</section>`;
 }
@@ -7211,7 +7279,7 @@ function spMonthView(s, m) {
   <section class="card"><h2>Players of the month</h2>${awards.length ? spTable([['Award', 'Boys', 'Girls']].concat(awards.map(([k, l]) => [l, spAwardName((x.awards[k] || [])[0]), spAwardName((x.awards[k] || [])[1])])), 'spaw') : '<p class="empty">Not written yet.</p>'}</section>
   <section class="card"><h2>Players by category</h2>${spTable([['Category', 'Total', 'Boys', 'Girls']].concat(C.rows.map(r => [r.g, ...r.n])))}<p class="sub" style="margin:8px 0 0">From the groups in Activities. A player is counted in one category.</p></section>
   <section class="card"><h2>Trainings</h2>${spTable([['Category', 'Sessions', 'Players per session', 'Boys', 'Girls']].concat(C.rows.map(r => [r.g, r.sess, ...r.avg]), [['Total sessions of trainings', C.sessions, '', '', '']]))}
-    <p class="sub" style="margin:8px 0 0">Counted from the sports register: a session is a day with at least one player of the category present. Total hours of trainings: ${x.hours ? esc(x.hours) : 'not written'}.</p></section>
+    <p class="sub" style="margin:8px 0 0">A session is a day of the sports register with at least one player of the category present. ${x.hours ? 'Total hours of trainings ' + esc(x.hours) + '.' : 'The total hours of trainings are not written.'}</p></section>
   <section class="card"><h2>Matches</h2>${L.length ? spTable(spMatchRows(L, s)) : `<p class="empty">No match recorded in ${esc(fmtMonth(m))}.</p>`}<p style="margin:8px 0 0"><a class="btn sm" href="#" data-q="sv=matches">Matches of the month</a></p></section>
   <section class="card"><h2>Training session</h2>${SP_ASPECTS.some(([k]) => ((x.train || {})[k] || {}).focus || ((x.train || {})[k] || {}).min) ? spTable([['Aspect', 'Time spent', 'Training focus area']].concat(SP_ASPECTS.map(([k, l]) => { const t = (x.train || {})[k] || {}; return [l, t.min || '', t.focus || '']; })), 'sptext') : '<p class="empty">Not written yet.</p>'}</section>
   ${x.note ? `<section class="card"><h2>Notes</h2><p style="white-space:pre-wrap;margin:0">${esc(x.note)}</p></section>` : ''}`;
@@ -7583,7 +7651,7 @@ function vWeekEdit(centre, mon) {
   ${WP_DAYS.map(day).join('')}
   <section class="card"><h2>Challenges expected</h2><label class="f wpf"><span>And the way forward</span><textarea class="in" rows="2" maxlength="400" data-g="risk">${esc(st.risk)}</textarea></label></section>
   <section class="card wkfile"><h2>The plan as a file</h2><label class="f wpf"><span>Word, PDF or photo, up to 3 MB</span><input class="in" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*" data-file="wk"><span class="hint" data-fileinfo="wk">${st.fileName ? 'Now: ' + esc(st.fileName) + '. A new file takes its place.' : 'The lines above can stay empty when the file has the plan.'}</span></label></section>
-  <div class="wkend"><button class="btn pri">${was ? 'Send the changed plan' : 'Send the plan'}</button><button type="button" class="btn" data-wact="draft">Save the draft</button><span class="sub">Send: it goes to the Education office and the Administration. Draft: only the supervisors of the centre see it.</span></div></form>`;
+  <div class="wkend"><button class="btn pri">${was ? 'Send the changed plan' : 'Send the plan'}</button><button type="button" class="btn" data-wact="draft">Save the draft</button><span class="sub">Send gives the plan to the Education office and the Administration. A draft is seen only by the supervisors of the centre.</span></div></form>`;
 }
 function wpRead() {
   const f = document.querySelector('form[data-form="weekplan"]'); if (!f || !UI.wp) return null;
@@ -7617,7 +7685,7 @@ document.addEventListener('click', e => {
     if (v === 'no') return askBox({ title: 'Not done?', body: b.dataset.what || '', why: true, whyLabel: 'Reason', ok: 'Not done', keep: 'Back' }).then(why => { if (why != null) wpMark(ref, key, 'no', why); });
     return wpMark(ref, key, v, ''); }
   if (act === 'close') { e.preventDefault(); if (!wpCan(centre)) return; const st = wpStat(plan, mon), open = st.top - st.topDone - st.topNo;
-    if (open) { toast('First mark the priority activities: done or not done', 'no'); const el = document.getElementById('wptop'); if (el) el.scrollIntoView({ block: 'start' }); return; }
+    if (open) { toast('Mark first whether the priority activities were done', 'no'); const el = document.getElementById('wptop'); if (el) el.scrollIntoView({ block: 'start' }); return; }
     return askBox({ title: 'Close the week?', body: st.acts + (st.acts === 1 ? ' activity' : ' activities') + ' in the plan, ' + st.no + ' marked not done.\nAll the others took place.', ok: 'Close the week', keep: 'Not yet' }).then(ok => { if (ok == null) return; S.events.push({ id: uid('e'), childId: '', type: 'Week closed', ref, date: mon, day: today(), ts: Date.now(), by: USER.id }); save(); toast('Week closed', 'ok'); render(); }); }
   if (act === 'drop') { e.preventDefault(); if (!wpCan(centre)) return; return askBox({ title: 'Drop the draft?', body: plan ? 'The plan sent before stays.' : 'Nothing was sent for this week.', ok: 'Drop the draft', keep: 'Keep it' }).then(ok => { if (ok == null) return; S.events.push({ id: uid('e'), childId: '', type: 'Week draft dropped', ref, date: mon, ts: Date.now(), by: USER.id }); UI.wp = null; lsSet(WP_DRAFT, null); save(); toast('Draft dropped', 'ok'); render(); }); }
   if (act === 'reopen') { e.preventDefault(); if (!wpCan(centre)) return; S.events.push({ id: uid('e'), childId: '', type: 'Week closed', ref, open: 1, date: mon, day: today(), ts: Date.now(), by: USER.id }); save(); toast('The week is open again', 'ok'); render(); }
@@ -7667,58 +7735,43 @@ function wpHome() {
       ${mine.length ? `<div class="cyp-rows">${mine.map(t => { const m = M[t.id]; return `<div class="cyp-row wptrow"><span class="cyp-row__text"><b>${esc(t.w)}</b><span>For you · by ${WP_DAYS[Number(t.wd)] || 'the end of the week'}</span></span>${m ? `<span class="cyp-tag cyp-tag--${m.v === 'done' ? 'ok' : 'danger'}">${m.v === 'done' ? dsIcon('check') + 'Done' : 'Not done'}</span>` : closed ? '' : `<a class="btn sm pri" href="#/week/${c}?w=${mon}">Mark it</a>`}</div>`; }).join('')}</div>` : ''}</section>`); }
   return out.join('');
 }
-/* ---------- Targets of the month (beta 1.13, comment of the owner of 30/11) ----------
-   The section proposes its target for the month; the Education office accepts it or sends it back with the reason.
-   Events, so every device gets them: 'Target proposed' (ref 'homeVisits|2026-12', v), 'Target accepted' (ref, v), 'Target sent back' (ref, note).
-   A target set in Admin before this version still counts until a newer one is accepted. */
+/* ---------- Targets of the month (beta 1.13, comment of the owner of 30/11; beta 1.18, the owner, 2/12: "not too much ping pong, ownership to the sections") ----------
+   The section sets its target for the month; it counts at once. The Education office sees it, in Monitoring and in People and settings, and does not set it.
+   Events, so every device gets them: 'Target accepted' (ref 'homeVisits|2026-12', v; the name read by the versions before 1.18).
+   A 'Target proposed' of beta 1.13 to 1.17 counts as set: under the rule of 1.18 the section's number is the target. 'Target sent back' is no longer written.
+   A target set in Admin before beta 1.13 still counts until a newer one. */
 const TG = { homeVisits: { team: 'Family', sec: 'Family Section', what: 'home visits' }, schoolVisits: { team: 'School', sec: 'School Section', what: 'school visits' } };
 const TG_OF = { Family: 'homeVisits', School: 'schoolVisits' };
 function tgState(k, m) {
-  const ref = k + '|' + m, ev = S.events.filter(e => e.ref === ref && /^Target /.test(e.type || '')).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  const acc = ev.filter(e => e.type === 'Target accepted').pop(), last = ev[ev.length - 1], old = Number((S.settings.targets[m] || {})[k]) || 0;
-  return { v: acc ? Number(acc.v) || 0 : old, acc, wait: last && last.type === 'Target proposed' ? last : null, back: last && last.type === 'Target sent back' ? last : null };
+  const ref = k + '|' + m, set = S.events.filter(e => e.ref === ref && (e.type === 'Target accepted' || e.type === 'Target proposed')).sort((a, b) => (a.ts || 0) - (b.ts || 0)).pop(), old = Number((S.settings.targets[m] || {})[k]) || 0;
+  return { v: set ? Number(set.v) || 0 : old, acc: set || null };
 }
 function targetOf(m, k) { return tgState(k, m).v; }
 function tgCanPropose(k) { return !!USER && !GUEST && staffAreas(USER).includes(TG[k].team); }
-function tgCanDecide() { return !!USER && !GUEST && !!USER.admin; }
 function tgPut(type, k, m, more) { S.events.push(Object.assign({ id: uid('e'), childId: '', type, ref: k + '|' + m, date: today(), ts: Date.now(), by: USER.id }, more)); }
-/* the lines of the To do: the section sees what it has to propose or propose again, the Education office what waits for its answer */
+/* the line of the To do: the section sees that its target is still to set */
 function tgTodo(team, m) {
-  const k = TG_OF[team], st = tgState(k, m), href = `#/visits?vt=${team}&m=${m}&go=tgcard`;
-  if (st.back) return { n: '!', text: `target of ${fmtMonth(m)} sent back: ${st.back.note || 'no reason written'}`, href, lvl: 'red' };
-  if (st.wait) return { n: Number(st.wait.v) || 0, text: `${TG[k].what} proposed as target of ${fmtMonth(m)}: waiting for the Education office`, href, lvl: 'info' };
-  if (!st.v) return { n: '!', text: `propose the target of ${TG[k].what} for ${fmtMonth(m)}`, href, lvl: 'orange' };
-  return null;
+  const k = TG_OF[team], st = tgState(k, m);
+  return st.v ? null : { n: '!', text: `set the target of ${TG[k].what} for ${fmtMonth(m)}`, href: `#/visits?vt=${team}&m=${m}&go=tgcard`, lvl: 'orange' };
 }
-function tgOfficeLines(m) { return Object.keys(TG).map(k => ({ k, st: tgState(k, m) })).filter(x => x.st.wait).map(x => ({ n: Number(x.st.wait.v) || 0, text: `${TG[x.k].what} proposed by the ${TG[x.k].sec} as target of ${fmtMonth(m)}: accept or send back`, href: `#/visits?vt=${TG[x.k].team}&m=${m}&go=tgcard`, lvl: 'orange' })); }
+function tgOfficeLines() { return []; }
 /* the card in Monitoring, above the lists of the section */
 function tgCard(team, m) {
   const k = TG_OF[team]; if (!k || !USER || GUEST) return '';
-  const st = tgState(k, m), T = TG[k], mine = tgCanPropose(k), boss = tgCanDecide(); if (!mine && !boss && !st.v && !st.wait) return '';
-  const who = e => esc(staffName(e.by)) + ', ' + esc(fmtDate(e.date));
-  const form = label => `<form class="tgform" data-form="tgpropose"><input type="hidden" name="k" value="${k}"><input type="hidden" name="m" value="${m}"><label class="f"><span>${label}</span><input class="in" type="number" min="1" max="999" inputmode="numeric" name="v" required value="${st.back || st.wait ? Number((st.wait || {}).v) || '' : ''}" aria-describedby="tghelp"></label><button class="btn pri">${boss && !mine ? 'Set the target' : 'Propose the target'}</button></form>`;
-  let body;
-  if (st.wait) body = `<p class="tgline">${officeTag('warn', 'Proposed')}<b>${Number(st.wait.v) || 0} ${T.what}</b><span class="sub">by ${who(st.wait)}</span></p>` + (boss ? `<div class="tgacts"><button type="button" class="btn pri" data-tg="accept" data-k="${k}" data-m="${m}">Accept</button><button type="button" class="btn" data-tg="back" data-k="${k}" data-m="${m}">Send back</button></div>` : `<p class="sub" id="tghelp">Waiting for the Education office.</p>`);
-  else if (st.back) body = `<p class="tgline">${officeTag('danger', 'Sent back')}<span>${esc(st.back.note || '')}</span><span class="sub">by ${who(st.back)}</span></p>` + (mine || boss ? form('New target') + `<p class="sub" id="tghelp">${st.v ? 'Until then the target stays ' + st.v + '.' : 'There is no target until one is accepted.'}</p>` : '');
-  else if (st.v) body = `<p class="tgline">${officeTag('ok', 'Accepted')}<b>${st.v} ${T.what}</b>${st.acc ? `<span class="sub">by ${who(st.acc)}</span>` : ''}</p>` + (mine || boss ? `<details class="more tgmore"><summary>Change the target</summary>${form('New target')}<p class="sub" id="tghelp">${boss && !mine ? 'It counts at once.' : 'The Education office accepts it or sends it back.'}</p></details>` : '');
-  else body = mine || boss ? form(`How many ${T.what} in ${esc(fmtMonth(m))}?`) + `<p class="sub" id="tghelp">${boss && !mine ? 'It counts at once.' : 'The Education office accepts it or sends it back.'}</p>` : '';
+  const st = tgState(k, m), T = TG[k], mine = tgCanPropose(k); if (!mine && !st.v && !seesOverview()) return '';
+  const form = label => `<form class="tgform" data-form="tgpropose"><input type="hidden" name="k" value="${k}"><input type="hidden" name="m" value="${m}"><label class="f"><span>${label}</span><input class="in" type="number" min="1" max="999" inputmode="numeric" name="v" required value="${st.v || ''}" aria-describedby="tghelp"></label><button class="btn pri">Save the target</button></form>`;
+  const by = st.acc ? `<span class="sub">set by ${esc(staffName(st.acc.by))}, ${esc(fmtDate(st.acc.date))}</span>` : '';
+  const body = st.v ? `<p class="tgline"><b>${st.v} ${T.what}</b>${by}</p>` + (mine ? `<details class="more tgmore"><summary>Change the target</summary>${form('New target')}</details>` : '')
+    : mine ? form(`How many ${T.what} in ${esc(fmtMonth(m))}?`) + `<p class="sub" id="tghelp">It counts at once. The Education office sees it.</p>` : `<p class="sub" style="margin:0">The ${T.sec} has not set it yet.</p>`;
   return `<section class="card tgcard" id="tgcard"><h2>Target of ${esc(fmtMonth(m))}</h2>${body}</section>`;
 }
 FORMS.tgpropose = o => {
   const k = o.k, m = o.m, v = Math.round(Number(o.v)); if (!TG[k] || !/^\d{4}-\d{2}$/.test(m)) return;
-  if (!tgCanPropose(k) && !tgCanDecide()) return toast('Only the ' + TG[k].sec + ' proposes this target', 'no');
+  if (!tgCanPropose(k)) return toast('Only the ' + TG[k].sec + ' sets this target', 'no');
   if (!(v >= 1 && v <= 999)) return toast('Write a number from 1 to 999', 'no');
-  /* the Education office sets it at once; the number is also kept where the older versions of the app read it */
-  if (tgCanDecide() && !tgCanPropose(k)) { tgPut('Target accepted', k, m, { v }); S.settings.targets[m] = S.settings.targets[m] || {}; S.settings.targets[m][k] = v; save(); toast('Target set: ' + v + ' ' + TG[k].what, 'ok'); }
-  else { tgPut('Target proposed', k, m, { v }); save(); toast('Target proposed: ' + v + ' ' + TG[k].what, 'ok'); }
-  render();
+  /* the number is also kept where the versions before 1.13 read it */
+  tgPut('Target accepted', k, m, { v }); S.settings.targets[m] = S.settings.targets[m] || {}; S.settings.targets[m][k] = v; save(); toast('Target saved: ' + v + ' ' + TG[k].what, 'ok'); render();
 };
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-tg]'); if (!b) return; const k = b.dataset.k, m = b.dataset.m, st = TG[k] ? tgState(k, m) : null; if (!st || !st.wait) return;
-  if (!tgCanDecide()) return toast('Only the Education office accepts a target', 'no');
-  if (b.dataset.tg === 'accept') { const v = Number(st.wait.v) || 0; tgPut('Target accepted', k, m, { v }); S.settings.targets[m] = S.settings.targets[m] || {}; S.settings.targets[m][k] = v; save(); toast('Target accepted: ' + v + ' ' + TG[k].what, 'ok'); render(); }
-  else if (b.dataset.tg === 'back') askBox({ title: 'Send the target back?', body: (Number(st.wait.v) || 0) + ' ' + TG[k].what + ', proposed by ' + staffName(st.wait.by) + '.', why: true, whyLabel: 'Reason', ok: 'Send back', keep: 'Not now' }).then(why => { if (why == null) return; tgPut('Target sent back', k, m, { note: why }); save(); toast('Target sent back to the ' + TG[k].sec, 'ok'); render(); });
-});
 
 /* ---------- Ask (beta 1.10, 1/12/2026): help on the page one is on ----------
    A button at the bottom right of every page. It opens a small panel: the questions of the page, each with its steps, and a search over all the questions.
@@ -8080,7 +8133,7 @@ function vOffice(r) {
     <div class="oweek">${W.days.map(day).join('')}</div>
     ${W.nodate.length ? `<p class="sub" style="margin:12px 0 0">${W.nodate.length} open ${W.nodate.length === 1 ? 'task has' : 'tasks have'} no date.</p>` : ''}</section>
   <section class="card ocard"><div class="ohead"><h2>People</h2>${canAdminPage() ? '<a class="btn sm" href="#/staff">Admin</a>' : ''}</div>
-    ${people.length ? `<div class="tw"><table class="cyp-table otab"><thead><tr><th>Who</th><th>Area</th><th class="num">Tasks open</th><th class="num">Late</th><th class="num">Done in ${esc(fmtMonth(thisMonth()).split(' ')[0])}</th><th class="num">Visits, sessions and events written in 7 days</th></tr></thead><tbody>${people.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.area)}</td><td class="num" data-l="Tasks open">${p.open}</td><td class="num" data-l="Late">${p.late ? `<span class="cyp-tag cyp-tag--danger">${p.late}</span>` : 0}</td><td class="num" data-l="Done">${p.done}</td><td class="num" data-l="Written in 7 days">${p.rec}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="margin:8px 0 0">Attendance marks are not counted: the register does not keep who marked.</p>` : '<p class="onone">No task given and nothing written in the last 7 days.</p>'}</section>`;
+    ${people.length ? `<div class="tw"><table class="cyp-table otab"><thead><tr><th>Who</th><th>Area</th><th class="num">Tasks open</th><th class="num">Late</th><th class="num">Done in ${esc(fmtMonth(thisMonth()).split(' ')[0])}</th><th class="num">Visits, sessions and events written in 7 days</th></tr></thead><tbody>${people.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.area)}</td><td class="num" data-l="Tasks open">${p.open}</td><td class="num" data-l="Late">${p.late ? `<span class="cyp-tag cyp-tag--danger">${p.late}</span>` : 0}</td><td class="num" data-l="Done">${p.done}</td><td class="num" data-l="Written in 7 days">${p.rec}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="margin:8px 0 0">The register does not keep who marked, so attendance marks are not counted.</p>` : '<p class="onone">No task given and nothing written in the last 7 days.</p>'}</section>`;
 }
 /* Home of the educators: three numbers first (StatTile of the system) */
 function homeTiles() {
@@ -9109,7 +9162,7 @@ function vSync() {
   const cfg = syncCfg(), dev = isPhone() ? 'phone' : 'computer', m = syncMeta();
   const when = t => t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'not yet';
   const msg = UI.syncMsg ? `<div class="note">${UI.syncMsg}</div>` : '';
-  if (IS_DEMO) return `<div class="top"><div><h1>Shared database</h1><p class="lead">In the real app every phone and computer shares one database: what one person records appears on the others by itself. The demo keeps its invented data on this device only.</p></div></div>`;
+  if (IS_DEMO) return `<div class="top"><div><h1>Shared database</h1><p class="lead">In the real app every phone and computer shares one database, and what one person records appears on the others by itself. The demo keeps its invented data on this device only.</p></div></div>`;
   if (syncOn()) { const f = buildChanges(), txt = f.empty ? '' : countText(f.count);
     return `<div class="top"><div><h1>Shared database</h1><p class="lead">This ${dev} is connected. What you record is sent by itself, and what the others record arrives by itself. Without a connection the app keeps working and sends later.</p></div></div>${msg}
     <section class="card"><div class="row"><span>State</span><b>${SY.state === 'off' ? 'No connection now' : SY.state === 'err' ? esc(SY.err) : txt ? 'Sending' : 'Up to date'}</b></div>
@@ -9278,7 +9331,7 @@ function staffLinkCard() {
   const url = appUrl(), link = staffLink(url);
   const send = (id, txt, mail) => `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" data-wact="copytext" data-src="${id}">Copy</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">WhatsApp</a>${mail ? `<a class="btn" href="mailto:?subject=${encodeURIComponent('CYP EDU')}&body=${encodeURIComponent(txt)}">Email</a>` : ''}</div>`;
   return `<section class="card"><h2>Invite the staff</h2>
-    ${link ? `<p class="sub" style="margin:4px 0 10px">Two messages: first the link, then the PIN. Staff only.</p>
+    ${link ? `<p class="sub" style="margin:4px 0 10px">Send the link first, then the PIN, to staff only.</p>
       <label class="f"><span>1. The link</span><textarea class="in" id="invmsg" rows="13" readonly onclick="this.select()">${esc(inviteText(link))}</textarea></label>${send('invmsg', inviteText(link), true)}
       <label class="f" style="margin-top:14px"><span>2. The PIN</span><input class="in" id="invpin" readonly value="${esc(pinText())}" onclick="this.select()"></label>${send('invpin', pinText(), false)}`
       : `<p class="sub" style="margin:4px 0 10px">The app needs a web address first.</p>`}
