@@ -2033,7 +2033,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.23';
+const VERSION = 'beta 1.24';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -7701,7 +7701,7 @@ function vWeek(r) {
   const todo = mine.filter(c => !wpGet(c, mon));
   return `<div class="top"><div><h1>Weekly plan</h1></div>${todo.length ? `<div class="wpacts">${todo.map(c => `<a class="btn pri" href="#/week/${c}/edit?w=${mon}">${wpDraft(c, mon) ? 'Go on with the draft' : 'Write the plan'}${mine.length > 1 ? ' of ' + esc(wkLabel(c)) : ''}</a>`).join('')}</div>` : ''}</div>
   ${wpPager(mon)}
-  ${adm ? wpTiles(mon) + `<h2 class="wph">Sector by sector</h2>` + wpSectorGrid(mon) + wpPeopleCard(mon) : `<section class="card wpflush"><div class="cyp-rows">${WK_UNITS.map(row).join('')}</div></section>`}`;
+  ${adm ? (isPhone() ? '' : wpTiles(mon)) + `<h2 class="wph">Sector by sector</h2>` /* beta 1.24 (comment of 2/12): on a phone the page starts from the sectors, the four numbers stay on the computer */ + wpSectorGrid(mon) + wpPeopleCard(mon) : `<section class="card wpflush"><div class="cyp-rows">${WK_UNITS.map(row).join('')}</div></section>`}`;
 }
 function wpFactsCard(k, mon) {
   const F = wpFacts(k, mon), T = wpTaskStat(k, mon), ends = taskEnds();
