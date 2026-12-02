@@ -1892,6 +1892,18 @@ a.cyp-stat:active{background:var(--surface-soft)}
   /* More is a menu: one line of words under each name, cut when it does not fit, so the whole menu is close to one screen */
   .mitem{min-height:var(--bar-height);padding-top:var(--space-2);padding-bottom:var(--space-2)}.mitem > span{min-width:0}.mitem small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* ===== beta 1.17 (2/12): the office Home on a phone also shows the centres of today. The four numbers go on one row to leave it room:
+   the figure on top, the name under it; the note and the arrow are for the Home of the computer ===== */
+.tdtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tdtiles .cyp-stat{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:var(--space-1);padding:var(--space-2);min-height:var(--touch-min)}
+.tdtiles .cyp-stat__figure{font:var(--type-heading-2) var(--font-display)}.tdtiles .cyp-stat__label{font-size:12px;line-height:1.2;letter-spacing:0}
+.tdtiles .cyp-stat__note,.tdtiles .cyp-go{display:none}
+#tdcentres .tdcentre .cyp-row__text > span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tdcentre em{font-style:normal;font-weight:600}.tdcentre .tdok{color:var(--ok)}.tdcentre .tdwarn{color:var(--warn)}
+/* a short screen (under 780 px of height): one line of activities for each centre, and the decisions keep their head with the way to all of them */
+@media (max-height:779.98px){#tdcentres .tdcentre .cyp-row__text > span{-webkit-line-clamp:1}#tdqueue .oqlist{display:none}#tdqueue .ohead{margin-bottom:0}}
+#tdcentres .tdcentre{padding-top:var(--space-2);padding-bottom:var(--space-2)}
+.attop > .btn,.attop > a.btn{flex:none;white-space:nowrap}
 
 
 </style>
@@ -1907,7 +1919,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.16';
+const VERSION = 'beta 1.17';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -5090,7 +5102,7 @@ function mobileNav(active, pc) {
 function vMore() {
   const pc = todoCount(), bar = mnavItems(), item = (h, t, s, n) => `<a class="mitem" href="${h}"><span><b>${t}</b><small>${s}</small></span>${n ? `<span class="chip c-red">${n}</span>` : ''}<i aria-hidden="true">›</i></a>`;
   const out = k => !bar.includes(k);
-  return `<div class="top"><div><h1>More</h1><p class="lead">${esc(USER.name)}${staffAreas(USER).length ? ' · ' + esc(areasText(USER)) : ''}</p></div></div>
+  return `<div class="top attop"><div><h1>More</h1><p class="lead">${esc(USER.name)}${staffAreas(USER).length ? ' · ' + esc(areasText(USER)) : ''}</p></div><button class="btn sm" data-act="logout">Sign out</button></div>
   <div class="mlist">
     ${seesOverview() && out('pending') ? item('#/pending', 'To do', 'What is still open, section by section', pc) : ''}
     ${out('attendance') ? item('#/attendance', 'Attendance', 'Registers of Minsundu, Nkwazi and Luigi') : ''}
@@ -5114,7 +5126,7 @@ function vMore() {
     ${item('#/help', 'How it works', 'And what we want to know from you')}
   </div>
   ${installCard()}
-  <div class="card soft" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span class="sub">${storageOk ? 'Saved on this ' + (isPhone() ? 'phone' : 'computer') : 'Not saving: open the file in Chrome'} · ${VERSION}</span><button class="btn" data-act="logout">Switch user</button></div>`;
+  <div class="card soft" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span class="sub">${storageOk ? 'Saved on this ' + (isPhone() ? 'phone' : 'computer') : 'Not saving: open the file in Chrome'} · ${VERSION}</span></div>`;
 }
 function filtBtn() { return `<button type="button" class="btn mfbtn" data-mact="filters" aria-expanded="${UI.fopen ? 'true' : 'false'}">${UI.fopen ? 'Hide filters' : 'Filters'}</button>`; }
 
@@ -8134,6 +8146,21 @@ function tdHead(title, total, shown, none) { return `<div class="ohead"><h2>${ti
 function tdShort() { return window.innerHeight < 780; }
 function tdShown(used) { return Math.max(1, Math.min(3, (tdShort() ? 5 : 6) - used)); }
 function tdOn(r) { return isPhone() && !!USER && !GUEST && S.children.length > 0 && r.path === 'home' && !['all', 'v', 'm', 'f'].some(k => r.q.get(k) != null); }
+/* the centres of today for the Education office on a phone (a comment of the Education office, 1/12: "they should see at once what the centres do"): one line each, with the activities
+   of today from the weekly plan and who is present. A tap opens the weekly plan of the centre */
+function tdCentres() {
+  const t = today(), mon = wpMon(t), i = (new Date(t + 'T12:00:00').getDay() + 6) % 7, regs = officeRegs(t);
+  const CAT = { Minsundu: ['minsundu'], Luigi: ['luigi'], Nkwazi: ['nkwazi', 'community-school'] };
+  return WK_UNITS.map(c => {
+    const e = wpGet(c, mon), rows = e ? wkSort(wpRows(e, i)).filter(x => x.a) : [], R = regs.filter(x => (CAT[c] || []).includes(x.cat));
+    const acts = rows.map(x => x.a + (x.t ? ' ' + x.t : '')).join(' · ');
+    const plan = !e ? 'No weekly plan this week' : acts || 'No activity planned today';
+    const present = R.reduce((n, x) => n + x.present, 0), taken = R.filter(x => x.marked).length;
+    /* the state of the registers opens the line, the activities follow on two lines at most: the whole width is for the words */
+    const state = !R.length ? '' : taken ? `<em class="tdok">${present} present</em> · ` : '<em class="tdwarn">Register not taken</em> · ';
+    return `<a class="cyp-row cyp-row--link tdrow tdcentre" href="#/week/${c}">${wpDisc(c)}<span class="cyp-row__text"><b>${esc(wkLabel(c))}</b><span>${state}${esc(plan)}</span></span>${tdGo()}</a>`;
+  });
+}
 function vToday(r) {
   const more = cls => `<a class="btn ${cls}" href="#/home?all=1">See everything</a>`;
   if (seesOverview()) {
@@ -8146,9 +8173,10 @@ function vToday(r) {
       ${tile('To validate', String(wait), wait === 1 ? 'Visit' : 'Visits', '#/visits?vtab=check')}
       ${tile('Tasks open', String(W.open.length), late ? late + ' late' : 'None late', '#/tasks?v=all')}
     </div>
-    <section class="card ocard" id="tdqueue">${tdHead('Waiting for a decision', queue.length, (tdShort() ? 2 : 3), 'Nothing open')}
-      ${queue.length ? `<div class="cyp-rows oqlist">${queue.slice(0, (tdShort() ? 2 : 3)).map(x => tdLine(x, 1)).join('')}</div>` : '<p class="onone">Nothing is late in any section.</p>'}</section>
-    <div class="tdacts"><a class="btn pri" href="#/tasks/new">Give a task</a></div>`;
+    <section class="card ocard" id="tdcentres"><h2>Centres today</h2><div class="cyp-rows">${tdCentres().join('')}</div></section>
+    <section class="card ocard" id="tdqueue">${tdHead('Waiting for a decision', queue.length, 1, 'Nothing open')}
+      ${queue.length ? `<div class="cyp-rows oqlist">${queue.slice(0, 1).map(x => tdLine(x, 1)).join('')}</div>` : '<p class="onone">Nothing is late in any section.</p>'}</section>
+`; /* beta 1.17: "Give a task" is the first button of Tasks, one tap away on the tile "Tasks open"; its room on the Home goes to the centres of today */
   }
   const R = tdRegs(), regs = R.rows, writes = tdWrites(), lines = tdMine().concat(tdUrgent().map(x => tdLine(x))), shown = tdShown(regs.length + writes.length);
   /* the people of a section or of Sports start from their own record, the people of a centre from its registers */
