@@ -2041,7 +2041,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.27';
+const VERSION = 'beta 1.28';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -6027,13 +6027,14 @@ function actAll() { return [].concat.apply([], Object.values(actGroups())); }
 function actNow(q) { return q.get('a') || actAll()[0]; }
 function actOf(c) { return Array.isArray(c.activities) ? c.activities : []; }
 /* the groups of a sport, as in the monthly reports of the head of Sports (basketball and tennis, sent on 1/12; football from the comments of 24/11). A child has one group per sport (c.actTeam) */
-const ACT_TEAMS = { Basketball: ['Street children', 'UCC', 'Under 12', 'Under 14', 'Under 16', 'Under 20 (girls)', 'Youth', 'Skills'], Football: ['Street children', 'Nkwazi Centre', 'Under 13', 'Under 15', 'Under 19+ (Youth)', 'Skills'], Tennis: ['Street children', 'UCC', 'Under 12', 'Under 14', 'Under 16', 'Under 18', 'Skills'] };
+const ACT_TEAMS = { Basketball: ['Street children', 'UCC', 'Under 12', 'Under 14', 'Under 16', 'Under 20 (girls)', 'Youth', 'Skills'], Football: ['Under 13', 'Under 15', 'Girls', 'Under 19+ (Youth)', 'Street children', 'Skills'], Tennis: ['Street children', 'UCC', 'Under 12', 'Under 14', 'Under 16', 'Under 18', 'Skills'] };
 /* the groups written before beta 1.11 are read with the names of the reports; an empty one is guessed again */
-const ACT_TEAM_OLD = { Basketball: { 'Luigi': 'Street children', 'UCC (U12 and U14)': 'UCC', 'Nkwazi Centre (U12, U14, U16)': '' }, Football: { 'Luigi': 'Street children', 'U13': 'Under 13', 'U15': 'Under 15', 'U19+ (Youth)': 'Under 19+ (Youth)' } };
+const ACT_TEAM_OLD = { Basketball: { 'Luigi': 'Street children', 'UCC (U12 and U14)': 'UCC', 'Nkwazi Centre (U12, U14, U16)': '' }, Football: { 'Luigi': 'Street children', 'U13': 'Under 13', 'U15': 'Under 15', 'U19+ (Youth)': 'Under 19+ (Youth)', 'Nkwazi Centre': '' } }; /* beta 1.28: football follows the teams of We Football (Under 13, Under 15, Girls) */
 function actTeamOf(c, a) { const t = (c.actTeam && c.actTeam[a]) || '', O = ACT_TEAM_OLD[a] || {}; return Object.prototype.hasOwnProperty.call(O, t) ? O[t] || actTeamGuess(c, a) : t; }
 function actTeamGuess(c, a) {
   const T = ACT_TEAMS[a]; if (!T) return ''; const sec = c.section, age = Number(curAge(c)) || 0, has = x => T.includes(x) ? x : '';
   const vet = (actGroups()['VET training'] || []); if (has('Skills') && actOf(c).some(x => vet.includes(x))) return 'Skills';
+  if (a === 'Football' && c.sex === 'F') return 'Girls';
   if (sec === 'Luigi') return has('Street children'); if (sec === 'Nkwazi' && has('Nkwazi Centre')) return 'Nkwazi Centre'; if (sec === 'UCC' && has('UCC')) return 'UCC';
   /* basketball (the owner, 1/12): UCC is the Minsundu group, the Under groups are the Nkwazi Centre phase, Youth the Minsundu youths (residents and non-residents), Under 20 the girls, Skills the students of the skills training (they may join Youth) */
   if (sec === 'Youth' && has('Youth')) return 'Youth';
@@ -7197,6 +7198,14 @@ const CASE_PARTS = [['family', 'Family background', 'The family, where the child
   ['measures', 'Measures taken', 'What the project did: sport, school, counselling, family visits, the people involved.'],
   ['outputs', 'Outputs', 'What came out of it: trainings, teams, competitions, school, skills.'],
   ['outcomes', 'Outcomes', 'The change in the child and where the child is now, compared with how the child came.']];
+/* beta 1.28 (the owner, 3/12: "adapt the app to what they do"): the football coaches write a case study of 400 to 500 words from the prompt questions of We Football; the parts follow those questions */
+const CASE_PARTS_FB = [['baseline', 'Situation before the project', 'Education, football, confidence, wellbeing and chances before joining, and what was hard then.'],
+  ['learning', 'Education and life skills', 'How the academy helped at school, with discipline, leadership and life skills, and what is different now.'],
+  ['gender', 'Gender equality and inclusion', 'How the academy gives the same respect and chances to girls and boys, and what it changed.'],
+  ['wellbeing', 'Wellbeing and confidence', 'Body and fitness, healthy habits, how the child feels inside, confidence, how the child copes with pressure.'],
+  ['change', 'Results, change and the future', 'The biggest changes today and how the child will use them at school, in work, in football or in the community.']];
+function casePartsOf(e) { const a = (e && e.activity) || ''; return /football/i.test(a) || (e && e.parts && Object.keys(e.parts).some(k => CASE_PARTS_FB.some(x => x[0] === k))) ? CASE_PARTS_FB : CASE_PARTS; }
+function caseWords(P) { return Object.values(P || {}).join(' ').split(/\s+/).filter(Boolean).length; }
 /* case studies written before beta 1.11 had six other parts: they are read in the new thread */
 const CASE_OLD = { background: 'family', came: 'intro', activities: 'measures', achieved: 'outputs', change: 'outcomes', outcome: 'outcomes' };
 function caseParts(e) { const P = Object.assign({}, (e && e.parts) || {}); for (const [o, n] of Object.entries(CASE_OLD)) if (P[o]) { P[n] = P[n] ? P[n] + '\n\n' + P[o] : P[o]; delete P[o]; } return P; }
@@ -7229,16 +7238,19 @@ function vCaseForm(r) {
   if (!c) return `<h1>Case study</h1><p>Open the file of the child first, then "Write a case study".</p>`;
   if (edit && !caseCanChange(edit)) return `<h1>Case study</h1><p>Only who wrote it, or the Education office, can change it.</p>`;
   const P = edit ? caseParts(edit) : {}, sec = edit ? edit.section : caseDefSec(), acts = typeof actAll === 'function' ? actAll() : [];
+  const act0 = edit ? edit.activity : (r.q.get('a') || actOf(c)[0] || ''), PARTS = casePartsOf({ activity: act0, parts: P }), fb = PARTS === CASE_PARTS_FB;
   return `<div class="top"><div><h1>${edit ? 'Change the case study' : 'Write a case study'} <span class="chip c-orange">Draft</span></h1><p class="lead">${esc(fullName(c))} · ID ${esc(c.id)}</p></div><a class="btn" href="${edit ? '#/case/' + esc(edit.id) : '#/child/' + esc(c.id)}">Back</a></div>
   <form class="card" data-form="casestudy" style="max-width:720px"><input type="hidden" name="childId" value="${esc(c.id)}"><input type="hidden" name="id" value="${edit ? esc(edit.id) : ''}"><div class="fs two">
     ${edit ? `<input type="hidden" name="section" value="${esc(sec)}">` : field('Section', 'section', sec, 'select', { req: true, options: opt(CASE_SECS.map(([v, l]) => ({ v, l })), sec) })}
-    ${field('Activity or sport', 'activity', edit ? edit.activity : (actOf(c)[0] || ''), 'text', { attrs: acts.length ? ' list="caseacts"' : '' })}${acts.length ? `<datalist id="caseacts">${acts.map(a => `<option value="${esc(a)}"></option>`).join('')}</datalist>` : ''}
+    ${field('Activity or sport', 'activity', act0, 'text', { attrs: acts.length ? ' list="caseacts"' : '' })}${acts.length ? `<datalist id="caseacts">${acts.map(a => `<option value="${esc(a)}"></option>`).join('')}</datalist>` : ''}
     ${field('Date', 'date', edit ? edit.date : today(), 'date', { req: true })}${field('Title of the story', 'title', edit ? edit.title || '' : '', 'text', { hint: 'As in the case studies of the coaches: "The Unbreakable", "A stronger serve".' })}</div>
-    ${CASE_PARTS.map(([k, l, h], i) => field(`${i + 1}. ${l}`, 'p_' + k, P[k] || '', 'textarea', { wide: true, rows: 5, hint: h })).join('')}
+    ${fb ? '<p class="sub cswords">Football: 400 to 500 words in all. Ask one question at a time and let the child choose what to answer.</p>' : edit ? '' : `<p class="sub"><a class="btn sm" href="#/case/new?child=${esc(c.id)}&a=Football">Football questions</a></p>`}
+    <input type="hidden" name="pset" value="${fb ? 'fb' : ''}">
+    ${PARTS.map(([k, l, h], i) => field(`${i + 1}. ${l}`, 'p_' + k, P[k] || '', 'textarea', { wide: true, rows: 5, hint: h })).join('')}
     <button class="btn pri" style="margin-top:12px">Save the case study</button></form>`;
 }
 FORMS.casestudy = function (o) {
-  const parts = {}; for (const [k] of CASE_PARTS) parts[k] = String(o['p_' + k] || '').trim();
+  const parts = {}; for (const [k] of (o.pset === 'fb' ? CASE_PARTS_FB : CASE_PARTS)) parts[k] = String(o['p_' + k] || '').trim();
   if (!Object.values(parts).some(Boolean)) return toast('Write at least one part', 'no');
   if (o.id) { const e = caseGet(o.id); if (!e || !caseCanChange(e)) return toast('Not allowed', 'no'); S.events.push({ id: uid('e'), childId: '', type: 'Case study changed', ref: o.id, date: o.date, activity: String(o.activity || '').trim(), title: String(o.title || '').trim(), parts, ts: Date.now(), by: USER.id, on: today() }); save(); toast('Case study changed', 'ok'); return go('#/case/' + o.id); }
   const e = { id: uid('e'), childId: String(o.childId), type: 'Case study', section: o.section || 'Sports', activity: String(o.activity || '').trim(), title: String(o.title || '').trim(), date: o.date, parts, ts: Date.now(), by: USER.id };
@@ -7252,7 +7264,7 @@ function vCase(r) {
   const c = child(e.childId), P = caseParts(e);
   return `<div class="top"><div><h1>Case study <span class="chip c-orange">Draft</span></h1><p class="lead">${c ? childLink(c) : ''} · ${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}${e.changedBy ? ' · changed by ' + esc(staffName(e.changedBy)) : ''}</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-cs="word" data-id="${esc(e.id)}">Download in Word</button>${caseCanChange(e) ? `<a class="btn" href="#/case/${esc(e.id)}/edit">Change</a>` : ''}${c ? `<a class="btn" href="#/child/${esc(c.id)}">Go to the file of the child</a>` : ''}</div></div>
-    <section class="card" style="max-width:720px">${e.title ? `<p class="cstitle">${esc(e.title)}</p>` : ''}${CASE_PARTS.map(([k, l], i) => `<h2 style="margin-top:${i ? 18 : 0}px">${i + 1}. ${esc(l)}</h2><p style="white-space:pre-wrap;margin:4px 0 0">${P[k] ? esc(P[k]) : '<span class="sub">Not written</span>'}</p>`).join('')}</section>
+    <section class="card" style="max-width:720px">${e.title ? `<p class="cstitle">${esc(e.title)}</p>` : ''}${casePartsOf(e).map(([k, l], i) => `<h2 style="margin-top:${i ? 18 : 0}px">${i + 1}. ${esc(l)}</h2><p style="white-space:pre-wrap;margin:4px 0 0">${P[k] ? esc(P[k]) : '<span class="sub">Not written</span>'}</p>`).join('')}</section>
     ${typeof cancelBtn === 'function' && caseCanChange(e) ? `<p>${cancelBtn('event', e)}</p>` : ''}`;
 }
 function caseDocx(e) {
@@ -7260,7 +7272,7 @@ function caseDocx(e) {
   const blocks = [{ doc: { title: 'Case study', facts: [['Section', caseSecLabel(e.section)], ['Date', dxDate(e.date)], ['Made by', 'CYP EDU']] } },
     { kv: [['Name', c ? fullName(c) : ''], ['ID', c ? c.id : ''], ['Date of birth', c && c.dob ? dxDate(c.dob) : ''], ['Age', c ? ageText(c) : ''], ['Gender', c ? (c.sex === 'F' ? 'Female' : c.sex === 'M' ? 'Male' : '') : ''], ['Residential address', c ? [c.familyAddress, c.compound].filter(Boolean).join(', ') : ''], ['Grade', c ? c.grade || '' : ''], ['Centre', c ? (SECTIONS[c.section] ? SECTIONS[c.section].label : c.section) : ''], ['Activity or sport', e.activity || ''], ['Date study taken', dxDate(e.date)], ['Written by', staffName(e.by)]] }];
   if (e.title) blocks.push({ h: 2, t: e.title.toUpperCase() });
-  CASE_PARTS.forEach(([k, l], i) => blocks.push({ box: { label: (i + 1) + '. ' + l, t: P[k] || '', lines: 4 } }));
+  casePartsOf(e).forEach(([k, l], i) => blocks.push({ box: { label: (i + 1) + '. ' + l, t: P[k] || '', lines: 4 } }));
   blocks.push({ sign: [['Written by', staffName(e.by)], ['Head of section', ''], ['Date', '']] });
   docxDownload('Case-study-' + (c ? c.id : 'child') + '-' + e.date, blocks);
 }
@@ -7353,7 +7365,17 @@ FORMS.player = function (o) {
    "Sport quarter" (ref = sport|first month of the quarter): the last one counts; sent: 1 when it goes to the Education office. */
 const SP_KINDS = ['League', 'Friendly', 'Tournament', 'Academy ranking'];
 const SP_RESULTS = ['Won', 'Lost', 'Drawn', 'Postponed'];
-const SP_AWARDS = [['mvp', 'MVP of the month'], ['fair', 'Fair player of the month'], ['scorer', 'Top scorer of the month'], ['defender', 'Top defender of the month'], ['improver', 'Improver of the month']];
+const SP_AWARDS = [['mvp', 'MVP of the month'], ['fair', 'Fair player of the month'], ['scorer', 'Top scorer of the month'], ['defender', 'Top defender of the month'], ['improver', 'Improver of the month'], ['keeper', 'Goalkeeper of the month'], ['performer', 'Best academy performer']];
+/* beta 1.28 (the owner, 3/12): each sport keeps the awards of its own report; football follows the template of We Football */
+const SP_AWARDS_OF = { Basketball: ['mvp', 'fair', 'scorer', 'defender'], Tennis: ['mvp', 'fair', 'improver'], Football: ['mvp', 'fair', 'scorer', 'keeper', 'performer'] };
+function spAwardsOf(s) { const k = SP_AWARDS_OF[s] || ['mvp', 'fair', 'improver']; return SP_AWARDS.filter(x => k.includes(x[0])); }
+/* football: the children voices of the life-skills focus group (a group session every weekend, three mixed groups), a summary for each question */
+const SP_VOICES = [['fav', 'Which is your favourite activity done this month?'], ['learn', 'What did you learn?'], ['change', 'Anything that you experienced this month and you would like to change?'], ['feel', 'How do you feel about being part of the group?']];
+const SP_QPARTS_FB = [['achieve', 'Main achievements', 'League standings, registrations, results, the pitch.'], ['outputs', 'Sports outputs', 'League participation, performance, training and development, competitions and events.'],
+  ['challenges', 'Challenges and areas for improvement', ''], ['future', 'Future plans', ''], ['life', 'Life skills development', 'Leadership, teamwork and communication.'], ['impact', 'Impact stories', ''],
+  ['partners', 'Partnerships', ''], ['resilience', 'Resilience and perseverance', ''], ['sportsman', 'Sportsmanship', ''], ['sdg', 'SDGs', ''], ['best', 'Best time', ''],
+  ['analysis', 'Analysis: key takeaways', 'Team performance, tactics.'], ['recommend', 'Recommendations', ''], ['conclusion', 'Conclusion', '']];
+function spQParts(s) { return s === 'Football' ? SP_QPARTS_FB : SP_QPARTS; }
 const SP_ASPECTS = [['physical', 'Physical'], ['technical', 'Technical'], ['tactical', 'Tactical'], ['life', 'Life-skills']];
 const SP_QPARTS = [['achieve', 'Main achievements', 'Matches, tournaments, selections, results of the quarter.'],
   ['physical', 'Sport outputs: physical training', 'What was trained, what was hard, the output.'],
@@ -7390,8 +7412,10 @@ function spCount(s, a, b) {
 }
 /* matches of a period, as in the reports: kind by kind and group by group, won, lost, drawn, postponed, points scored */
 function spMatchRows(L, s) {
-  const row = (label, l) => { const r = k => l.filter(e => e.result === k).length; return [label, l.length, r('Won'), r('Lost'), r('Drawn'), r('Postponed'), l.reduce((x, e) => x + (Number(e.us) || 0), 0)]; };
-  const out = [['Matches', 'Played', 'Won', 'Lost', 'Drawn', 'Postponed', 'Points scored'], row('Total matches', L)];
+  const fb = s === 'Football', n = v => Number(v) || 0;
+  const row = (label, l) => { const r = k => l.filter(e => e.result === k).length; return fb ? [label, l.length, r('Won'), r('Drawn'), r('Lost'), r('Postponed'), l.reduce((x, e) => x + n(e.us), 0), l.reduce((x, e) => x + n(e.them), 0)] : [label, l.length, r('Won'), r('Lost'), r('Drawn'), r('Postponed'), l.reduce((x, e) => x + n(e.us), 0)]; };
+  /* beta 1.28: football reads Won, Draw, Lost and the goals scored and conceded, as in the template of We Football */
+  const out = [fb ? ['Matches', 'Played', 'Won', 'Draw', 'Lost', 'Postponed', 'Goals scored', 'Goals conceded'] : ['Matches', 'Played', 'Won', 'Lost', 'Drawn', 'Postponed', 'Points scored'], row('Total matches', L)];
   for (const k of SP_KINDS) { const l = L.filter(e => e.kind === k); if (l.length) out.push(row(k + ' matches', l)); }
   for (const g of uniq(L.map(e => e.group || ''))) out.push(row('Matches ' + (g || 'no group'), L.filter(e => (e.group || '') === g)));
   return out;
@@ -7423,7 +7447,7 @@ function spMonthData(s, m) { const a = m + '-01', b = monthEnd(m), C = spCount(s
 function spMonthView(s, m) {
   const { C, e, L } = spMonthData(s, m), x = e || {}, won = L.filter(z => z.result === 'Won').length, can = spCan();
   const coach = x.coaches ? x.coaches + (C.all[0] ? ':' + C.all[0] : '') : '';
-  const awards = SP_AWARDS.filter(([k]) => ((x.awards || {})[k] || []).some(Boolean));
+  const awards = SP_AWARDS.filter(([k]) => ((x.awards || {})[k] || []).some(Boolean)), fb = s === 'Football', girlsPct = C.all[0] ? Math.round(C.all[2] * 100 / C.all[0]) + '%' : '';
   const F = spFiled(x), only = F && !C.days;
   return `<section class="card spcard"><div class="sphead"><div><h2>${esc(s)} monthly report · ${esc(fmtMonth(m))}</h2>${spBy(e)}</div><span class="sptags">${spTag(e)}</span></div>
     <div class="wpacts">${can ? `<a class="btn${e ? '' : ' pri'}" href="#/sport/month?a=${encodeURIComponent(s)}&m=${m}">${e ? 'Change the report' : 'Write the report'}</a>${e && !e.sent ? `<button class="btn pri" data-sp="send" data-k="month" data-a="${esc(s)}" data-m="${m}">Send to the Education office</button>` : ''}` : ''}<button class="btn" data-sp="word" data-k="month" data-a="${esc(s)}" data-m="${m}">Download in Word</button></div></section>
@@ -7435,6 +7459,8 @@ function spMonthView(s, m) {
     <p class="sub" style="margin:8px 0 0">A session is a day of the sports register with at least one player of the category present. ${x.hours ? 'Total hours of trainings ' + esc(x.hours) + '.' : 'The total hours of trainings are not written.'}</p></section>`}
   <section class="card"><h2>Matches</h2>${L.length ? spTable(spMatchRows(L, s)) : `<p class="empty">No match recorded in ${esc(fmtMonth(m))}.</p>`}<p style="margin:8px 0 0"><a class="btn sm" href="#" data-q="sv=matches">Matches of the month</a></p></section>
   <section class="card"><h2>Training session</h2>${SP_ASPECTS.some(([k]) => ((x.train || {})[k] || {}).focus || ((x.train || {})[k] || {}).min) ? spTable([['Aspect', 'Time spent', 'Training focus area']].concat(SP_ASPECTS.map(([k, l]) => { const t = (x.train || {})[k] || {}; return [l, t.min || '', t.focus || '']; })), 'sptext') : '<p class="empty">Not written yet.</p>'}</section>
+  ${fb && !only && C.all[0] ? `<p class="sub">Gender participation rate ${girlsPct}: girls among the academy players.</p>` : ''}
+  ${fb && (x.lifeTopic || SP_VOICES.some(([k]) => (x.voices || {})[k]) || x.survey) ? `<section class="card"><h2>Life skills and children voices</h2>${x.lifeTopic ? `<p><b>Focus group on</b> ${esc(x.lifeTopic)}</p>` : ''}${SP_VOICES.filter(([k]) => (x.voices || {})[k]).map(([k, l]) => `<h3 class="heading-3" style="margin:10px 0 4px">${esc(l)}</h3><p style="white-space:pre-wrap;margin:0">${esc(x.voices[k])}</p>`).join('')}${x.survey ? `<h3 class="heading-3" style="margin:10px 0 4px">Feedback survey of the month</h3><p style="white-space:pre-wrap;margin:0">${esc(x.survey)}</p>` : ''}</section>` : ''}
   ${F && !only ? spFiledHtml(F) : ''}
   ${x.note ? `<section class="card"><h2>Notes</h2><p style="white-space:pre-wrap;margin:0">${esc(x.note)}</p></section>` : ''}`;
 }
@@ -7450,7 +7476,7 @@ function spQuarterView(s, m) {
   ${L.length ? `<section class="card"><h2>Matches</h2>${spTable(spMatchRows(L, s))}</section>` : ''}
   ${aw.length ? `<section class="card"><h2>Players of the month</h2>${spTable([['Month', 'Award', 'Boys', 'Girls']].concat(aw), 'spaw')}</section>` : ''}
   ${spFiled(x) ? spFiledHtml(spFiled(x)) : ''}
-  ${SP_QPARTS.some(([k]) => (x.parts || {})[k]) ? `<section class="card spq">${SP_QPARTS.map(([k, l]) => `<h2>${esc(l)}</h2>${(x.parts || {})[k] ? `<p>${esc(x.parts[k]).replace(/\n/g, '<br>')}</p>` : '<p class="sub">Not written</p>'}`).join('')}</section>` : `<section class="card"><p class="empty">The coaches write the quarterly report here: main achievements, sport outputs, methodology, life-skills, SDGs, partnerships, best time, analysis, next quarter.</p></section>`}`;
+  ${spQParts(s).some(([k]) => (x.parts || {})[k]) ? `<section class="card spq">${spQParts(s).map(([k, l]) => `<h2>${esc(l)}</h2>${(x.parts || {})[k] ? `<p>${esc(x.parts[k]).replace(/\n/g, '<br>')}</p>` : '<p class="sub">Not written</p>'}`).join('')}</section>` : `<section class="card"><p class="empty">The coaches write the quarterly report here: main achievements, sport outputs, methodology, life-skills, SDGs, partnerships, best time, analysis, next quarter.</p></section>`}`;
 }
 function spMatchView(s, m) {
   const a = m + '-01', b = monthEnd(m), L = spMatches(s, a, b).reverse(), can = spCan();
@@ -7481,7 +7507,7 @@ function vSportForm(r) {
     return `<div class="top"><div><h1>${esc(s)} quarterly report</h1><p class="lead">${esc(Q.label)} · ${esc(fmtDate(Q.start))} to ${esc(fmtDate(Q.end))}</p></div><a class="btn" href="${back('quarter')}${Q.start.slice(0, 7)}">Back</a></div>
     <div class="note">Players, sessions, matches and the players of the month are counted by the app. Write here what only the coaches know.</div>
     <form class="card" data-form="sportquarter" style="max-width:760px"><input type="hidden" name="sport" value="${esc(s)}"><input type="hidden" name="m" value="${Q.start.slice(0, 7)}">
-      ${SP_QPARTS.map(([k, l, h]) => field(l, 'p_' + k, P[k] || '', 'textarea', { wide: true, rows: k === 'achieve' || k === 'next' ? 5 : 4, hint: h || undefined })).join('')}
+      ${spQParts(s).map(([k, l, h]) => field(l, 'p_' + k, P[k] || '', 'textarea', { wide: true, rows: k === 'achieve' || k === 'next' ? 5 : 4, hint: h || undefined })).join('')}
       <input type="hidden" name="go" value="save"><div class="wpacts" style="margin-top:12px"><button class="btn pri" data-spgo="save">Save</button><button class="btn" data-spgo="send">Save and send to the Education office</button></div></form>`;
   }
   const m = q.get('m') || thisMonth(), e = spMonthRec(s, m) || {}, A = e.awards || {}, T = e.train || {}, C = spCount(s, m + '-01', monthEnd(m));
@@ -7490,22 +7516,27 @@ function vSportForm(r) {
   <div class="note">Players, categories, sessions, players per session and matches are counted by the app. Write here what only the coaches know.</div>
   <form class="card" data-form="sportmonth" style="max-width:760px"><input type="hidden" name="sport" value="${esc(s)}"><input type="hidden" name="m" value="${m}">
     <h2>Coaches</h2><div class="fs two">${field('Academy coaches', 'coaches', e.coaches || '', 'number', { attrs: ' min="0" inputmode="numeric"' })}${field('New coaches', 'newCoaches', e.newCoaches || '', 'number', { attrs: ' min="0" inputmode="numeric"' })}${field('Total hours of trainings', 'hours', e.hours || '', 'text', { attrs: ' inputmode="numeric"' })}</div>
-    <h2 style="margin-top:18px">Players of the month</h2><div class="spaw-f"><span></span><span class="label-caps">Boys</span><span class="label-caps">Girls</span>${SP_AWARDS.map(([k, l]) => `<span class="spaw-l">${esc(l)}</span>${pick(k, 0, 'M')}${pick(k, 1, 'F')}`).join('')}</div>
+    <h2 style="margin-top:18px">Players of the month</h2><div class="spaw-f"><span></span><span class="label-caps">Boys</span><span class="label-caps">Girls</span>${spAwardsOf(s).map(([k, l]) => `<span class="spaw-l">${esc(l)}</span>${pick(k, 0, 'M')}${pick(k, 1, 'F')}`).join('')}</div>
     <h2 style="margin-top:18px">Training session</h2><div class="spts-f"><span></span><span class="label-caps">Time spent</span><span class="label-caps">Training focus area</span>${SP_ASPECTS.map(([k, l]) => `<span class="spaw-l">${esc(l)}</span><input class="in" name="tm_${k}" value="${esc((T[k] || {}).min || '')}" placeholder="45 min" aria-label="${esc(l)}: time spent"><input class="in" name="tf_${k}" value="${esc((T[k] || {}).focus || '')}" aria-label="${esc(l)}: training focus area">`).join('')}</div>
+    ${s === 'Football' ? `<h2 style="margin-top:18px">Life skills and children voices</h2>${field('Life skills focus group on', 'lifeTopic', e.lifeTopic || '')}
+      <p class="sub" style="margin:4px 0 8px">A group session every weekend, in three mixed groups. Write a summary of the answers, not the exact words.</p>
+      ${SP_VOICES.map(([k, l]) => field(l, 'v_' + k, (e.voices || {})[k] || '', 'textarea', { wide: true, rows: 2 })).join('')}
+      ${field('Feedback survey of the month (10 children)', 'survey', e.survey || '', 'textarea', { wide: true, rows: 3, hint: 'What the ten children asked during the month answered.' })}` : ''}
     ${field('Notes', 'note', e.note || '', 'textarea', { wide: true, rows: 3 })}
     <input type="hidden" name="go" value="save"><div class="wpacts" style="margin-top:12px"><button class="btn pri" data-spgo="save">Save</button><button class="btn" data-spgo="send">Save and send to the Education office</button></div></form>`;
 }
 FORMS.sportmonth = function (o) {
   if (!spCan()) return toast('Only the Sports Section writes it', 'no');
-  const awards = {}; for (const [k] of SP_AWARDS) awards[k] = [o['aw_' + k + '_0'] || '', o['aw_' + k + '_1'] || ''];
+  const awards = {}; for (const [k] of spAwardsOf(o.sport)) awards[k] = [o['aw_' + k + '_0'] || '', o['aw_' + k + '_1'] || ''];
+  const voices = {}; for (const [k] of SP_VOICES) if (o['v_' + k]) voices[k] = String(o['v_' + k]).trim();
   const train = {}; for (const [k] of SP_ASPECTS) train[k] = { min: String(o['tm_' + k] || '').trim(), focus: String(o['tf_' + k] || '').trim() };
   const send = o.go === 'send', prev = spMonthRec(o.sport, o.m);
-  S.events.push({ id: uid('e'), childId: '', type: 'Sport month', sport: o.sport, month: o.m, ref: o.sport + '|' + o.m, coaches: String(o.coaches || '').trim(), newCoaches: String(o.newCoaches || '').trim(), hours: String(o.hours || '').trim(), awards, train, note: String(o.note || '').trim(), sent: send || (prev && prev.sent) ? 1 : 0, filed: prev && prev.filed || undefined, date: today(), ts: Date.now(), by: USER.id });
+  S.events.push({ id: uid('e'), childId: '', type: 'Sport month', sport: o.sport, month: o.m, ref: o.sport + '|' + o.m, coaches: String(o.coaches || '').trim(), newCoaches: String(o.newCoaches || '').trim(), hours: String(o.hours || '').trim(), awards, train, lifeTopic: String(o.lifeTopic || '').trim(), voices, survey: String(o.survey || '').trim(), note: String(o.note || '').trim(), sent: send || (prev && prev.sent) ? 1 : 0, filed: prev && prev.filed || undefined, date: today(), ts: Date.now(), by: USER.id });
   save(); toast(send ? 'Sent to the Education office' : 'Report saved', 'ok'); go('#/reports?s=Sports&sv=month&a=' + encodeURIComponent(o.sport) + '&m=' + o.m);
 };
 FORMS.sportquarter = function (o) {
   if (!spCan()) return toast('Only the Sports Section writes it', 'no');
-  const parts = {}; for (const [k] of SP_QPARTS) parts[k] = String(o['p_' + k] || '').trim();
+  const parts = {}; for (const [k] of spQParts(o.sport)) parts[k] = String(o['p_' + k] || '').trim();
   if (!Object.values(parts).some(Boolean)) return toast('Write at least one part', 'no');
   const send = o.go === 'send', prev = spQuarterRec(o.sport, o.m);
   S.events.push({ id: uid('e'), childId: '', type: 'Sport quarter', sport: o.sport, month: o.m, ref: o.sport + '|' + o.m, parts, sent: send || (prev && prev.sent) ? 1 : 0, filed: prev && prev.filed || undefined, date: today(), ts: Date.now(), by: USER.id });
@@ -7530,9 +7561,10 @@ function spMonthDocx(s, m) {
   blocks.push({ h: 2, t: 'PLAYERS' }, t([['', 'Total', 'Boys', 'Girls'], ['Academy players', ...C.all], ['New players engaged', ...C.fresh]].concat(SP_AWARDS.filter(([k]) => ((x.awards || {})[k] || []).some(Boolean)).map(([k, l]) => [l, '', spAwardName(x.awards[k][0]), spAwardName(x.awards[k][1])]))));
   blocks.push({ h: 2, t: 'CATEGORY' }, t([['Category', 'Total', 'Boys', 'Girls']].concat(C.rows.map(r => [r.g, ...r.n]))));
   blocks.push({ h: 2, t: 'TRAININGS' }, { table: { head: 1, widths: [40, 15, 15, 15, 15], rows: [['Category', 'Sessions', 'Players per session', 'Boys', 'Girls']].concat(C.rows.map(r => [r.g, r.sess, ...r.avg]), [['Total sessions of trainings', C.sessions, '', '', ''], ['Total hours of trainings', x.hours || '', '', '', '']]).map(r => r.map(String)) } });
-  blocks.push({ h: 2, t: 'MATCHES' }, L.length ? { table: { head: 1, widths: [34, 11, 11, 11, 11, 11, 11], rows: spMatchRows(L, s).map(r => r.map(String)) } } : { p: 'No match recorded.' });
+  blocks.push({ h: 2, t: 'MATCHES' }, L.length ? { table: { head: 1, widths: s === 'Football' ? [30, 10, 10, 10, 10, 10, 10, 10] : [34, 11, 11, 11, 11, 11, 11], rows: spMatchRows(L, s).map(r => r.map(String)) } } : { p: 'No match recorded.' });
   if (L.length) blocks.push({ table: { head: 1, widths: [14, 16, 30, 14, 12, 14], rows: [['Date', 'Category', 'Opponent', 'Kind', 'Score', 'Result']].concat(L.map(z => [dxDate(z.date), z.group || '', z.opp || '', z.kind || '', (z.us === '' ? '-' : z.us) + ' : ' + (z.them === '' ? '-' : z.them), z.result || ''])).map(r => r.map(String)) } });
   blocks.push({ h: 2, t: 'TRAINING SESSION (time spent for each training aspect)' }, t([['Aspect', 'Time spent', 'Training focus area']].concat(SP_ASPECTS.map(([k, l]) => { const v = (x.train || {})[k] || {}; return [l, v.min || '', v.focus || '']; }))));
+  if (s === 'Football') { if (C.all[0]) blocks.push({ p: 'Gender participation rate ' + Math.round(C.all[2] * 100 / C.all[0]) + '%' }); if (x.lifeTopic || x.survey || SP_VOICES.some(([k]) => (x.voices || {})[k])) { blocks.push({ h: 2, t: 'LIFE SKILLS AND CHILDREN VOICES' }); if (x.lifeTopic) blocks.push({ p: 'Life skills focus group on ' + x.lifeTopic }); for (const [k, l] of SP_VOICES) if ((x.voices || {})[k]) blocks.push({ h: 3, t: l }, { p: x.voices[k] }); if (x.survey) blocks.push({ h: 3, t: 'Feedback survey of the month' }, { p: x.survey }); } }
   if (spFiled(x)) spFiledDocx(spFiled(x), blocks);
   if (x.note) blocks.push({ h: 2, t: 'NOTES' }, { p: x.note });
   blocks.push({ p: 'Players, categories, sessions and players per session counted by CYP EDU from the sports register; matches from the matches recorded; on ' + fmtDate(today()) + '.', small: true });
@@ -7541,10 +7573,10 @@ function spMonthDocx(s, m) {
 function spQuarterDocx(s, m) {
   const q = quarterOf(m), C = spCount(s, q.start, q.end), L = spMatches(s, q.start, q.end), e = spQuarterRec(s, m) || {}, P = e.parts || {}, blocks = docxReportHead('Sports · ' + s, q.label + ' (' + dxDate(q.start) + ' to ' + dxDate(q.end) + ')', 'Quarterly report');
   blocks.push({ h: 2, t: 'FIGURES OF THE QUARTER' }, { table: { head: 1, widths: [40, 12, 12, 12, 12, 12], rows: [['Category', 'Players', 'Boys', 'Girls', 'Sessions', 'Players per session']].concat(C.rows.map(r => [r.g, ...r.n, r.sess, r.avg[0]]), [['Total', ...C.all, C.sessions, '']]).map(r => r.map(String)) } });
-  if (L.length) blocks.push({ table: { head: 1, widths: [34, 11, 11, 11, 11, 11, 11], rows: spMatchRows(L, s).map(r => r.map(String)) } });
+  if (L.length) blocks.push({ table: { head: 1, widths: s === 'Football' ? [30, 10, 10, 10, 10, 10, 10, 10] : [34, 11, 11, 11, 11, 11, 11], rows: spMatchRows(L, s).map(r => r.map(String)) } });
   const heads = { achieve: 'MAIN ACHIEVEMENTS', physical: 'SPORT OUTPUTS · PHYSICAL TRAINING', technical: 'SPORT OUTPUTS · TECHNICAL TRAINING', tactical: 'SPORT OUTPUTS · TACTICAL TRAINING', method: 'METHODOLOGY', life: 'LIFE-SKILLS AND SOCIAL OUTPUT', sdg: 'SDGs', partners: 'PARTNERSHIPS', best: 'BEST TIME', lessons: 'ANALYSIS · LESSONS LEARNED', recommend: 'ANALYSIS · RECOMMENDATIONS', opport: 'ANALYSIS · OPPORTUNITIES', threats: 'ANALYSIS · CHALLENGES AND THREATS', next: 'NEXT QUARTER' };
   if (spFiled(e)) spFiledDocx(spFiled(e), blocks);
-  for (const [k] of SP_QPARTS) blocks.push({ h: 2, t: heads[k] }, { p: P[k] || '' });
+  for (const [k, l] of spQParts(s)) blocks.push({ h: 2, t: s !== 'Football' && heads[k] ? heads[k] : l.toUpperCase() }, { p: P[k] || '' });
   docxDownload(s + '-quarterly-report-' + q.label.replace(' ', '-'), blocks);
 }
 document.addEventListener('click', ev => {
