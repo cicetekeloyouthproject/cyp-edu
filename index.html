@@ -2041,7 +2041,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.26';
+const VERSION = 'beta 1.27';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -7399,6 +7399,10 @@ function spMatchRows(L, s) {
 function spAwardName(v) { const c = v && child(v); return c ? fullName(c) : (v || ''); }
 /* the awards of a player, from the monthly reports: shown on the player profile */
 function spAwards(c) { const out = []; for (const e of (S.events || []).filter(x => x.type === 'Sport month')) { const last = spMonthRec(e.sport, e.month); if (last !== e) continue; for (const [k, l] of SP_AWARDS) for (const v of ((e.awards || {})[k] || [])) if (String(v) === String(c.id)) out.push({ label: l.replace(' of the month', ''), month: e.month, sport: e.sport }); } return out.sort((a, b) => b.month.localeCompare(a.month)); }
+/* beta 1.27 (the owner, 3/12: "use everything"): a report of a month before the app keeps the figures of the coach's file as they are (filed: source, remark, tables); the app shows them in place of what it counts when the sports register has no day in that month */
+function spFiled(x) { const f = x && x.filed; return f && (f.tables || []).length ? f : null; }
+function spFiledHtml(f) { return `<section class="card spfiled"><h2>From the report of the coach</h2><p class="sub" style="margin:0 0 8px">${esc(f.source || '')}${f.remark ? ' · ' + esc(f.remark) : ''}</p>${f.tables.map(t => `<h3 class="heading-3" style="margin:12px 0 6px">${esc(t.title)}</h3>${spTable([t.head].concat(t.rows))}`).join('')}</section>`; }
+function spFiledDocx(f, blocks) { blocks.push({ h: 2, t: 'FROM THE REPORT OF THE COACH' }, { p: (f.source || '') + (f.remark ? ' · ' + f.remark : ''), small: true }); for (const t of f.tables) blocks.push({ h: 3, t: t.title }, { table: { head: 1, rows: [t.head].concat(t.rows).map(r => r.map(v => String(v == null ? '' : v))) } }); }
 function spTag(e) { return e ? (e.sent ? `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Sent</span>` : '<span class="cyp-tag cyp-tag--warn">Saved, not sent</span>') : '<span class="cyp-tag">Not written</span>'; }
 function spBy(e) { return e ? `<p class="sub" style="margin:0">${e.sent ? 'Sent' : 'Saved'} by ${esc(staffName(e.by))}, ${esc(fmtDate(e.date))}.</p>` : ''; }
 function spTabs(sv, s, m) {
@@ -7420,16 +7424,18 @@ function spMonthView(s, m) {
   const { C, e, L } = spMonthData(s, m), x = e || {}, won = L.filter(z => z.result === 'Won').length, can = spCan();
   const coach = x.coaches ? x.coaches + (C.all[0] ? ':' + C.all[0] : '') : '';
   const awards = SP_AWARDS.filter(([k]) => ((x.awards || {})[k] || []).some(Boolean));
+  const F = spFiled(x), only = F && !C.days;
   return `<section class="card spcard"><div class="sphead"><div><h2>${esc(s)} monthly report · ${esc(fmtMonth(m))}</h2>${spBy(e)}</div><span class="sptags">${spTag(e)}</span></div>
     <div class="wpacts">${can ? `<a class="btn${e ? '' : ' pri'}" href="#/sport/month?a=${encodeURIComponent(s)}&m=${m}">${e ? 'Change the report' : 'Write the report'}</a>${e && !e.sent ? `<button class="btn pri" data-sp="send" data-k="month" data-a="${esc(s)}" data-m="${m}">Send to the Education office</button>` : ''}` : ''}<button class="btn" data-sp="word" data-k="month" data-a="${esc(s)}" data-m="${m}">Download in Word</button></div></section>
-  <div class="otiles">${spTile('Academy players', C.all[0], C.all[1] + ' boys, ' + C.all[2] + ' girls')}${spTile('Sessions of training', C.sessions, C.days + (C.days === 1 ? ' day' : ' days') + ' with the register')}${spTile('Matches', L.length ? won + ' won of ' + L.length : '0', L.length ? 'Recorded in Matches' : 'None recorded')}${spTile('New players', C.fresh[0], 'First training in ' + fmtMonth(m).split(' ')[0])}</div>
-  <section class="card"><h2>Coaches and players</h2>${spTable([['', 'Total', 'Boys', 'Girls'], ['Academy coaches', x.coaches || '', '', ''], ['New coaches', x.newCoaches || '', '', ''], ['Coach : player ratio', coach, '', ''], ['Academy players', ...C.all], ['New players engaged', ...C.fresh]])}</section>
+  ${only ? spFiledHtml(F) + `<p class="sub">The sports register has no day in ${esc(fmtMonth(m))}: the figures above are the ones of the coach's report.</p>` : ''}${only ? '' : `<div class="otiles">${spTile('Academy players', C.all[0], C.all[1] + ' boys, ' + C.all[2] + ' girls')}${spTile('Sessions of training', C.sessions, C.days + (C.days === 1 ? ' day' : ' days') + ' with the register')}${spTile('Matches', L.length ? won + ' won of ' + L.length : '0', L.length ? 'Recorded in Matches' : 'None recorded')}${spTile('New players', C.fresh[0], 'First training in ' + fmtMonth(m).split(' ')[0])}</div>`}
+  ${only ? '' : `<section class="card"><h2>Coaches and players</h2>${spTable([['', 'Total', 'Boys', 'Girls'], ['Academy coaches', x.coaches || '', '', ''], ['New coaches', x.newCoaches || '', '', ''], ['Coach : player ratio', coach, '', ''], ['Academy players', ...C.all], ['New players engaged', ...C.fresh]])}</section>`}
   <section class="card"><h2>Players of the month</h2>${awards.length ? spTable([['Award', 'Boys', 'Girls']].concat(awards.map(([k, l]) => [l, spAwardName((x.awards[k] || [])[0]), spAwardName((x.awards[k] || [])[1])])), 'spaw') : '<p class="empty">Not written yet.</p>'}</section>
-  <section class="card"><h2>Players by category</h2>${spTable([['Category', 'Total', 'Boys', 'Girls']].concat(C.rows.map(r => [r.g, ...r.n])))}<p class="sub" style="margin:8px 0 0">From the groups in Activities. A player is counted in one category.</p></section>
+  ${only ? '' : `<section class="card"><h2>Players by category</h2>${spTable([['Category', 'Total', 'Boys', 'Girls']].concat(C.rows.map(r => [r.g, ...r.n])))}<p class="sub" style="margin:8px 0 0">From the groups in Activities. A player is counted in one category.</p></section>
   <section class="card"><h2>Trainings</h2>${spTable([['Category', 'Sessions', 'Players per session', 'Boys', 'Girls']].concat(C.rows.map(r => [r.g, r.sess, ...r.avg]), [['Total sessions of trainings', C.sessions, '', '', '']]))}
-    <p class="sub" style="margin:8px 0 0">A session is a day of the sports register with at least one player of the category present. ${x.hours ? 'Total hours of trainings ' + esc(x.hours) + '.' : 'The total hours of trainings are not written.'}</p></section>
+    <p class="sub" style="margin:8px 0 0">A session is a day of the sports register with at least one player of the category present. ${x.hours ? 'Total hours of trainings ' + esc(x.hours) + '.' : 'The total hours of trainings are not written.'}</p></section>`}
   <section class="card"><h2>Matches</h2>${L.length ? spTable(spMatchRows(L, s)) : `<p class="empty">No match recorded in ${esc(fmtMonth(m))}.</p>`}<p style="margin:8px 0 0"><a class="btn sm" href="#" data-q="sv=matches">Matches of the month</a></p></section>
   <section class="card"><h2>Training session</h2>${SP_ASPECTS.some(([k]) => ((x.train || {})[k] || {}).focus || ((x.train || {})[k] || {}).min) ? spTable([['Aspect', 'Time spent', 'Training focus area']].concat(SP_ASPECTS.map(([k, l]) => { const t = (x.train || {})[k] || {}; return [l, t.min || '', t.focus || '']; })), 'sptext') : '<p class="empty">Not written yet.</p>'}</section>
+  ${F && !only ? spFiledHtml(F) : ''}
   ${x.note ? `<section class="card"><h2>Notes</h2><p style="white-space:pre-wrap;margin:0">${esc(x.note)}</p></section>` : ''}`;
 }
 function spQuarterView(s, m) {
@@ -7443,6 +7449,7 @@ function spQuarterView(s, m) {
   <section class="card"><h2>Players by category</h2>${spTable([['Category', 'Players', 'Boys', 'Girls', 'Sessions', 'Players per session']].concat(C.rows.map(r => [r.g, ...r.n, r.sess, r.avg[0]])))}</section>
   ${L.length ? `<section class="card"><h2>Matches</h2>${spTable(spMatchRows(L, s))}</section>` : ''}
   ${aw.length ? `<section class="card"><h2>Players of the month</h2>${spTable([['Month', 'Award', 'Boys', 'Girls']].concat(aw), 'spaw')}</section>` : ''}
+  ${spFiled(x) ? spFiledHtml(spFiled(x)) : ''}
   ${SP_QPARTS.some(([k]) => (x.parts || {})[k]) ? `<section class="card spq">${SP_QPARTS.map(([k, l]) => `<h2>${esc(l)}</h2>${(x.parts || {})[k] ? `<p>${esc(x.parts[k]).replace(/\n/g, '<br>')}</p>` : '<p class="sub">Not written</p>'}`).join('')}</section>` : `<section class="card"><p class="empty">The coaches write the quarterly report here: main achievements, sport outputs, methodology, life-skills, SDGs, partnerships, best time, analysis, next quarter.</p></section>`}`;
 }
 function spMatchView(s, m) {
@@ -7493,7 +7500,7 @@ FORMS.sportmonth = function (o) {
   const awards = {}; for (const [k] of SP_AWARDS) awards[k] = [o['aw_' + k + '_0'] || '', o['aw_' + k + '_1'] || ''];
   const train = {}; for (const [k] of SP_ASPECTS) train[k] = { min: String(o['tm_' + k] || '').trim(), focus: String(o['tf_' + k] || '').trim() };
   const send = o.go === 'send', prev = spMonthRec(o.sport, o.m);
-  S.events.push({ id: uid('e'), childId: '', type: 'Sport month', sport: o.sport, month: o.m, ref: o.sport + '|' + o.m, coaches: String(o.coaches || '').trim(), newCoaches: String(o.newCoaches || '').trim(), hours: String(o.hours || '').trim(), awards, train, note: String(o.note || '').trim(), sent: send || (prev && prev.sent) ? 1 : 0, date: today(), ts: Date.now(), by: USER.id });
+  S.events.push({ id: uid('e'), childId: '', type: 'Sport month', sport: o.sport, month: o.m, ref: o.sport + '|' + o.m, coaches: String(o.coaches || '').trim(), newCoaches: String(o.newCoaches || '').trim(), hours: String(o.hours || '').trim(), awards, train, note: String(o.note || '').trim(), sent: send || (prev && prev.sent) ? 1 : 0, filed: prev && prev.filed || undefined, date: today(), ts: Date.now(), by: USER.id });
   save(); toast(send ? 'Sent to the Education office' : 'Report saved', 'ok'); go('#/reports?s=Sports&sv=month&a=' + encodeURIComponent(o.sport) + '&m=' + o.m);
 };
 FORMS.sportquarter = function (o) {
@@ -7501,7 +7508,7 @@ FORMS.sportquarter = function (o) {
   const parts = {}; for (const [k] of SP_QPARTS) parts[k] = String(o['p_' + k] || '').trim();
   if (!Object.values(parts).some(Boolean)) return toast('Write at least one part', 'no');
   const send = o.go === 'send', prev = spQuarterRec(o.sport, o.m);
-  S.events.push({ id: uid('e'), childId: '', type: 'Sport quarter', sport: o.sport, month: o.m, ref: o.sport + '|' + o.m, parts, sent: send || (prev && prev.sent) ? 1 : 0, date: today(), ts: Date.now(), by: USER.id });
+  S.events.push({ id: uid('e'), childId: '', type: 'Sport quarter', sport: o.sport, month: o.m, ref: o.sport + '|' + o.m, parts, sent: send || (prev && prev.sent) ? 1 : 0, filed: prev && prev.filed || undefined, date: today(), ts: Date.now(), by: USER.id });
   save(); toast(send ? 'Sent to the Education office' : 'Report saved', 'ok'); go('#/reports?s=Sports&sv=quarter&a=' + encodeURIComponent(o.sport) + '&m=' + o.m);
 };
 FORMS.sportmatch = function (o) {
@@ -7526,6 +7533,7 @@ function spMonthDocx(s, m) {
   blocks.push({ h: 2, t: 'MATCHES' }, L.length ? { table: { head: 1, widths: [34, 11, 11, 11, 11, 11, 11], rows: spMatchRows(L, s).map(r => r.map(String)) } } : { p: 'No match recorded.' });
   if (L.length) blocks.push({ table: { head: 1, widths: [14, 16, 30, 14, 12, 14], rows: [['Date', 'Category', 'Opponent', 'Kind', 'Score', 'Result']].concat(L.map(z => [dxDate(z.date), z.group || '', z.opp || '', z.kind || '', (z.us === '' ? '-' : z.us) + ' : ' + (z.them === '' ? '-' : z.them), z.result || ''])).map(r => r.map(String)) } });
   blocks.push({ h: 2, t: 'TRAINING SESSION (time spent for each training aspect)' }, t([['Aspect', 'Time spent', 'Training focus area']].concat(SP_ASPECTS.map(([k, l]) => { const v = (x.train || {})[k] || {}; return [l, v.min || '', v.focus || '']; }))));
+  if (spFiled(x)) spFiledDocx(spFiled(x), blocks);
   if (x.note) blocks.push({ h: 2, t: 'NOTES' }, { p: x.note });
   blocks.push({ p: 'Players, categories, sessions and players per session counted by CYP EDU from the sports register; matches from the matches recorded; on ' + fmtDate(today()) + '.', small: true });
   docxDownload(s + '-monthly-report-' + m, blocks);
@@ -7535,6 +7543,7 @@ function spQuarterDocx(s, m) {
   blocks.push({ h: 2, t: 'FIGURES OF THE QUARTER' }, { table: { head: 1, widths: [40, 12, 12, 12, 12, 12], rows: [['Category', 'Players', 'Boys', 'Girls', 'Sessions', 'Players per session']].concat(C.rows.map(r => [r.g, ...r.n, r.sess, r.avg[0]]), [['Total', ...C.all, C.sessions, '']]).map(r => r.map(String)) } });
   if (L.length) blocks.push({ table: { head: 1, widths: [34, 11, 11, 11, 11, 11, 11], rows: spMatchRows(L, s).map(r => r.map(String)) } });
   const heads = { achieve: 'MAIN ACHIEVEMENTS', physical: 'SPORT OUTPUTS · PHYSICAL TRAINING', technical: 'SPORT OUTPUTS · TECHNICAL TRAINING', tactical: 'SPORT OUTPUTS · TACTICAL TRAINING', method: 'METHODOLOGY', life: 'LIFE-SKILLS AND SOCIAL OUTPUT', sdg: 'SDGs', partners: 'PARTNERSHIPS', best: 'BEST TIME', lessons: 'ANALYSIS · LESSONS LEARNED', recommend: 'ANALYSIS · RECOMMENDATIONS', opport: 'ANALYSIS · OPPORTUNITIES', threats: 'ANALYSIS · CHALLENGES AND THREATS', next: 'NEXT QUARTER' };
+  if (spFiled(e)) spFiledDocx(spFiled(e), blocks);
   for (const [k] of SP_QPARTS) blocks.push({ h: 2, t: heads[k] }, { p: P[k] || '' });
   docxDownload(s + '-quarterly-report-' + q.label.replace(' ', '-'), blocks);
 }
