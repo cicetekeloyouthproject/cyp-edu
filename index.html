@@ -2019,6 +2019,12 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
 .tkrep{margin:0 0 var(--space-3)}
 .pcard__next{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 0;font:var(--type-small) var(--font-text);color:var(--ink)}.pcard__next .cyp-icon{width:16px;height:16px}
 
+/* ===== beta 1.25 (3/12): Back in the blue bar of a computer ===== */
+.hd .hdback{display:inline-flex;align-items:center;gap:var(--space-1);flex:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.7);margin-right:var(--space-3)}
+.hd .hdback:hover{background:rgba(255,255,255,.12)}.hd .hdback:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hd .hdback .cyp-icon{width:16px;height:16px}
+@media (max-width:899.98px){.hd .hdback{display:none}}
+
 
 </style>
 </head>
@@ -2033,7 +2039,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.24';
+const VERSION = 'beta 1.25';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2841,6 +2847,7 @@ function shell(active, body) {
   const sup = seesOverview();
   const nav = NAV.filter(n => navShow(n[0], sup)).map(([k, l]) => `<a href="#/${k}" class="${active === k || (k === 'more' && MORE_PAGES.includes(active)) ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${l}${k === (sup ? 'pending' : 'home') && pc ? ` <span class="chip c-red">${pc}</span>` : ''}</a>`).join('');
   return `${IS_DEMO ? demoBar() : ''}${GUEST ? guestBar() : ''}<header class="hd">
+    ${USER && route().path !== 'home' ? `<button type="button" class="btn sm hdback hidem" data-act="back" aria-label="Back to the page before">${dsIcon('left')}Back</button>` : ''}
     <a class="brand" href="#/home" aria-label="CYP EDU, home"><img src="${LOGO}" alt="">${logoSvg(26)}<span class="bsub">Cicetekelo Youth Project · Education Department records · Association Pope John XXIII</span></a><span class="cyp-appbar__where">${esc((NAV.find(n => n[0] === active) || [0, active === 'more' ? 'More' : ''])[1])}</span>
     <div class="who">
       ${syncChip()}${syncDot()}
@@ -3932,6 +3939,7 @@ document.addEventListener('click', e => {
   if (act === 'pinback') { UI.pinFor = null; render(); return; }
   if (act === 'login') { guestOut(); const s = S.staff.find(x => x.id === b.dataset.id); USER = s; lsSet(USER_KEY, s.id); lsSet(LAST_KEY, s.id); UI.loginAll = false; if (!location.hash) location.hash = '#/home'; render(); }
   else if (act === 'loginall') { UI.loginAll = true; render(); }
+  else if (act === 'back') { if (UI.navDepth > 0) { UI.backing = true; history.back(); } else go('#/home'); }
   else if (act === 'logout') { guestOut(); USER = null; UI.pinFor = null; UI.loginAll = true; /* after Sign out the next person chooses from the whole list; when the app opens again it shows the last person first */ lsSet(USER_KEY, null); try { sessionStorage.removeItem('cyp-ok'); } catch (e) {} render(); }
   else if (act === 'att') { const d = b.dataset.d; S.attendance[d] = S.attendance[d] || {}; touchAtt(d, b.dataset.id); if (S.attendance[d][b.dataset.id] === b.dataset.v) delete S.attendance[d][b.dataset.id]; else S.attendance[d][b.dataset.id] = b.dataset.v; save(); render(); }
   else if (act === 'allpresent') { const d = b.dataset.d, g = b.dataset.g; if (!confirm('Mark as present everyone who is not marked yet for ' + fmtDate(d) + '? You can still change each child afterwards.')) return; S.attendance[d] = S.attendance[d] || {}; for (const c of S.children) { const k = attKey(c, b.dataset.c || 'Minsundu'); if (isCurrent(c) && attIn(c, b.dataset.c || 'Minsundu', g) && S.attendance[d][k] == null) { S.attendance[d][k] = 'P'; touchAtt(d, k); } } save(); render(); }
@@ -4021,6 +4029,8 @@ document.addEventListener('input', e => {
   if (e.target.id === 'attsearch') { UI.attq = e.target.value; const t = $('#attTable'); if (t) t.innerHTML = attBody(route().q); return; }
   if (e.target.id === 'search') { UI.q = e.target.value; const t = $('#childTable'); if (t) t.innerHTML = childRows(filteredChildren(route().q)); const l = $('.lead'); if (l) l.textContent = childrenLead(filteredChildren(route().q)); }
 });
+/* beta 1.25 (the owner, 3/12): an installed app on a computer has no arrows of the browser; Back in the blue bar goes to the page before, inside the app only */
+window.addEventListener('hashchange', () => { if (UI.backing) { UI.backing = false; UI.navDepth = Math.max(0, (UI.navDepth || 0) - 1); } else UI.navDepth = (UI.navDepth || 0) + 1; });
 window.addEventListener('hashchange', () => { if (!(IS_DEMO && TT && TT.nav)) window.scrollTo(0, 0); render(); });
 
 const CHILD_COLS = [
