@@ -2041,7 +2041,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.28';
+const VERSION = 'beta 1.29';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3359,7 +3359,7 @@ function vVisits(r) {
   const q = r.q, m = q.get('m') || thisMonth(), { team, centre } = visitSel(q);
   const tab = ['need', 'plan', 'actions', 'check'].includes(q.get('vtab')) ? q.get('vtab') : 'done';
   const N = visitNeed(team, centre), acts = visitActions(team, centre);
-  const tabs = [['done', 'Visits done', ''], ['need', 'Who needs a visit', N.count], ['plan', 'Plan of the month', planFor(tab === 'plan' ? m : planMonth(), team, centre).length], ['actions', 'Actions still open', acts.length], ['check', 'To validate', visitsToCheck(team, centre).filter(v => visitState(v) === (USER.admin ? 'wait' : 'back')).length]];
+  const tabs = [['done', 'Visits done', ''], ['need', 'Who needs a visit', N.count], ['plan', 'Plan of the month', planFor(tab === 'plan' ? m : planMonth(), team, centre).length], ['actions', 'Actions still open', acts.length], ['check', USER.admin ? 'To validate' : 'Sent back', visitsToCheck(team, centre).filter(v => visitState(v) === (USER.admin ? 'wait' : 'back')).length]]; /* beta 1.29: the section counts what was sent back to it, so the tab says so */
   let body;
   if (tab === 'check') body = q.get('vt') === 'all' ? checkHtml('all', 'all') : checkHtml(team, centre); /* beta 1.21 (comment of 2/12): the line and the tile of the To do open the visits to validate of every section */
   else if (tab === 'need') body = referTeamBox(team, centre) + needHtml(r, team, centre, N);
@@ -3801,6 +3801,10 @@ function nextChildId() { const n = S.children.map(c => Number(c.id)).filter(x =>
 const FORMS = {
   child(o) {
     const isNew = !o.id;
+    /* beta 1.29 (the flows of the guide, 4/12): a new file with the name of a file that exists asks first, so the same child does not get two files */
+    if (isNew && !o.dupOk) { const n = x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' '), same = S.children.filter(x => n(x.name) && n(x.name) === n(o.name) && (n(o.surname) ? n(x.surname) === n(o.surname) : n(o.nickname) && n(x.nickname) === n(o.nickname)));
+      if (same.length) { const x = same[0]; return askBox({ title: 'This child may have a file already', body: `${fullName(x)}${x.nickname ? ' "' + x.nickname + '"' : ''}, ID ${x.id}, ${(SECTIONS[x.section] || {}).label || ''}${x.status === 'Closed' ? ', file closed' : ''}.\nOpen that file, or save a new file for another child with the same name.`, ok: 'Save a new file', okCls: 'pri', keep: 'Open that file' }).then(v => { if (v == null) go('#/child/' + x.id); else FORMS.child(Object.assign({}, o, { dupOk: 1 })); }); } }
+
     let c = isNew ? { id: nextChildId(), status: 'Active', createdAt: today(), createdBy: USER.id } : child(o.id);
     const oldSection = c.section, oldRes = c.residence, ageBefore = isNew ? '' : curAge(c), hadDob = !isNew && !!c.dob;
     const keys = ['name', 'surname', 'nickname', 'sex', 'dob', 'languages', 'section', 'residence', 'entryDate', 'entryYear', 'referredBy', 'responsible', 'stream', 'programmes', 'support', 'compound', 'familyAddress', 'contact', 'guardianName', 'guardianRelation', 'father', 'mother', 'otherRelatives', 'familyBackground', 'schoolType', 'schoolName', 'grade', 'skill', 'educationAtEntry', 'medical', 'disabilities', 'objectives', 'notes', 'streetCat', 'streetPlace', 'connectionDate', 'relStreet', 'relStreetWho', 'backStreet', 'backStreetDate'];
@@ -3842,7 +3846,7 @@ const FORMS = {
   activity(o) { const c = child(o.id); if (c.status !== o.status) { addMove(c.id, 'status', o.date, { from: c.status, to: o.status }); c.status = o.status; } save(); go('#/child/' + c.id); },
   resid(o) {
     const c = child(o.id);
-    if (o.to === 'facility') { if (!confirm('Close the file of ' + fullName(c) + ': transferred to another facility?')) return; const reason = 'Transferred to another partner'; addMove(c.id, 'closed', o.date, { reason, note: o.note, prev: c.status }); c.status = 'Closed'; c.closeDate = o.date; c.closeReason = reason; save(); toast('File closed: transferred to another facility', 'ok'); }
+    if (o.to === 'facility') { return askBox({ title: 'Close the file of ' + fullName(c) + '?', body: 'Transferred to another facility.', ok: 'Close the file', keep: 'Back' }).then(v => { if (v == null) return; const reason = 'Transferred to another partner'; addMove(c.id, 'closed', o.date, { reason, note: o.note, prev: c.status }); c.status = 'Closed'; c.closeDate = o.date; c.closeReason = reason; save(); toast('File closed: transferred to another facility', 'ok'); go('#/child/' + c.id); }); }
     else { if (o.to !== c.residence) { addMove(c.id, 'residence', o.date, { from: c.residence, to: o.to, note: o.note }); c.residence = o.to; c.updatedAt = today(); } save(); toast('Saved: ' + o.to.toLowerCase(), 'ok'); }
     go('#/child/' + c.id);
   },
@@ -3875,9 +3879,9 @@ const FORMS = {
   bulkclose(o) {
     const ids = [].concat(o.ids || []);
     if (!ids.length) return toast('Tick at least one file', 'no');
-    if (!confirm('Close ' + ids.length + ' files? They can be reopened later.')) return;
-    for (const id of ids) { const c = child(id); if (!c || c.status === 'Closed') continue; addMove(c.id, 'closed', o.date, { reason: o.reason, note: o.note }); c.status = 'Closed'; c.closeDate = o.date; c.closeReason = o.reason; }
-    save(); toast(ids.length + ' files closed', 'ok'); render();
+    return askBox({ title: 'Close ' + ids.length + (ids.length === 1 ? ' file?' : ' files?'), body: 'They can be reopened later.', ok: 'Close the files', keep: 'Back' }).then(v => { if (v == null) return;
+      for (const id of ids) { const c = child(id); if (!c || c.status === 'Closed') continue; addMove(c.id, 'closed', o.date, { reason: o.reason, note: o.note }); c.status = 'Closed'; c.closeDate = o.date; c.closeReason = o.reason; }
+      save(); toast(ids.length + ' files closed', 'ok'); render(); });
   },
   absence(o) { const a = Math.max(1, Number(o.alert) || 4), r = Math.max(a + 1, Number(o.review) || 60); S.settings.absence = { alert: a, review: r }; save(); toast('Saved', 'ok'); render(); },
   settings(o) { for (const k of ['Resident', 'Non-resident', 'Follow-up']) S.settings.interval[k] = Number(o[k]) || S.settings.interval[k]; save(); toast('Saved', 'ok'); render(); }
@@ -3945,7 +3949,7 @@ document.addEventListener('click', e => {
   else if (act === 'fwd') { if ((UI.hcur || 0) < (UI.htop || 0)) history.forward(); }
   else if (act === 'logout') { guestOut(); USER = null; UI.pinFor = null; UI.loginAll = true; /* after Sign out the next person chooses from the whole list; when the app opens again it shows the last person first */ lsSet(USER_KEY, null); try { sessionStorage.removeItem('cyp-ok'); } catch (e) {} render(); }
   else if (act === 'att') { const d = b.dataset.d; S.attendance[d] = S.attendance[d] || {}; touchAtt(d, b.dataset.id); if (S.attendance[d][b.dataset.id] === b.dataset.v) delete S.attendance[d][b.dataset.id]; else S.attendance[d][b.dataset.id] = b.dataset.v; save(); render(); }
-  else if (act === 'allpresent') { const d = b.dataset.d, g = b.dataset.g; if (!confirm('Mark as present everyone who is not marked yet for ' + fmtDate(d) + '? You can still change each child afterwards.')) return; S.attendance[d] = S.attendance[d] || {}; for (const c of S.children) { const k = attKey(c, b.dataset.c || 'Minsundu'); if (isCurrent(c) && attIn(c, b.dataset.c || 'Minsundu', g) && S.attendance[d][k] == null) { S.attendance[d][k] = 'P'; touchAtt(d, k); } } save(); render(); }
+  else if (act === 'allpresent') { const d = b.dataset.d, g = b.dataset.g; askBox({ title: 'Mark present everyone not marked yet?', body: fmtDate(d) + '. Each child can still be changed afterwards.', ok: 'Mark present', okCls: 'pri', keep: 'Back' }).then(ok => { if (ok == null) return; S.attendance[d] = S.attendance[d] || {}; for (const c of S.children) { const k = attKey(c, b.dataset.c || 'Minsundu'); if (isCurrent(c) && attIn(c, b.dataset.c || 'Minsundu', g) && S.attendance[d][k] == null) { S.attendance[d][k] = 'P'; touchAtt(d, k); } } save(); render(); }); }
   else if (attQuickAct(act, b)) return;
   else if (act === 'actiondone') { const arr = b.dataset.kind === 'visit' ? S.visits : S.sessions; const it = arr.find(x => x.id === b.dataset.id); if (it) { it.actionDone = true; it.actionDoneBy = USER.id; it.actionDoneOn = today(); touchDone(b.dataset.kind, it.id); } save(); render(); }
   else if (act === 'keepopen') { const c = child(b.dataset.id); c.reviewKeep = today(); save(); render(); }
@@ -4515,9 +4519,11 @@ document.addEventListener('click', e => {
     luigiToggle(c.id, b.dataset.d, sh.type, !b.classList.contains('on')); save(); render();
   } else if (act === 'mark') {
     const c = child(b.dataset.id); if (!c) return;
-    if (c.section !== 'Luigi' && !confirm(fullName(c) + ' is in the records of ' + SECTIONS[c.section].label + '. Mark him or her as met by Luigi today? The file stays in ' + SECTIONS[c.section].label + '.')) return;
     const sh = lSheet(b.dataset.sheet), dd = route().q.get('ld') || today();
-    luigiToggle(c.id, dd, sh.type, true); save(); toast(fullName(c) + ': ' + sh.mark.toLowerCase() + ', ' + fmtDate(dd), 'ok'); render();
+    const go = () => { luigiToggle(c.id, dd, sh.type, true); save(); toast(fullName(c) + ': ' + sh.mark.toLowerCase() + ', ' + fmtDate(dd), 'ok'); render(); };
+    /* beta 1.29: the question opens inside the app, with buttons that say what they do, in place of the question of the browser */
+    if (c.section !== 'Luigi') return askBox({ title: 'Mark ' + fullName(c) + '?', body: fullName(c) + ' is in the records of ' + SECTIONS[c.section].label + '. The file stays there.', ok: sh.mark, okCls: 'pri', keep: 'Back' }).then(v => { if (v != null) go(); });
+    go();
   } else if (act === 'newchild') {
     const p = String(b.dataset.name || '').trim().split(/\s+/);
     UI.prefill = { name: titleCase(p[0] || ''), surname: titleCase(p.slice(1).join(' ')), section: 'Luigi', residence: 'Non-resident', streetCat: 'A' }; go('#/child/new');
@@ -5869,8 +5875,10 @@ function attQuickAct(act, b) {
   if (act === 'qundo') { const m = UI.lastMark; if (!m) return true; S.attendance[m.d] = S.attendance[m.d] || {}; touchAtt(m.d, m.id); if (m.prev) S.attendance[m.d][m.id] = m.prev; else delete S.attendance[m.d][m.id]; UI.lastMark = null; save(); render(); return true; }
   if (act === 'qrest') {
     const d = b.dataset.d, v = b.dataset.v, day = S.attendance[d] = S.attendance[d] || {}, list = attQuickBase(q).filter(c => day[attKey(c, centre)] == null);
-    if (!list.length || !confirm('Mark ' + list.length + (list.length === 1 ? ' child' : ' children') + ' as ' + (v === 'A' ? 'absent' : 'present') + ' for ' + fmtDate(d) + '? You can still change each child afterwards.')) return true;
-    for (const c of list) { const k = attKey(c, centre); day[k] = v; touchAtt(d, k); } UI.lastMark = null; save(); render(); return true;
+    if (!list.length) return true;
+    askBox({ title: 'Mark ' + list.length + (list.length === 1 ? ' child ' : ' children ') + (v === 'A' ? 'absent' : 'present') + '?', body: fmtDate(d) + '. Each child can still be changed afterwards.', ok: v === 'A' ? 'Mark absent' : 'Mark present', okCls: 'pri', keep: 'Back' }).then(ok => { if (ok == null) return;
+      for (const c of list) { const k = attKey(c, centre); day[k] = v; touchAtt(d, k); } UI.lastMark = null; save(); render(); });
+    return true;
   }
   return true;
 }
@@ -7585,8 +7593,9 @@ document.addEventListener('click', ev => {
   if (act === 'word') return b.dataset.k === 'quarter' ? spQuarterDocx(b.dataset.a, b.dataset.m) : spMonthDocx(b.dataset.a, b.dataset.m);
   if (act === 'send' && spCan()) { const e = b.dataset.k === 'quarter' ? spQuarterRec(b.dataset.a, b.dataset.m) : spMonthRec(b.dataset.a, b.dataset.m); if (!e) return;
     S.events.push(Object.assign({}, e, { id: uid('e'), sent: 1, date: today(), ts: Date.now(), by: USER.id })); save(); toast('Sent to the Education office', 'ok'); render(); }
-  if (act === 'dropmatch' && spCan()) { const e = S.events.find(x => x.id === b.dataset.id); if (!e || !confirm('Remove the match against ' + (e.opp || '') + '?')) return;
-    S.events.push({ id: uid('e'), childId: '', type: 'Sport match dropped', ref: e.id, date: today(), ts: Date.now(), by: USER.id }); save(); toast('Match removed', 'ok'); go('#/reports?s=Sports&sv=matches&a=' + encodeURIComponent(e.sport) + '&m=' + e.date.slice(0, 7)); }
+  if (act === 'dropmatch' && spCan()) { const e = S.events.find(x => x.id === b.dataset.id); if (!e) return;
+    askBox({ title: 'Remove the match against ' + (e.opp || '') + '?', ok: 'Remove the match', keep: 'Back' }).then(v => { if (v == null) return;
+      S.events.push({ id: uid('e'), childId: '', type: 'Sport match dropped', ref: e.id, date: today(), ts: Date.now(), by: USER.id }); save(); toast('Match removed', 'ok'); go('#/reports?s=Sports&sv=matches&a=' + encodeURIComponent(e.sport) + '&m=' + e.date.slice(0, 7)); }); }
 });
 /* To do of Sports: the monthly reports of last month not sent, from the 1st of the month, for the sports with players */
 function spTodoLine(lines) {
@@ -8377,8 +8386,10 @@ function tdMine() {
 /* the lines of the To do of the person's own sections: red first, then orange */
 function tdUrgent() {
   const mine = staffAreas(USER), own = c => mine.includes(c.k) || (mine.includes('Sports') && CENTRES.includes(c.k)), out = [];
-  for (const c of overviewData()) if (own(c)) for (const l of c.lines) if (l.lvl === 'red' || l.lvl === 'orange') out.push(Object.assign({ sec: c.title }, l));
-  return out.sort((x, y) => (y.lvl === 'red') - (x.lvl === 'red'));
+  for (const c of overviewData()) if (own(c)) for (const l of c.lines) if (l.lvl === 'red' || l.lvl === 'orange') out.push(Object.assign({ sec: c.title, k: c.k }, l));
+  /* red first; among the red lines, those of the person's sections (a visit sent back, a child referred) before those of the centres, since only that person acts on them (beta 1.29) */
+  const rk = l => (l.lvl === 'red' ? 0 : 2) + (CENTRES.includes(l.k) ? 1 : 0);
+  return out.sort((x, y) => rk(x) - rk(y));
 }
 function tdLine(x, sec) { return `<a class="cyp-row cyp-row--link tdrow oq" href="${x.href}"><span class="oqn ${x.lvl}">${x.n === '' || x.n === '!' || x.n == null ? officeIcon('warn') : esc(x.n)}</span><span class="cyp-row__text"><b>${esc(x.text)}</b>${sec && x.sec ? `<span>${esc(x.sec)}</span>` : ''}</span>${tdGo()}</a>`; }
 /* the head of a list that shows its first lines only: the count is the door to all of them */
