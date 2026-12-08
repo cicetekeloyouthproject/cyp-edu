@@ -2041,7 +2041,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.31';
+const VERSION = 'beta 1.32';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2086,6 +2086,8 @@ function monthStart(m) { return m + '-01'; }
 function monthEnd(m) { const [y, mo] = m.split('-').map(Number); return iso(new Date(y, mo, 0)); }
 function addMonths(m, n) { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 1); return iso(d).slice(0, 7); }
 function inRange(d, a, b) { return !!d && d >= a && d <= b; }
+/* beta 1.32 (comment of 8/12: "john si" did not find Sinkala John): a search finds a name when each word typed is in it, in any order */
+function wordsIn(hay, term) { const h = String(hay || '').toLowerCase(); return String(term || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => h.includes(w)); }
 function fmtDate(s) { if (!s) return ''; const d = new Date(s + 'T00:00:00'); if (isNaN(d)) return s; return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
 function fmtMonth(m) { const d = new Date(m + '-01T00:00:00'); return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
 function quarterOf(m) { const [y, mo] = m.split('-').map(Number); const q = Math.floor((mo - 1) / 3); return { label: 'Q' + (q + 1) + ' ' + y, start: y + '-' + String(q * 3 + 1).padStart(2, '0') + '-01', end: monthEnd(y + '-' + String(q * 3 + 3).padStart(2, '0')) }; }
@@ -3026,7 +3028,7 @@ function filteredChildren(q) {
     if (ageB) { const a = curAge(c); if (ageB[0] === 'none' ? a !== '' : a === '' || a < ageB[2] || a > ageB[3]) return false; }
     if (edu && (edu === 'none' ? dayType(c) : dayType(c) !== edu)) return false;
     if (hv) { const l = visitInfo(c).last || ''; if (hv === 'none' ? l : hv === 'new' ? l < m3 : !l || l >= m3) return false; }
-    if (term) { const hay = [c.id, c.name, c.surname, c.nickname, c.compound].join(' ').toLowerCase(); if (!hay.includes(term)) return false; }
+    if (term) { const hay = [c.id, c.name, c.surname, c.nickname, c.compound].join(' ').toLowerCase(); if (!wordsIn(hay, term)) return false; }
     return true;
   }).sort(childSorter(cs));
 }
@@ -3344,7 +3346,7 @@ function filteredVisits(q) {
     if (g('ok') && (g('ok') === 'No') !== (v.successful === 'No')) return false;
     if (g('vg') && (!c || !inGroup(c, g('vg')))) return false;
     if (g('vw') && (v.where || '') !== g('vw')) return false;
-    if (term && !(c ? [c.id, c.name, c.surname, c.nickname].join(' ') : String(v.childId)).toLowerCase().includes(term)) return false;
+    if (term && !wordsIn(c ? [c.id, c.name, c.surname, c.nickname].join(' ') : String(v.childId), term)) return false;
     if (words && ![v.findings, v.action, v.metWith, v.place].join(' ').toLowerCase().includes(words)) return false;
     if (g('va') && (g('va') === 'open' ? !(v.action && !v.actionDone) : g('va') === 'done' ? !(v.action && v.actionDone) : !!v.action)) return false;
     if (g('vsn') && visitSchool(v) !== g('vsn')) return false;
@@ -3421,7 +3423,7 @@ function attKids(q, plain) {
     && (!sec || c.section === sec)
     && (centre === 'Minsundu' || ((!q.get('sg') || centre !== 'Nkwazi' || nkzSchoolGroup(c) === q.get('sg')) && (!q.get('gr') || String(c.grade) === q.get('gr'))))
     && (!only || (only === 'unmarked' ? day[attKey(c, centre)] == null : day[attKey(c, centre)] === only))
-    && (!term || [c.id, c.name, c.surname, c.nickname].join(' ').toLowerCase().includes(term))
+    && (!term || wordsIn([c.id, c.name, c.surname, c.nickname].join(' '), term))
   ).sort((a, b) => (plain ? 0 : (day[attKey(b, centre)] === 'P') - (day[attKey(a, centre)] === 'P')) || fullName(a).localeCompare(fullName(b)));
 }
 function attTable(q) {
@@ -4333,7 +4335,7 @@ function luigiStaffHtml(d, sh) {
 function luigiKids(m, mode) {
   const map = luigiMonthMap(m, mode), cat = route().q.get('lcat') || '', term = (UI.lattq || '').trim().toLowerCase(), seen = route().q.get('lseen') === '1';
   const kids = S.children.filter(c => c.section === 'Luigi' && (c.status !== 'Closed' || map[c.id])
-    && (!cat || (c.streetCat || '') === cat) && (!seen || map[c.id]) && (!term || [c.id, c.name, c.surname, c.nickname, c.compound].join(' ').toLowerCase().includes(term)))
+    && (!cat || (c.streetCat || '') === cat) && (!seen || map[c.id]) && (!term || wordsIn([c.id, c.name, c.surname, c.nickname, c.compound].join(' '), term)))
     .sort((x, y) => (!!map[y.id] - !!map[x.id]) || fullName(x).localeCompare(fullName(y)));
   return { kids, map };
 }
@@ -4368,7 +4370,7 @@ function luigiSumRows(year) {
   const q = route().q, { st, kids } = luigiSumData(year), term = (UI.lattq || '').trim().toLowerCase();
   const cat = q.get('fcat') || '', num = k => q.get(k) || '', fg = q.get('fg') || '', fl = q.get('fl') || '', mNow = today().slice(0, 7);
   const okNum = (v, f) => !f || (f === '0' ? !v : f === '1' ? v >= 1 : f === '5' ? v >= 5 : f === '10' ? v >= 10 : true);
-  let rows = kids.filter(c => (c.status !== 'Closed' || st[c.id]) && (!term || [c.id, c.name, c.surname, c.nickname].join(' ').toLowerCase().includes(term))).map(c => ({ c, r: st[c.id] || { c: 0, s: 0, n: 0, last: '' } })).map(x => Object.assign(x, { gone: x.r.last ? daysBetween(x.r.last, today()) : null }));
+  let rows = kids.filter(c => (c.status !== 'Closed' || st[c.id]) && (!term || wordsIn([c.id, c.name, c.surname, c.nickname].join(' '), term))).map(c => ({ c, r: st[c.id] || { c: 0, s: 0, n: 0, last: '' } })).map(x => Object.assign(x, { gone: x.r.last ? daysBetween(x.r.last, today()) : null }));
   rows = rows.filter(x => (!cat || (cat === 'none' ? !x.c.streetCat : x.c.streetCat === cat)) && okNum(x.r.c, num('fc')) && okNum(x.r.s, num('fs')) && okNum(x.r.n, num('fn'))
     && (!fg || (fg === 'never' ? x.gone == null : fg === 'lt7' ? x.gone != null && x.gone < 7 : fg === '7' ? x.gone != null && x.gone >= 7 : fg === '30' ? x.gone != null && x.gone >= 30 : true))
     && (!fl || (fl === 'never' ? !x.r.last : fl === 'month' ? x.r.last.slice(0, 7) === mNow : fl === 'before' ? !!x.r.last && x.r.last.slice(0, 7) < mNow : true)));
@@ -4405,7 +4407,7 @@ function luigiDayAll(d) {
 function luigiDayList(d, k) {
   const sh = lSheet(k), q = route().q, cat = q.get('lcat') || '', only = q.get('lonly') || '', term = (UI.lattq || '').trim().toLowerCase(), { sets, all } = luigiDayAll(d);
   const on = c => sets[sh.k].has(String(c.id));
-  const kids = all.filter(c => (!cat || c.streetCat === cat) && (!term || [c.id, c.name, c.surname, c.nickname, c.compound].join(' ').toLowerCase().includes(term))
+  const kids = all.filter(c => (!cat || c.streetCat === cat) && (!term || wordsIn([c.id, c.name, c.surname, c.nickname, c.compound].join(' '), term))
     && (!only || (only === 'on') === on(c))).sort((x, y) => (on(y) - on(x)) || fullName(x).localeCompare(fullName(y)));
   const nOn = kids.filter(on).length, sep = (t, n) => `<tr class="gsep"><td colspan="3">${t} · ${n}</td></tr>`;
   if (!kids.length) return '<p class="empty">No child matches. A new face? Use the box above.</p>';
@@ -4692,7 +4694,7 @@ function planGrid(m, team, centre) {
   const pool = planPool(team, term ? 'all' : centre), pf = PLAN_F.some(f => f[0] === q.get('pf')) ? q.get('pf') : '';
   const cmp = q.get('pcmp') || '';
   /* a name typed in the box looks in every centre and ignores the other filters */
-  const list = term ? pool.filter(x => [x.c.id, x.c.name, x.c.surname, x.c.nickname, fullName(x.c)].join(' ').toLowerCase().includes(term)).sort((x, y) => fullName(x.c).localeCompare(fullName(y.c)))
+  const list = term ? pool.filter(x => wordsIn([x.c.id, x.c.name, x.c.surname, x.c.nickname, fullName(x.c)].join(' '), term)).sort((x, y) => fullName(x.c).localeCompare(fullName(y.c)))
     : pool.filter(x => !cmp || planPlace(x.c) === cmp).filter(PLAN_F.find(f => f[0] === pf)[2]);
   const LIM = term ? 48 : isPhone() ? 12 : 24, all = q.get('pall') === '1', shown = all ? list : list.slice(0, LIM);
   const mine = id => plans().find(p => String(p.childId) === String(id) && p.month === m && tmatch(planTeam(p), team));
@@ -4976,7 +4978,7 @@ function pickHtml(key, o) {
   let L = F.reg === 'here' ? o.here.slice() : S.children.filter(c => c.status !== 'Closed' && pickReg(c, F.reg));
   if (F.sex) L = L.filter(c => c.sex === F.sex);
   /* a name typed is searched among all the children, whatever the register chosen */
-  if (term.length >= 2) L = S.children.filter(c => c.status !== 'Closed').filter(c => (!F.sex || c.sex === F.sex) && (fullName(c) + ' ' + (c.nickname || '') + ' ' + c.id).toLowerCase().includes(term));
+  if (term.length >= 2) L = S.children.filter(c => c.status !== 'Closed').filter(c => (!F.sex || c.sex === F.sex) && wordsIn((fullName(c) + ' ' + (c.nickname || '') + ' ' + c.id), term));
   const byName = (x, y) => fullName(x).localeCompare(fullName(y));
   const ticked = Array.from(sel).map(id => child(id)).filter(Boolean).sort(byName), rest = L.filter(c => !sel.has(String(c.id))).sort(byName), shown = rest.slice(0, PICK_MAX);
   const row = c => `<label><input type="checkbox" data-pick="${key}" data-pkid="${esc(c.id)}"${sel.has(String(c.id)) ? ' checked' : ''}>${dsAvatar(c)}<span>${esc(fullName(c))} <span class="sub">${esc(SECTIONS[c.section] ? SECTIONS[c.section].label : c.section || '')}${curAge(c) !== '' ? ' · ' + esc(curAge(c)) : ''}</span></span></label>`;
@@ -6055,7 +6057,7 @@ function actTeamGuess(c, a) {
 }
 function actTeamSet(c, a, t) { c.actTeam = Object.assign({}, c.actTeam || {}); if (t) c.actTeam[a] = t; else delete c.actTeam[a]; c.updatedAt = today(); }
 function actIds(a, from, to) { const suf = '@act:' + a, ids = new Set(); for (const day of Object.keys(S.attendance)) if (day >= from && day <= to) for (const k of Object.keys(S.attendance[day])) if (k.endsWith(suf)) ids.add(k.slice(0, -suf.length)); return Array.from(ids); }
-function actFind(term) { return S.children.filter(c => c.status !== 'Closed' && (fullName(c) + ' ' + (c.nickname || '')).toLowerCase().includes(term)).slice(0, 30); }
+function actFind(term) { return S.children.filter(c => c.status !== 'Closed' && wordsIn((fullName(c) + ' ' + (c.nickname || '')), term)).slice(0, 30); }
 /* the coach sees the health conditions of the child under the name (the head of Sports, 24/11) */
 function healthLine(c) { const t = [c.medical, c.disabilities].map(x => String(x || '').trim()).filter(x => x && !/^(none|no|nil|good|fine|n\/?a|-|\.)$/i.test(x)).join(' · '); /* "Good" or "None" is not a health condition */ return t && seesConditions(c) ? `<small class="hline">${dsIcon('alert')}Health: ${esc(t.length > 90 ? t.slice(0, 90) + '…' : t)}</small>` : ''; }
 function actRowHead(c) { return `${avatar(c, 44)}<span class="qn"><b>${esc(fullName(c))}</b><small>${esc(c.section + ' · ID ' + c.id)}</small>${healthLine(c)}</span>`; }
