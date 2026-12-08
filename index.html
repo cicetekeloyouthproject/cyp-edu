@@ -2057,7 +2057,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.37';
+const VERSION = 'beta 1.38';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2103,7 +2103,7 @@ function monthEnd(m) { const [y, mo] = m.split('-').map(Number); return iso(new 
 function addMonths(m, n) { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 1); return iso(d).slice(0, 7); }
 function inRange(d, a, b) { return !!d && d >= a && d <= b; }
 /* beta 1.32 (comment of 8/12: "john si" did not find Sinkala John): a search finds a name when each word typed is in it, in any order */
-function wordsIn(hay, term) { const h = String(hay || '').toLowerCase(); return String(term || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => h.includes(w)); }
+function wordsIn(hay, term) { const h = String(hay || '').toLowerCase(), ok = String(term || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => h.includes(w)); if (term) troubleWord(term, ok); /* a name that no list finds is counted (beta 1.38) */ return ok; }
 function fmtDate(s) { if (!s) return ''; const d = new Date(s + 'T00:00:00'); if (isNaN(d)) return s; return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
 function fmtMonth(m) { const d = new Date(m + '-01T00:00:00'); return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
 function quarterOf(m) { const [y, mo] = m.split('-').map(Number); const q = Math.floor((mo - 1) / 3); return { label: 'Q' + (q + 1) + ' ' + y, start: y + '-' + String(q * 3 + 1).padStart(2, '0') + '-01', end: monthEnd(y + '-' + String(q * 3 + 3).padStart(2, '0')) }; }
@@ -2123,7 +2123,7 @@ document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') r
 document.addEventListener('keydown', e => { const tr = e.target.closest && e.target.closest('tr[data-href]'); if (tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(tr.dataset.href); } });
 new MutationObserver(() => { for (const tr of document.querySelectorAll('tr[data-href]:not([tabindex])')) { tr.tabIndex = 0; tr.setAttribute('role', 'link'); } }).observe(document.documentElement, { childList: true, subtree: true });
 /* a message after an action. Saved: check, two short vibrations. Refused: alert, one long vibration, and it stays longer. Messages pile up in one place and do not cover each other (beta 1.13) */
-function toast(msg, kind) { if (kind === 'ok') vib([90, 70, 90]); else if (kind === 'no') vib(400);
+function toast(msg, kind) { if (kind === 'ok') { vib([90, 70, 90]); troubleSaved(); } else if (kind === 'no') { vib(400); troubleNote('no', msg); /* each refusal is counted, without the name of the person (beta 1.38) */ }
   let box = document.getElementById('toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; document.body.appendChild(box); }
   const t = document.createElement('div'); t.className = 'toast' + (kind ? ' toast--' + kind : ''); t.setAttribute('role', kind === 'no' ? 'alert' : 'status'); t.setAttribute('aria-live', kind === 'no' ? 'assertive' : 'polite');
   if (kind && typeof dsIcon === 'function') t.innerHTML = dsIcon(kind === 'ok' ? 'check' : 'alert'); t.appendChild(document.createTextNode(msg)); box.appendChild(t);
@@ -2171,7 +2171,7 @@ async function loadState() {
 }
 let saveTimer = null;
 function save() {
-  memoDrop();
+  memoDrop(); troubleSaved();
   if (GUEST) return;
   stampChanges();
   clearTimeout(saveTimer);
@@ -3622,6 +3622,7 @@ function vData() {
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="backup">Download backup</button><label class="btn">Restore a backup<input type="file" accept=".json,application/json" id="restorefile" class="hide"></label></div></section>`, `${S.meta.lastBackup ? 'Last: ' + esc(fmtDate(S.meta.lastBackup)) : 'Never'}`)}
     ${fold('dt-export', 'Export in Excel', `<section class="card"><h2>Export in Excel</h2><p class="sub">Everything in one Excel file (one sheet per table), or one table at a time. Every list in the app has its own "Export in Excel" button, which exports what is on the screen with the filters you chose.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="export" data-k="all">Everything</button>${['children', 'visits', 'events', 'moves', 'sessions', 'outreach', 'attendance'].map(k => `<button class="btn" data-act="export" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></section>`)}
+    ${isSite() ? troubleFold() : ''}
     ${fold('dt-wipe', 'Start again', `<section class="card"><h2>Start again</h2><p class="sub">Deletes all data on this ${isPhone() ? 'phone' : 'computer'}. Make a backup first.</p><button class="btn danger" style="margin-top:10px" data-act="wipe">Delete all data on this ${isPhone() ? 'phone' : 'computer'}</button></section>`)}
   </div>`;
 }
@@ -3763,6 +3764,7 @@ const XL = {
 function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location.hash.split('?')[0]) UI.pf = null; /* the parts opened on a phone close when the person leaves the page */ if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save();
   const app = $('#app');
   if (!USER) { app.innerHTML = vLogin(); linkKeep(true); return; }
+  if (!UI.trBoot && !GUEST) { UI.trBoot = 1; troubleFlush(false); } /* what the app counted before this opening goes to the records, once (beta 1.38) */
   const r = route();
   if (r.path !== 'attendance') UI.qJust = null; /* the names kept in the quick list are let go when the page is left */
   let body, active = r.path;
@@ -8121,10 +8123,13 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-ask]'); if (!b) return; const act = b.dataset.ask;
   if (act === 'open') { e.preventDefault(); return UI.askOn ? askClose() : askShow(); }
   if (act === 'close' || act === 'help') return askClose();
-  if (act === 'q') { UI.aska = UI.aska === b.dataset.id ? '' : b.dataset.id; askDraw(); const el = document.querySelector('#askres .askit.on'); if (el) el.scrollIntoView({ block: 'nearest' }); return; }
+  if (act === 'q') { UI.aska = UI.aska === b.dataset.id ? '' : b.dataset.id; if (UI.aska) troubleNote('help', UI.aska); askDraw(); const el = document.querySelector('#askres .askit.on'); if (el) el.scrollIntoView({ block: 'nearest' }); return; }
   if (act === 'pg') { UI.askPg = b.dataset.id; UI.askq = ''; UI.aska = ''; const i = document.getElementById('askin'); if (i) i.value = ''; askDraw(); const r = document.getElementById('askres'); if (r) r.scrollTop = 0; }
 });
-document.addEventListener('input', e => { if (e.target.id !== 'askin') return; UI.askq = e.target.value; UI.aska = ''; UI.askPg = ''; askDraw(); });
+let _ASKT = 0;
+document.addEventListener('input', e => { if (e.target.id !== 'askin') return; UI.askq = e.target.value; UI.aska = ''; UI.askPg = ''; askDraw();
+  /* a question that stays two seconds with no answer is counted: it says what Ask does not explain yet (beta 1.38) */
+  clearTimeout(_ASKT); const q = UI.askq; _ASKT = setTimeout(() => { const h = askFind(q); if (UI.askOn && UI.askq === q && h && !h.length) troubleNote('ask', q.slice(0, 60)); }, 2000); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.askOn) askClose(); });
 /* phone (beta 1.13): the Ask button leaves the screen while the page scrolls down, so it never covers the row being read or marked; it comes back when the page scrolls up, at the top, and on a new page */
 (() => { let y0 = 0, wait = false;
@@ -8132,6 +8137,101 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.askOn) 
   window.addEventListener('hashchange', () => { y0 = 0; document.body.classList.remove('ask-away'); }); })();
 /* the page changed while the panel is open: the questions of the new page */
 window.addEventListener('hashchange', () => { if (UI.askOn && !UI.askq) { UI.aska = ''; UI.askPg = ''; askDraw(); } });
+
+/* ---------- where the app gave trouble (beta 1.38, 8/12/2026) ----------
+   The owner, 8/12: "learn from your mistakes and bugs, and difficulties", as the photo reader of CYP EAT learns from its corrections.
+   This app has no reader to correct. What it can learn from is where it stops people, so it counts that by itself:
+     no    a refusal (the red message)                 err   an error of the app
+     find  a name typed that no list found             ask   a question typed in Ask that has no answer
+     help  a question of Ask that was opened           left  a form started and left without saving
+     sync  the shared database refused
+   Each line keeps the kind, the page (no ID in it), the area of the person and the text of the message. No name of the staff, no child ID.
+   The count stays on the device (localStorage) and goes into S.trouble at the next opening of the app, one record for each day and version:
+   a record is written once and never changed, as the shared database wants. Records older than TR_KEEP days are dropped.
+   Data shows the lines for the site admins. troubleList() is read at the start of each work session, with the comments. */
+const TR_KEY = 'cyp-trouble', TR_SEP = '\u0001', TR_KEEP = 120, TR_MAX = 40, TR_TEXT = 80, TR_DAYS = 10;
+const TR_KIND = { no: 'Refused', err: 'App error', find: 'Name not found', ask: 'Ask, no answer', help: 'Ask, question opened', left: 'Form left without saving', sync: 'Shared database' };
+function troublePage() {
+  const h = (location.hash || '#/home').slice(1); if (h.startsWith('c=')) return 'home'; /* the address still holds the staff link: never kept */
+  return h.split('?')[0].split('/').filter(Boolean).map(x => /\d/.test(x) ? '~' : x.slice(0, 24)).join('/') || 'home';
+}
+function trAll() { try { const a = JSON.parse(lsGet(TR_KEY) || '[]'); return Array.isArray(a) ? a.filter(t => t && t.items && typeof t.items === 'object') : []; } catch (e) { return []; } }
+function troubleNote(kind, text, page) {
+  try {
+    if (GUEST || !TR_KIND[kind]) return;
+    const A = trAll(), d = today();
+    let t = A.find(x => x.v === VERSION && x.day === d);
+    if (!t) { A.push(t = { v: VERSION, day: d, phone: isPhone() ? 1 : 0, items: {} }); while (A.length > TR_DAYS) A.shift(); }
+    const k = [kind, page || troublePage(), USER ? staffAreas(USER)[0] || '' : '', String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, TR_TEXT)].join(TR_SEP);
+    if (t.items[k] || Object.keys(t.items).length < TR_MAX) t.items[k] = (t.items[k] || 0) + 1;
+    lsSet(TR_KEY, JSON.stringify(A));
+    if (A.length > 1 && USER) troubleFlush(true); /* the app stayed open over midnight: the day before goes now */
+  } catch (e) {}
+}
+function troublePrune() {
+  const lim = iso(new Date(Date.now() - TR_KEEP * 864e5)), n = (S.trouble || []).length;
+  S.trouble = (S.trouble || []).filter(r => (r.date || '') >= lim);
+  const b = S.meta && S.meta.sync && S.meta.sync.base;
+  if (S.trouble.length !== n && b && b.trouble) { const keep = new Set(S.trouble.map(r => r.id)); b.trouble = b.trouble.filter(id => keep.has(id)); }
+}
+function troubleFlush(oldOnly) {
+  if (!USER || GUEST) return 0;
+  const A = trAll(), d = today(), send = A.filter(t => Object.keys(t.items).length && !(oldOnly && t.v === VERSION && t.day === d));
+  if (!send.length) return 0;
+  S.trouble = S.trouble || [];
+  for (const t of send) S.trouble.push({ id: uid('tr'), ts: Date.now(), date: t.day, dev: devId(), v: t.v, phone: t.phone ? 1 : 0, items: Object.entries(t.items).map(([k, n]) => k.split(TR_SEP).concat(n)) });
+  lsSet(TR_KEY, JSON.stringify(A.filter(t => !send.includes(t))));
+  troublePrune(); save(); return send.length;
+}
+function trVer(v) { return (String(v || '').match(/\d+/g) || []).map(Number); }
+function trVerCmp(a, b) { const x = trVer(a), y = trVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; }
+/* one line for each kind, page and text: how many times in this version, in the last 30 days and in the 30 before, on how many devices, when and in which version last */
+function troubleList() {
+  const now = Date.now(), D = 864e5, M = new Map();
+  for (const r of S.trouble || []) for (const it of r.items || []) {
+    const [kind, page, area, text, n] = it, k = [kind, page, text].join(TR_SEP), c = Number(n) || 1, age = now - new Date((r.date || today()) + 'T12:00:00').getTime();
+    let x = M.get(k); if (!x) M.set(k, x = { kind, page, text, n: 0, now: 0, m1: 0, m0: 0, devs: new Set(), areas: new Set(), last: '', lastV: '' });
+    x.n += c; if (r.v === VERSION) x.now += c; if (age < 30 * D) x.m1 += c; else if (age < 60 * D) x.m0 += c;
+    if (r.dev) x.devs.add(r.dev); if (area) x.areas.add(area);
+    if ((r.date || '') > x.last) x.last = r.date || '';
+    if (!x.lastV || trVerCmp(r.v, x.lastV) > 0) x.lastV = r.v || '';
+  }
+  return [...M.values()].map(x => Object.assign(x, { devs: x.devs.size, areas: [...x.areas].sort() })).sort((a, b) => b.now - a.now || b.m1 - a.m1 || b.n - a.n || a.page.localeCompare(b.page));
+}
+function troubleText(x) {
+  if (x.kind === 'help') { const [k, i] = String(x.text).split(':'), pg = typeof ASK !== 'undefined' && ASK.find(p => p.k === k); return pg && pg.q[i] ? pg.q[i][0] : x.text; }
+  return x.text;
+}
+function troubleFold() {
+  const L = troubleList(), n30 = L.reduce((a, x) => a + x.m1, 0), show = L.slice(0, 40);
+  return fold('dt-trouble', 'Trouble in the app', `<section class="card" style="grid-column:1/-1"><h2>Trouble in the app</h2>
+    <p class="sub">The app counts each refusal, each error, each name not found, each question of Ask and each form left without saving. No name of the staff is kept. A count leaves a phone the next time the app is opened there.</p>
+    ${show.length ? `<div class="tw" style="margin-top:10px"><table id="trtable"><thead><tr><th>What</th><th>Page</th><th>Text</th><th class="num">In ${esc(VERSION)}</th><th class="num">Last 30 days</th><th class="num">30 days before</th><th class="num">Devices</th><th>Last seen</th></tr></thead><tbody>${show.map(x => `<tr><td>${esc(TR_KIND[x.kind] || x.kind)}</td><td>${esc(x.page)}</td><td>${esc(troubleText(x))}${x.areas.length ? `<div class="sub">${esc(x.areas.join(', '))}</div>` : ''}</td><td class="num">${x.now || ''}</td><td class="num">${x.m1 || ''}</td><td class="num">${x.m0 || ''}</td><td class="num">${x.devs}</td><td>${esc(fmtDate(x.last))}<div class="sub">${esc(x.lastV)}</div></td></tr>`).join('')}</tbody></table></div>${L.length > show.length ? `<p class="sub" style="margin-top:8px">${L.length - show.length} more lines with fewer cases.</p>` : ''}` : '<p class="sub" style="margin-top:10px">Nothing recorded yet.</p>'}</section>`,
+    n30 ? n30 + ' in the last 30 days' : 'Nothing in the last 30 days');
+}
+/* an error of the app: the message, the function and the line of the built script */
+function trErr(msg, err, line) {
+  const st = String((err && err.stack) || ''), m = /\bat (?:async )?([\w$.]+) \(/.exec(st) || /^([\w$]+)@/m.exec(st);
+  msg = String(msg || '').replace(/^Uncaught /, ''); if (!msg || /ResizeObserver loop|^Script error/.test(msg)) return;
+  troubleNote('err', msg.slice(0, 56) + (m ? ' @' + m[1] : '') + (line ? ':' + line : ''));
+}
+window.addEventListener('error', e => { if (e && e.message) trErr(e.message, e.error, e.lineno); });
+window.addEventListener('unhandledrejection', e => { const r = e && e.reason; if (r) trErr(r.message || r, r, 0); });
+/* a name typed that no list found: counted when the words stay in the box for two seconds with nothing found */
+const _TRW = {}, _TRWDONE = new Set();
+function troubleWord(term, ok) {
+  let e = _TRW[term];
+  if (!e) { e = _TRW[term] = { hit: 0 }; setTimeout(() => { delete _TRW[term]; if (e.hit) return;
+    const t = String(term).trim().toLowerCase(), k = troublePage() + TR_SEP + t; if (t.length < 3 || _TRWDONE.has(k)) return;
+    if (![...document.querySelectorAll('input')].some(i => i.type !== 'password' && i.value.trim().toLowerCase() === t)) return;
+    _TRWDONE.add(k); troubleNote('find', t.slice(0, 40)); }, 2000); }
+  if (ok) e.hit++;
+}
+/* a form started and left without saving: the page and the form, counted when the person goes to another page */
+let _TRFORM = null;
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('form[data-form]'); if (f && !DRAFT_SKIP.includes(f.dataset.form) && e.target.type !== 'search') _TRFORM = { page: troublePage(), form: f.dataset.form }; });
+function troubleSaved() { _TRFORM = null; }
+window.addEventListener('hashchange', () => { const f = _TRFORM; if (!f) return; if (troublePage() !== f.page) { _TRFORM = null; troubleNote('left', f.form, f.page); } });
 
 /* ---------- Two files, one child (beta 1.9, 30/11/2026) ----------
    Comment of 28/11 written from the account of a centre supervisor: a child is a non-resident of Minsundu under one ID and on the registers of Luigi under another ID.
@@ -9161,7 +9261,7 @@ FORMS.pin = function (o) {
    others recorded arrives by itself. No file to export.
    ==================================================================== */
 var _NOSTAMP = false, _SNAP = null, _ASNAP = null;
-const SYNC_KEYS = ['visits', 'sessions', 'events', 'moves', 'plans', 'feedback'];
+const SYNC_KEYS = ['visits', 'sessions', 'events', 'moves', 'plans', 'feedback', 'trouble'];
 function noStamp() { _NOSTAMP = true; setTimeout(() => { snapChildren(); _NOSTAMP = false; }, 0); }
 function childSig(c) { const t = c.updatedTs; c.updatedTs = undefined; const s = JSON.stringify(c); c.updatedTs = t; return s; }
 function adminSig() { return JSON.stringify([S.staff, S.settings, S.reports]); }
@@ -9210,7 +9310,7 @@ function buildChanges() {
   f.plansRemoved = Object.keys(m.rmPlans);
   f.done = Object.keys(m.done);
   if (m.adminDirty) f.admin = { ts: S.meta.adminTs || m.adminDirty, staff: S.staff, settings: S.settings, reports: S.reports };
-  f.count = { children: f.children.length, attendance: nAtt, sheets: f.sheets.length, visits: f.visits.length, sessions: f.sessions.length, events: f.events.length, moves: f.moves.length, plans: f.plans.length + f.plansRemoved.length, other: Object.keys(f.photos).length + f.done.length + (f.admin ? 1 : 0) + (f.feedback || []).length };
+  f.count = { children: f.children.length, attendance: nAtt, sheets: f.sheets.length, visits: f.visits.length, sessions: f.sessions.length, events: f.events.length, moves: f.moves.length, plans: f.plans.length + f.plansRemoved.length, other: Object.keys(f.photos).length + f.done.length + (f.admin ? 1 : 0) + (f.feedback || []).length + (f.trouble || []).length };
   f.empty = !Object.values(f.count).some(Boolean);
   return f;
 }
@@ -9262,7 +9362,7 @@ function putKidLists(c, j, ic) {
 function mergeIncoming(inc, opt) {
   opt = opt || {};
   if (!inc || (inc.format !== 'cyp-edu-changes' && inc.format !== 'cicetekelo-phone-file')) throw new Error('this is not a file of changes made by this app');
-  const out = { from: inc.from || '', children: 0, updated: 0, att: 0, sheets: 0, visits: 0, sessions: 0, events: 0, moves: 0, plans: 0, photos: 0, renum: [] };
+  const out = { from: inc.from || '', children: 0, updated: 0, att: 0, sheets: 0, visits: 0, sessions: 0, events: 0, moves: 0, plans: 0, photos: 0, trouble: 0, renum: [] };
   const m = syncMeta(); m.base = m.base || {};
   const asg = inc.idAssign || {}, idMap = {}, byUid = {}; for (const c of S.children) if (c.uid) byUid[c.uid] = c;
   const mapId = id => idMap[String(id)] || String(id);
@@ -9423,7 +9523,7 @@ async function syncNow() {
       const r = await syncPost({ action: 'sync', device: devId(), user: USER ? USER.name : '', since: m.cursor || 0, gen: m.gen || '', changes: send });
       if (!r.ok) { if (r.error === 'reset' || r.error === 'empty') {
           if (r.error === 'reset' && f.empty) { await syncLoad(); SY.state = 'ok'; SY.err = ''; SY.last = Date.now(); render(); return; }
-          SY.state = 'err'; SY.err = 'The shared database was replaced. Open "Shared database" in More.'; syncBadge(); return; }
+          SY.state = 'err'; SY.err = 'The shared database was replaced. Open "Shared database" in More.'; troubleNote('sync', 'replaced'); syncBadge(); return; }
         throw new Error(r.error || 'error'); }
       if (r.gen && !m.gen) m.gen = r.gen;
       _NOSTAMP = true;
@@ -9441,7 +9541,7 @@ async function syncNow() {
     SY.state = 'ok'; SY.err = ''; SY.fail = 0; SY.last = Date.now();
     if (got) softRender(); else syncBadge();
     if (!USER && !GUEST) render();
-  } catch (e) { const lk = lockErr(e); if (lk) { SY.state = 'err'; SY.lock = lk; SY.err = LOCK_MSG[lk]; if (route().path === 'sync') render(); else syncBadge(); } else { SY.fail++; SY.state = 'off'; SY.err = String(e && e.message || e); syncBadge(); } }
+  } catch (e) { const lk = lockErr(e); if (lk) { SY.state = 'err'; SY.lock = lk; SY.err = LOCK_MSG[lk]; troubleNote('sync', 'lock ' + lk); if (route().path === 'sync') render(); else syncBadge(); } else { SY.fail++; SY.state = 'off'; SY.err = String(e && e.message || e); syncBadge(); } }
   finally { SY.busy = false; if (syncOn() && pendingCount() && SY.state === 'ok') schedulePush(); }
 }
 function schedulePush() { if (!syncOn() || GUEST) return; clearTimeout(SY.pushT); const wait = Math.max(2500, 8000 - (Date.now() - SY.lastPush)); SY.pushT = setTimeout(syncNow, SY.state === 'off' ? Math.max(wait, 15000) : wait); if (SY.state === 'ok') { SY.state = 'wait'; syncBadge(); } }
