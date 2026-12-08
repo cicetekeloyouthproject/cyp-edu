@@ -2041,7 +2041,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.33';
+const VERSION = 'beta 1.34';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3507,14 +3507,16 @@ function reportTable(def, m) {
   </tbody></table></div>`;
 }
 /* Reports on a phone (beta 1.21, comment of 2/12): the section is the first thing on the page, then the period, then the month */
-function repPick(k, p) { const secs = REPORT_KEYS.map(x => ({ v: x, l: REPORTS[x].label })).concat([{ v: 'Sports', l: 'Sports' }, { v: HISTORY_TAB, l: '2026 from the reports' }]);
-  return `<div class="repsel"><label class="repsec">Section<select class="in" data-filter="s">${opt(secs, k)}</select></label>${k === 'Table6' || k === HISTORY_TAB || k === 'Sports' || k === 'Counseling' ? '' : `<label>Period<select class="in" data-filter="p">${opt(PERIODS.map(([v, l]) => ({ v, l })), p)}</select></label>`}</div>`; }
-function repSecSeg(k) { if (isPhone()) return repPick(k, ''); return `<div class="seg segg" style="align-self:flex-start">${REPORT_KEYS.map(x => `<a href="#" data-q="s=${x}" class="${x === k ? 'on' : ''}">${esc(REPORTS[x].short || REPORTS[x].label)}</a>`).join('')}<a href="#" data-q="s=Sports" class="${k === 'Sports' ? 'on' : ''}">Sports</a><a href="#" data-q="s=${HISTORY_TAB}">2026 from the reports</a></div>`; }
+function repPick(k, p) { const secs = REPORT_KEYS.map(x => ({ v: x, l: REPORTS[x].label })).concat([{ v: 'Sports', l: 'Sports' }, { v: 'Cases', l: 'Case studies' }, { v: HISTORY_TAB, l: '2026 from the reports' }]);
+  return `<div class="repsel"><label class="repsec">Section<select class="in" data-filter="s">${opt(secs, k)}</select></label>${k === 'Table6' || k === HISTORY_TAB || k === 'Sports' || k === 'Cases' || k === 'Counseling' ? '' : `<label>Period<select class="in" data-filter="p">${opt(PERIODS.map(([v, l]) => ({ v, l })), p)}</select></label>`}</div>`; }
+function repSecSeg(k) { if (isPhone()) return repPick(k, ''); return `<div class="seg segg" style="align-self:flex-start">${REPORT_KEYS.map(x => `<a href="#" data-q="s=${x}" class="${x === k ? 'on' : ''}">${esc(REPORTS[x].short || REPORTS[x].label)}</a>`).join('')}<a href="#" data-q="s=Sports" class="${k === 'Sports' ? 'on' : ''}">Sports</a><a href="#" data-q="s=Cases" class="${k === 'Cases' ? 'on' : ''}">Case studies</a><a href="#" data-q="s=${HISTORY_TAB}">2026 from the reports</a></div>`; }
 function vReports(r) {
   const m = r.q.get('m') || addMonths(thisMonth(), 0);
   const k = r.q.get('s') || defReport();
   if (k === HISTORY_TAB) return vHistory(r);
   if (k === 'Sports') return sportReports(r);
+  /* beta 1.34 (the owner, 8/12: "always have them in the reports"): Case studies is one of the reports, beside Sports */
+  if (k === 'Cases') return vCases(r, true);
   /* Counselling: its weekly, monthly and quarterly reports live here only (comment of 24/11: no copy in the Counselling page) */
   if (k === 'Counseling') { const cv = r.q.get('cv') || 'month'; return cv === 'week' ? counselWeek(r) : counselPeriod(r, cv === 'quarter' ? 'quarter' : 'month'); }
   const def = REPORTS[k];
@@ -5327,7 +5329,7 @@ function vMore() {
     out('players') && sports ? item('#/players', 'Players', 'Profiles by sport and group') : ''])}
   ${group('rep', 'Reports', [
     out('reports') ? item('#/reports', 'Reports', 'Tables of each section') : '',
-    casesOn() ? item(spSees() ? '#/reports?s=Sports&sv=cases' : '#/cases', 'Case studies', 'Sports: the story of a child, sent to the Education office') : '',
+    casesOn() ? item('#/reports?s=Cases', 'Case studies', 'Sports: the story of a child, sent to the Education office') : '',
     seesOverview() ? item('#/story', 'Interactive report', 'The year, the logframe and the month') : '',
     seesOverview() ? item('#/logframe', 'Logframe', 'Indicators · draft') : ''])}
   ${group('admin', 'Admin', canAdminPage() ? [
@@ -7324,29 +7326,29 @@ function spCasesView(s, m) {
   const all = caseAll().map(caseMerged).filter(e => caseSees(e) && caseSportOf(e) === s).length;
   const kids = S.children.filter(c => c.status !== 'Closed' && actOf(c).includes(s)).sort((x, y) => fullName(x).localeCompare(fullName(y)));
   return `<section class="card spcard"><div class="sphead"><div><h2>${esc(s)} case studies · ${esc(fmtMonth(m))}</h2><p class="sub" style="margin:0">${L.length} in the month, ${all} in all. Sent ones go to the Education office, with no approval.</p></div></div>
-    <div class="wpacts">${can ? `<label class="f" style="min-width:220px">Child<select class="in" id="csnew">${opt(kids.map(c => ({ v: c.id, l: fullName(c) + ' · ' + c.id })), '', 'Choose the child')}</select></label><button class="btn pri" data-cs="new" data-a="${esc(s)}">Write a case study</button>` : ''}<button class="btn" data-cs="tpl" data-a="${esc(s)}">Download the template in Word</button><a class="btn" href="#/cases">All the case studies</a></div></section>
+    <div class="wpacts">${can ? `<label class="f" style="min-width:220px">Child<select class="in" id="csnew">${opt(kids.map(c => ({ v: c.id, l: fullName(c) + ' · ' + c.id })), '', 'Choose the child')}</select></label><button class="btn pri" data-cs="new" data-a="${esc(s)}">Write a case study</button>` : ''}<button class="btn" data-cs="tpl" data-a="${esc(s)}">Download the template in Word</button><a class="btn" href="#/reports?s=Cases">All the case studies</a></div></section>
   <section class="card">${L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${caseTag(e)}${go2}</a>`; }).join('')}</div>` : `<p class="empty">No ${esc(s)} case study in ${esc(fmtMonth(m))}.</p>`}</section>`;
 }
 
 /* all the case studies, or those of a month, by section and by who wrote them.
    beta 1.30 (comment of the head of Sports, 8/12: "how do I see all the case studies I produced? Is there a filter?"): the page opens on all the months; Month brings back the month by month view.
    beta 1.33 (the owner, 8/12): My section keeps the sports of the person (caseMySports) in place of Written by me */
-function vCases(r) {
-  const q = r.q, all = !q.get('m') || q.get('m') === 'all', m = all ? thisMonth() : q.get('m'), sec = q.get('s') || '', my = caseMySports(), mine = !!my.length && (q.get('w') === 'me' || q.get('w') === 'mine'), { a, b } = monthCtx(m);
+function vCases(r, inRep) {
+  const q = r.q, all = !q.get('m') || q.get('m') === 'all', m = all ? thisMonth() : q.get('m'), sec = q.get('sec') || (inRep ? '' : q.get('s') || ''), my = caseMySports(), mine = !!my.length && (q.get('w') === 'me' || q.get('w') === 'mine'), { a, b } = monthCtx(m);
   const L = caseAll().map(caseMerged).filter(e => (all || inRange(e.date, a, b)) && (!sec || e.section === sec) && (!mine || my.includes(caseSportOf(e))) && caseSees(e)).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
   const go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go'), ph = isPhone();
   const segs = `<div class="seg" role="group" aria-label="Period"><a href="#" data-q="m=all" class="${all ? 'on' : ''}">All months</a><a href="#" data-q="m=${thisMonth()}" class="${all ? '' : 'on'}">Month by month</a></div>
     ${my.length ? `<div class="seg" role="group" aria-label="Whose"><a href="#" data-q="w=" class="${mine ? '' : 'on'}">All sections</a><a href="#" data-q="w=mine" class="${mine ? 'on' : ''}">My section: ${esc(my.length === spSports().length ? 'Sports' : my.join(', '))}</a></div>` : ''}
-    <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${CASE_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
+    <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="sec=" class="${sec ? '' : 'on'}">All sections</a>${CASE_SECS.map(([k, l]) => `<a href="#" data-q="sec=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
   const cur = [all ? 'All months' : fmtMonth(m), mine ? 'my section' : '', sec ? caseSecLabel(sec) : ''].filter(Boolean).join(' · ');
   const head = `<h2>${all ? 'All months' : esc(fmtMonth(m))}${mine ? ' · my section' : ''} · ${L.length} ${L.length === 1 ? 'case study' : 'case studies'}</h2>`;
   const rows = L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${caseTag(e)}${go}</a>`; }).join('')}</div>` : `<p class="empty">No case study ${all ? 'here' : 'in this month'}. Write one from the file of the child.</p>`;
   if (ph) { if (UI.attMore && UI.attMoreAt !== location.hash) UI.attMore = false;
-    return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1></div>${attMoreBtn(cur)}</div>
+    return `${inRep ? `<div class="top"><div><h1>Reports</h1><p class="lead">Case studies</p></div>${attMoreBtn(cur)}</div>${repPick('Cases', '')}` : `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1></div>${attMoreBtn(cur)}</div>`}
     <div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}>${segs}</div>${all ? '' : monthPicker(m)}
     <section class="card">${head}${rows}</section>`; }
-  return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1><p class="lead">Newest first. A row opens the case study.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-cs="tpl">Download the template in Word</button><a class="btn" href="#/reports?s=Sports&sv=cases">Sports reports</a>${all ? '' : monthPicker(m)}</div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${segs}</div>
+  return `<div class="top"><div><h1>${inRep ? 'Reports' : 'Case studies <span class="chip c-orange">Draft</span>'}</h1><p class="lead">${inRep ? 'Case studies, newest first. A row opens one.' : 'Newest first. A row opens the case study.'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-cs="tpl">Download the template in Word</button><a class="btn" href="#/reports?s=Sports&sv=cases">Sports reports</a>${all ? '' : monthPicker(m)}</div></div>
+  ${inRep ? repSecSeg('Cases') : ''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${segs}</div>
   <section class="card">${head}${rows}</section>`;
 }
 
