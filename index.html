@@ -1820,7 +1820,7 @@ a.cyp-stat:active{background:var(--surface-soft)}
 #tdurgent .ohead,#tdqueue .ohead{margin-bottom:0}#tdurgent .oqlist,#tdqueue .oqlist{margin-top:0}
 /* Attendance of a centre: the title with "Change" beside it, the day, then the names. While the list scrolls only the count and the switch stay on top:
    the search and the groups go under the bar (a negative top of their own height, so nothing changes size while the finger moves) */
-.attop{flex-wrap:nowrap;align-items:center}.attop > div{min-width:0}.attop h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.attmorebtn{flex:none}
+.attop{flex-wrap:nowrap;align-items:center}.attop > div{min-width:0}.attop h1{overflow:visible;white-space:normal;text-wrap:balance;line-height:1.15} /* beta 1.36: the title of a phone page goes on two lines, it is never cut (the register or the centre was the part that went missing) */.attmorebtn{flex:none}
 .attmore{display:grid;gap:var(--space-3)}.attmore[hidden]{display:none}
 @media (max-width:899.98px){
   .qtop{--q-search:var(--touch-min);--q-chips:var(--touch-min)}.qtop .qsearch{height:var(--q-search);min-height:0}
@@ -2039,6 +2039,8 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
   .ctable td.ph .cyp-avatar,.ctable td.ph .avatar{width:32px;height:32px;font-size:12px}
   .ctable td .cname{white-space:normal}
 }
+/* beta 1.36 (every list of a computer measured, 8/12): a form that holds a table takes the whole width (Files to review was squeezed to 720 px, its rows twelve lines high, the reason cut) */
+@media (min-width:900px){.main form.card:has(table),.main form[data-form]:has(table){max-width:none}}
 
 
 </style>
@@ -2054,7 +2056,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.35';
+const VERSION = 'beta 1.36';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3520,9 +3522,9 @@ function reportTable(def, m) {
   </tbody></table></div>`;
 }
 /* Reports on a phone (beta 1.21, comment of 2/12): the section is the first thing on the page, then the period, then the month */
-function repPick(k, p) { const secs = REPORT_KEYS.map(x => ({ v: x, l: REPORTS[x].label })).concat([{ v: 'Sports', l: 'Sports' }, { v: 'Cases', l: 'Case studies' }, { v: HISTORY_TAB, l: '2026 from the reports' }]);
+function repPick(k, p) { const secs = REPORT_KEYS.map(x => ({ v: x, l: REPORTS[x].label })).concat((typeof spSees === 'function' && spSees() ? [{ v: 'Sports', l: 'Sports' }] : []).concat([{ v: 'Cases', l: 'Case studies' }, { v: HISTORY_TAB, l: '2026 from the reports' }]));
   return `<div class="repsel"><label class="repsec">Section<select class="in" data-filter="s">${opt(secs, k)}</select></label>${k === 'Table6' || k === HISTORY_TAB || k === 'Sports' || k === 'Cases' || k === 'Counseling' ? '' : `<label>Period<select class="in" data-filter="p">${opt(PERIODS.map(([v, l]) => ({ v, l })), p)}</select></label>`}</div>`; }
-function repSecSeg(k) { if (isPhone()) return repPick(k, ''); return `<div class="seg segg" style="align-self:flex-start">${REPORT_KEYS.map(x => `<a href="#" data-q="s=${x}" class="${x === k ? 'on' : ''}">${esc(REPORTS[x].short || REPORTS[x].label)}</a>`).join('')}<a href="#" data-q="s=Sports" class="${k === 'Sports' ? 'on' : ''}">Sports</a><a href="#" data-q="s=Cases" class="${k === 'Cases' ? 'on' : ''}">Case studies</a><a href="#" data-q="s=${HISTORY_TAB}">2026 from the reports</a></div>`; }
+function repSecSeg(k) { if (isPhone()) return repPick(k, ''); return `<div class="seg segg" style="align-self:flex-start">${REPORT_KEYS.map(x => `<a href="#" data-q="s=${x}" class="${x === k ? 'on' : ''}">${esc(REPORTS[x].short || REPORTS[x].label)}</a>`).join('')}${typeof spSees === 'function' && spSees() ? `<a href="#" data-q="s=Sports" class="${k === 'Sports' ? 'on' : ''}">Sports</a>` : ''}<a href="#" data-q="s=Cases" class="${k === 'Cases' ? 'on' : ''}">Case studies</a><a href="#" data-q="s=${HISTORY_TAB}">2026 from the reports</a></div>`; }
 function vReports(r) {
   const m = r.q.get('m') || addMonths(thisMonth(), 0);
   const k = r.q.get('s') || defReport();
@@ -3875,6 +3877,8 @@ const FORMS = {
   close(o) { const c = child(o.id); addMove(c.id, 'closed', o.date, { reason: o.reason, note: o.note, prev: c.status }); c.status = 'Closed'; c.closeDate = o.date; c.closeReason = o.reason; save(); toast('File closed', 'ok'); go('#/child/' + c.id); },
   reopen(o) { const c = child(o.id); addMove(c.id, 'reopened', o.date, { note: o.note }); if (o.section !== c.section) addMove(c.id, 'section', o.date, { from: c.section, to: o.section }); c.section = o.section; c.status = 'Active'; c.closeDate = ''; c.closeReason = ''; c.reintegrationDate = ''; save(); toast('File reopened', 'ok'); go('#/child/' + c.id); },
   outreach(o) {
+    /* beta 1.36 (the tests of every form, 8/12): a session with no child and no note is not saved */
+    if (![].concat(o.children || []).length && !String(o.newKids || '').trim() && !String(o.notes || '').trim()) return toast('Tick the children met, or write a note', 'no');
     const ids = [].concat(o.children || []);
     for (const line of String(o.newKids || '').split(/\n/).map(x => x.trim()).filter(Boolean)) {
       const p = line.split(',').map(x => x.trim());
@@ -5231,7 +5235,7 @@ function todoCount() { return todoCount0() + taskLateMine(); }
 function todoCount0() {
   if (!USER || seesOverview()) return pendingData().urgent;
   const mine = staffAreas(USER); if (!mine.length) return 0;
-  const own = c => mine.includes(c.k) || (mine.includes('Sports') && CENTRES.includes(c.k));
+  const own = c => mine.includes(c.k); /* beta 1.36: a coach gets the lines of Sports, not those of every centre */
   let n = 0; for (const c of overviewData()) if (own(c)) for (const x of c.lines) if (x.lvl === 'red') n += typeof x.n === 'number' ? x.n : 1;
   return n;
 }
@@ -5263,7 +5267,7 @@ function homeBirthdays() {
 function homeTodo() {
   if (!USER || seesOverview() || GUEST) return '';
   const mine = staffAreas(USER); if (!mine.length) return '';
-  const own = c => mine.includes(c.k) || (mine.includes('Sports') && CENTRES.includes(c.k));
+  const own = c => mine.includes(c.k); /* beta 1.36: a coach gets the lines of Sports, not those of every centre */
   const mf = mainFlag(USER), cards = overviewData().filter(own).sort((x, y) => (y.k === mf) - (x.k === mf));
   if (!cards.length) return '';
   const open = c => c.lines.filter(l => l.lvl !== 'info').length;
@@ -5275,7 +5279,7 @@ function homeTodo() {
 }
 function vPending(r) {
   const cards = overviewData(), mine = USER ? staffAreas(USER) : [];
-  const own = c => mine.includes(c.k) || (mine.includes('Sports') && CENTRES.includes(c.k));
+  const own = c => mine.includes(c.k); /* beta 1.36: a coach gets the lines of Sports, not those of every centre */
   const mf = USER ? mainFlag(USER) : '', score = c => c.k === mf ? 2 : own(c) ? 1 : 0;
   const sorted = cards.slice().sort((x, y) => score(y) - score(x));
   const open = c => c.lines.filter(l => l.lvl !== 'info').length;
@@ -7360,7 +7364,7 @@ function vCases(r, inRep) {
     return `${inRep ? `<div class="top"><div><h1>Reports</h1><p class="lead">Case studies</p></div>${attMoreBtn(cur)}</div>${repPick('Cases', '')}` : `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1></div>${attMoreBtn(cur)}</div>`}
     <div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}>${segs}</div>${all ? '' : monthPicker(m)}
     <section class="card">${head}${rows}</section>`; }
-  return `<div class="top"><div><h1>${inRep ? 'Reports' : 'Case studies <span class="chip c-orange">Draft</span>'}</h1><p class="lead">${inRep ? 'Case studies, newest first. A row opens one.' : 'Newest first. A row opens the case study.'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-cs="tpl">Download the template in Word</button><a class="btn" href="#/reports?s=Sports&sv=cases">Sports reports</a>${all ? '' : monthPicker(m)}</div></div>
+  return `<div class="top"><div><h1>${inRep ? 'Reports' : 'Case studies <span class="chip c-orange">Draft</span>'}</h1><p class="lead">${inRep ? 'Case studies, newest first. A row opens one.' : 'Newest first. A row opens the case study.'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-cs="tpl">Download the template in Word</button>${spSees() ? '<a class="btn" href="#/reports?s=Sports&sv=cases">Write one in Sports reports</a>' : ''}${all ? '' : monthPicker(m)}</div></div>
   ${inRep ? repSecSeg('Cases') : ''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${segs}</div>
   <section class="card">${head}${rows}</section>`;
 }
@@ -8433,13 +8437,13 @@ function tdRegs() {
   const rows = L.map(x => { const left = x.n == null ? null : x.n - x.marked;
     const tag = x.n == null ? (x.marked ? officeTag('ok', x.marked + ' on the sheet') : officeTag('warn', 'No sheet yet')) : left ? officeTag('warn', left + ' to mark') : officeTag('ok', x.present + ' present');
     return tdRow(catDisc(x.cat), one ? cap(x.label.split(' · ')[1]) : x.label, '', x.href, tag); });
-  return { rows, one };
+  return { rows, one, cat: L[0] && L[0].cat };
 }
 /* what the sections and the coaches write every day */
 function tdWrites() {
   const a = staffAreas(USER), m = thisMonth(), { a: ma, b: mb } = monthCtx(m), mon = fmtMonth(m).split(' ')[0], out = [];
   const plan = team => { const pl = planFor(m, team); return pl.length ? pl.filter(p => planStatus(p).k === 'done').length + ' of ' + pl.length + ' visits of the plan of ' + mon + ' done' : 'No plan of visits for ' + mon + ' yet'; };
-  if (a.includes('Sports')) out.push(tdRow(secDisc('Sports') || pinDisc(''), 'Attendance of the trainings', 'Sports and VET training: mark who came', '#/activities'), tdRow(secDisc('Sports') || pinDisc(''), 'Players', 'Profiles by sport and group', '#/players'));
+  if (a.includes('Sports')) out.push(tdRow(secDisc('Sports') || pinDisc(''), 'Attendance of the trainings', 'Sports and VET training: mark who came', '#/activities'), tdRow(secDisc('Sports') || pinDisc(''), 'Players', 'Profiles by sport and group', '#/players'), tdRow(secDisc('Sports') || pinDisc(''), 'Reports and case studies', 'Monthly, quarterly, matches, case studies', '#/reports?s=Sports'));
   if (a.includes('Family')) out.push(tdRow(secDisc('Family Section'), 'Record a home visit', plan('Family'), '#/visit/new'));
   if (a.includes('School')) out.push(tdRow(secDisc('School Section'), 'Record a school visit', plan('School'), '#/schoolvisit'));
   if (a.includes('Counseling')) out.push(tdRow(secDisc('Counselling'), 'Record a counselling session', S.sessions.filter(s => inRange(s.date, ma, mb)).length + ' sessions in ' + mon, '#/counseling'));
@@ -8454,7 +8458,8 @@ function tdMine() {
 }
 /* the lines of the To do of the person's own sections: red first, then orange */
 function tdUrgent() {
-  const mine = staffAreas(USER), own = c => mine.includes(c.k) || (mine.includes('Sports') && CENTRES.includes(c.k)), out = [];
+  /* beta 1.36 (the Home of each person looked at one by one, 8/12): a coach gets the lines of Sports, not those of every centre (a Luigi visit still open, children away 30 days are for the centres) */
+  const mine = staffAreas(USER), own = c => mine.includes(c.k), out = [];
   for (const c of overviewData()) if (own(c)) for (const l of c.lines) if (l.lvl === 'red' || l.lvl === 'orange') out.push(Object.assign({ sec: c.title, k: c.k }, l));
   /* red first; among the red lines, those of the person's sections (a visit sent back, a child referred) before those of the centres, since only that person acts on them (beta 1.29) */
   const rk = l => (l.lvl === 'red' ? 0 : 2) + (CENTRES.includes(l.k) ? 1 : 0);
@@ -8502,10 +8507,12 @@ function vToday(r) {
       <a class="btn tdall" href="#/pending">Open all the to dos · ${queue.length}</a></section>
 `; /* beta 1.17: "Give a task" is the first button of Tasks, one tap away on the tile "Tasks open"; its room on the Home goes to the centres of today */
   }
-  const R = tdRegs(), regs = R.rows, writes = tdWrites(), lines = tdMine().concat(tdUrgent().map(x => tdLine(x))), shown = tdShown(regs.length + writes.length);
-  /* the people of a section or of Sports start from their own record, the people of a centre from its registers */
   const own = ['Family', 'School', 'Counseling', 'Sports'].includes(mainFlag(USER));
-  const regBox = regs.length ? `<section class="card ocard" id="tdregs"><h2>Registers of today${R.one ? ' · ' + esc(R.one) : ''}</h2><div class="cyp-rows">${regs.join('')}</div></section>` : '', writeBox = writes.length ? `<section class="card ocard" id="tdwrites"><h2>${regs.length && !own ? 'Also today' : 'Your work of today'}</h2><div class="cyp-rows">${writes.join('')}</div></section>` : '';
+  const R = tdRegs(), writes = tdWrites();
+  /* beta 1.36: for the people of a section the registers of their centres are one line (a counsellor had six registers before her own To do); the centres keep one line for each register */
+  const regs = own && writes.length && R.rows.length > 1 ? [tdRow(catDisc(R.cat), 'Registers of today', R.rows.length + ' registers of ' + uniq(staffAreas(USER).filter(k => CENTRES.includes(k) || k === 'Minsundu')).map(k => k === 'Nkwazi' ? 'Nkwazi Centre' : k).join(', '), '#/attendance')] : R.rows, lines = tdMine().concat(tdUrgent().map(x => tdLine(x))), shown = tdShown(regs.length + writes.length);
+  /* the people of a section or of Sports start from their own record, the people of a centre from its registers */
+  const folded = regs !== R.rows, regBox = folded ? '' : regs.length ? `<section class="card ocard" id="tdregs"><h2>Registers of today${R.one ? ' · ' + esc(R.one) : ''}</h2><div class="cyp-rows">${regs.join('')}</div></section>` : '', writeBox = writes.length ? `<section class="card ocard" id="tdwrites"><h2>${regs.length && !own ? 'Also today' : 'Your work of today'}</h2><div class="cyp-rows">${writes.concat(folded ? regs : []).join('')}</div></section>` : '';
   return `<div class="top tdtop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1>Today</h1></div>${more('sm tdsee')}</div>
   ${own ? writeBox + regBox : regBox + writeBox}
   ${!regs.length && !writes.length ? `<section class="card ocard" id="tdnone"><h2>Your work of today</h2><p class="onone">No centre or section is set for you yet. The Education office sets it in Admin.</p></section>` : ''}
