@@ -2041,7 +2041,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.30';
+const VERSION = 'beta 1.31';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3008,8 +3008,11 @@ function vHome(r) {
 
 function filteredChildren(q) {
   const sec = q.get('section'), st = q.get('status') || 'open', res = q.get('res'), sx = q.get('sex'), issue = q.get('issue'), who = q.get('who'), grp = q.get('grp'), ageB = AGE_BANDS.find(x => x[0] === q.get('age')), edu = q.get('edu'), hv = q.get('hv'), cs = q.get('cs') || 'name', m3 = addDays(today(), -92), cat = catFilter(q);
-  const term = (UI.q || '').trim().toLowerCase();
+  const term = (UI.q || '').trim().toLowerCase(), cst = typeof casesOn === 'function' && casesOn() ? q.get('cst') : '';
+  /* beta 1.31 (the owner, 8/12): the children with a case study, or without */
+  const withCase = cst ? new Set(caseAll().map(caseMerged).filter(e => caseSees(e) && (cst === 'yes' || cst === 'no' || caseSportOf(e) === cst)).map(e => String(e.childId))) : null;
   return S.children.filter(c => {
+    if (withCase && (cst === 'no' ? withCase.has(String(c.id)) : !withCase.has(String(c.id)))) return false;
     if (sec && !secList(sec).includes(c.section)) return false;
     if (st === 'open' && c.status === 'Closed') return false;
     if (st === 'current' && !isCurrent(c)) return false;
@@ -3066,6 +3069,7 @@ function vChildren(r) {
     ${sel('who', opt(S.staff.map(s => ({ v: s.id, l: s.name })), q.get('who'), 'Anyone'), '', 'Followed by')}
     ${sel('grp', opt(GROUPS.map(([k, l]) => ({ v: k, l })), q.get('grp'), 'All children'), '', 'Group')}
     ${sel('issue', opt(Object.entries(ISSUES).map(([k, l]) => ({ v: k, l })), q.get('issue'), 'Any'), '', 'Missing information')}
+    ${typeof casesOn === 'function' && casesOn() ? sel('cst', opt([{ v: 'yes', l: 'With a case study' }].concat(spSports().map(x => ({ v: x, l: 'With a ' + x + ' case study' }))).concat([{ v: 'no', l: 'Without a case study' }]), q.get('cst'), 'All children'), '', 'Case study') : ''}
     ${ph ? `<button class="btn cxl" data-act="exportlist">${dsIcon('excel')}Export in Excel</button>` : ''}
   </div>
   <div class="card csort"><label class="f">Age<select class="in" data-filter="age">${opt(AGE_BANDS.map(x => ({ v: x[0], l: x[1] })), q.get('age'), 'All ages')}</select></label><label class="f">Sort by<select class="in" data-filter="cs">${opt(CHILD_SORTS.map(x => ({ v: x[0], l: x[1] })), /^(sex|res)/.test(q.get('cs') || '') ? '' : q.get('cs') || 'name')}</select></label>${catSelect(q, 'cwide')}${childFiltersOn(q) ? '<a class="btn" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=&cat=">Clear filters and order</a>' : ''}</div>
@@ -3772,7 +3776,7 @@ function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location
       case 'tasks': body = vTasks(r); active = 'tasks'; break;
       case 'groups': body = r.id === 'new' ? vGroupNew(r) : vGroups(r); active = 'reports'; break;
       case 'case': body = r.id === 'new' || r.sub === 'edit' ? vCaseForm(r) : vCase(r); active = 'children'; break;
-      case 'cases': body = vCases(r); active = 'children'; break;
+      case 'cases': body = vCases(r); active = 'reports'; break;
       case 'story': body = vStory(r); active = 'reports'; break;
       case 'week': case 'weekend': body = vWeek(r); active = 'more'; break;
       case 'quiet': body = vQuiet(r); active = 'children'; break;
@@ -4785,7 +4789,7 @@ function centreGuide(full) {
     { k: 'Luigi', title: 'Luigi Drop-in', sub: 'Street outreach and drop-in', color: SECTIONS.Luigi.color, links: [['Attendance', '#/attendance?c=Luigi'], ['Children', '#/children?section=Luigi'], ['Discharges and transfers', '#/paths?ps=Luigi'], ['Monitoring', '#/visits?vt=Luigi&vtab=need'], ['Check a new face', '#/attendance?c=Luigi&go=knownq'], ['Reports', '#/reports?s=Luigi']] },
     { k: 'Minsundu', title: 'Minsundu', sub: 'UCC and Youth', color: SECTIONS.UCC.color, links: [['Attendance: UCC', '#/attendance?c=Minsundu&g=UCC'], ['Attendance: Youth', '#/attendance?c=Minsundu&g=Youth'], ['Attendance: non-residents', '#/attendance?c=Minsundu&g=Non-resident'], ['Attendance: literacy class', '#/attendance?c=Literacy'], ['Monthly reports', '#/monthly'], ['Children', '#/children?section=Minsundu'], ['Discharges and transfers', '#/paths?ps=Minsundu'], ['Monitoring', '#/visits?vt=Family&vc=Minsundu'], ['Absences to check', '#/attendance?c=Minsundu&go=attcheck'], ['Reports', '#/reports?s=' + ('UCC')]] },
     { k: 'Nkwazi', title: 'Nkwazi', sub: 'Centre register and community school', color: SECTIONS.Nkwazi.color, links: [['Attendance: centre', '#/attendance?c=Nkwazi'], ['Attendance: community school', '#/attendance?c=School'], ['Children', '#/children?section=Nkwazi'], ['Discharges and transfers', '#/paths?ps=Nkwazi'], ['Monitoring', '#/visits?vt=Family&vc=Nkwazi'], ['Absences to check', '#/attendance?c=Nkwazi&go=attcheck'], ['Reports', '#/reports?s=Nkwazi']] },
-    { k: 'Sports', title: 'Sports', sub: 'Trainings, matches and players', color: '#73726E', links: [['Attendance', '#/activities'], ['Players', '#/players'], ['Weekly plan', '#/week/Sports'], ['Case studies', '#/cases?s=Sports']] },
+    { k: 'Sports', title: 'Sports', sub: 'Trainings, matches and players', color: '#73726E', links: [['Attendance', '#/activities'], ['Players', '#/players'], ['Weekly plan', '#/week/Sports'], ['Case studies', '#/reports?s=Sports&sv=cases']] },
     { k: 'All', title: 'Family, School, Counselling', sub: 'Sections working in all centres', color: '#73726E', links: [[mainFlag(USER) === 'Counseling' ? 'Record a counselling session' : 'Record a home or school visit', mainFlag(USER) === 'Counseling' ? '#/counseling' : '#/visit/new'], ['Monitoring', '#/visits?vtab=need'], ['Plan of visits · ' + fmtMonth(lm), '#/visits?vtab=plan&m=' + lm], ['Pupils by school', '#/school'], ['Referrals', '#/referrals'], ['Counselling', '#/counseling'], ['Reports', '#/reports?s=' + (['Family', 'School', 'Counseling'].includes(mainFlag(USER)) ? mainFlag(USER) : 'Family')]] }
   ];
   if (!full && !myBoxes().includes('Sports')) G.splice(G.findIndex(g => g.k === 'Sports'), 1); /* the box of Sports is for the people of Sports and on the Help page */
@@ -5315,13 +5319,13 @@ function vMore() {
   ${group('kids', 'Children and sections', [
     out('children') ? item('#/children', 'Children', 'Find a child, open the profile') : '',
     out('school') ? item('#/school', 'Pupils by school', 'School visits and results per term') : '',
-    casesOn() ? item('#/cases', 'Case studies', 'Sports: background, change and outcome of a child') : '',
     item('#/groups', 'Group activities', 'Workshops, parents meetings, Girl Child Program'),
     item('#/referrals', 'Referrals', 'Between sections'),
     item('#/monthly', 'Monthly reports', 'Minsundu key child form'),
     out('players') && sports ? item('#/players', 'Players', 'Profiles by sport and group') : ''])}
   ${group('rep', 'Reports', [
     out('reports') ? item('#/reports', 'Reports', 'Tables of each section') : '',
+    casesOn() ? item('#/reports?s=Sports&sv=cases', 'Case studies', 'Sports: the story of a child, sent to the Education office') : '',
     seesOverview() ? item('#/story', 'Interactive report', 'The year, the logframe and the month') : '',
     seesOverview() ? item('#/logframe', 'Logframe', 'Indicators · draft') : ''])}
   ${group('admin', 'Admin', canAdminPage() ? [
@@ -6077,9 +6081,9 @@ function vActivities(r) {
   const ph = isPhone(), view = q.get('v') === 'month' ? 'month' : 'day';
   const viewSeg = `<div class="seg" role="group" aria-label="Day or month" style="margin:8px 0;width:fit-content"><a href="#" data-q="v=" class="${view === 'day' ? 'on' : ''}">Day</a><a href="#" data-q="v=month" class="${view === 'month' ? 'on' : ''}">Month view</a></div>`;
   const head = ph ? `<div class="top attop"><div><h1>Activities <span class="chip c-orange">Draft</span></h1></div>${attMoreBtn()}</div>
-  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><div class="seg" role="group" aria-label="Attendance or enrolment"><a href="#" data-q="t=" class="${tab === 'att' ? 'on' : ''}">Attendance</a><a href="#" data-q="t=enrol" class="${tab === 'enrol' ? 'on' : ''}">Enrolment</a></div>${tab === 'att' ? `<p class="sec" style="margin:0">Another day, or the month</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="in" type="date" id="actdate" value="${d}" max="${today()}" style="width:auto" aria-label="Day">${viewSeg}</div>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="actxl">Export in Excel</button><a class="btn sm" href="#/cases?s=Sports">Case studies</a></div></div></div>` : `<div class="top"><div><h1>Activities <span class="chip c-orange">Draft</span></h1><p class="lead">Sports and VET training.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Attendance or enrolment"><a href="#" data-q="t=" class="${tab === 'att' ? 'on' : ''}">Attendance</a><a href="#" data-q="t=enrol" class="${tab === 'enrol' ? 'on' : ''}">Enrolment</a></div>${tab === 'att' ? `<input class="in" type="date" id="actdate" value="${d}" max="${today()}" style="width:auto" aria-label="Day">` : ''}<button class="btn sm" data-act="actxl">Export in Excel</button></div></div>`;
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><div class="seg" role="group" aria-label="Attendance or enrolment"><a href="#" data-q="t=" class="${tab === 'att' ? 'on' : ''}">Attendance</a><a href="#" data-q="t=enrol" class="${tab === 'enrol' ? 'on' : ''}">Enrolment</a></div>${tab === 'att' ? `<p class="sec" style="margin:0">Another day, or the month</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="in" type="date" id="actdate" value="${d}" max="${today()}" style="width:auto" aria-label="Day">${viewSeg}</div>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="actxl">Export in Excel</button></div></div></div>` : `<div class="top"><div><h1>Activities <span class="chip c-orange">Draft</span></h1><p class="lead">Sports and VET training.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Attendance or enrolment"><a href="#" data-q="t=" class="${tab === 'att' ? 'on' : ''}">Attendance</a><a href="#" data-q="t=enrol" class="${tab === 'enrol' ? 'on' : ''}">Enrolment</a></div>${tab === 'att' ? `<input class="in" type="date" id="actdate" value="${d}" max="${today()}" style="width:auto" aria-label="Day">` : ''}<button class="btn sm" data-act="actxl">Export in Excel</button></div></div>`;
   const search = `<input class="in qsearch" id="actsearch" type="search" autocomplete="off" placeholder="${tab === 'att' ? 'Type a name, tap it' : 'Type a name'}" aria-label="Find a name" value="${esc(UI.actq || '')}">`;
-  const refs = referTeamBox('Sports') + (ph ? '' : `<p style="margin:0 0 12px"><a class="btn" href="#/cases?s=Sports">Case studies</a></p>`);
+  const refs = referTeamBox('Sports');
   if (tab === 'enrol') return head + refs + `<div class="qtop">${search}<div class="qcount"><span>Tap a discipline to enrol. Tap again to remove.</span><span><b>${open.filter(c => actOf(c).length).length}</b> children enrolled</span></div></div>
   <div class="card" style="padding:0 8px"><div id="actlist">${actEnrolList()}</div></div>`;
   const n = Object.keys(day).filter(k => k.endsWith(suf)).length;
@@ -7219,16 +7223,33 @@ const CASE_OLD = { background: 'family', came: 'intro', activities: 'measures', 
 function caseParts(e) { const P = Object.assign({}, (e && e.parts) || {}); for (const [o, n] of Object.entries(CASE_OLD)) if (P[o]) { P[n] = P[n] ? P[n] + '\n\n' + P[o] : P[o]; delete P[o]; } return P; }
 const CASE_SECS = [['Sports', 'Sports'], ['Luigi', 'Luigi'], ['UCC', 'Minsundu · UCC'], ['Youth', 'Minsundu · Youth'], ['Nkwazi', 'Nkwazi Centre'], ['Family', 'Family Section'], ['School', 'School Section'], ['Counseling', 'Counselling']];
 function caseAll() { return (S.events || []).filter(e => e.type === 'Case study'); }
-function caseMerged(e) { const ch = (S.events || []).filter(x => x.type === 'Case study changed' && x.ref === e.id).sort((a, b) => (a.ts || 0) - (b.ts || 0)).pop(); return ch ? Object.assign({}, e, { parts: ch.parts, title: ch.title == null ? e.title : ch.title, activity: ch.activity, date: ch.date || e.date, changedBy: ch.by, changedOn: ch.on }) : e; }
+function caseMerged(e) { const ch = (S.events || []).filter(x => x.type === 'Case study changed' && x.ref === e.id).sort((a, b) => (a.ts || 0) - (b.ts || 0)).pop(), sn = (S.events || []).filter(x => x.type === 'Case study sent' && x.ref === e.id).sort((a, b) => (a.ts || 0) - (b.ts || 0)).pop();
+  const o = ch ? Object.assign({}, e, { parts: ch.parts, title: ch.title == null ? e.title : ch.title, activity: ch.activity, date: ch.date || e.date, changedBy: ch.by, changedOn: ch.on }) : Object.assign({}, e);
+  if (sn) Object.assign(o, { sent: 1, sentBy: sn.by, sentOn: sn.date }); return o; }
+/* beta 1.31 (the owner, 8/12: "it belongs to the reports; give the template and behave like the other reports, even if the head of department does not validate"): Saved, not sent, then Sent to the Education office */
+function caseTag(e) { return e.sent ? `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Sent</span>` : '<span class="cyp-tag cyp-tag--warn">Saved, not sent</span>'; }
+function caseSportOf(e) { return (spSports().find(x => new RegExp('^' + x + '$', 'i').test(String(e.activity || '').trim())) || ''); }
+function caseTemplate(sport) {
+  const PARTS = /football/i.test(sport || '') ? CASE_PARTS_FB : CASE_PARTS;
+  const blocks = [{ doc: { title: 'Case study', facts: [['Section', 'Sports'], ['Sport', sport || ''], ['Made by', 'CYP EDU']] } },
+    { kv: [['Name', ''], ['ID', ''], ['Date of birth', ''], ['Age', ''], ['Gender', ''], ['Residential address', ''], ['Grade', ''], ['Centre', ''], ['Activity or sport', sport || ''], ['Date study taken', ''], ['Written by', '']] },
+    { h: 2, t: 'TITLE OF THE STORY' }];
+  if (PARTS === CASE_PARTS_FB) blocks.push({ p: '400 to 500 words in all. Ask one question at a time and let the child choose what to answer.' });
+  PARTS.forEach(([, l, h], i) => { blocks.push({ box: { label: (i + 1) + '. ' + l, t: '', lines: 8 } }); blocks.push({ p: h }); });
+  blocks.push({ sign: [['Written by', ''], ['Head of section', ''], ['Date', '']] });
+  docxDownload('Case-study-template' + (sport ? '-' + sport : ''), blocks);
+}
 function caseGet(id) { const e = caseAll().find(x => x.id === id); return e ? caseMerged(e) : null; }
 /* who reads them (the owner, 1/12): only the Head and the Assistant Head of the Education Department, and whoever ticks "Reads case studies" in Admin; the writer reads his own */
 function caseReader(s) { s = s || USER; return !!s && !GUEST && ((s.areas || []).includes('Cases') || staffAreas(s).includes('Cases') || /\bhead of department\b/i.test(s.role || '')); }
-function caseSees(e) { return !!USER && !GUEST && (caseReader(USER) || e.by === USER.id); }
+/* beta 1.31 (the owner, 8/12: "I don't see any, but there are"): the Education office and the site admins read them (beta 1.22), and so does the head of the section that wrote it */
+function caseSecHead(e, u) { u = u || USER; return !!u && staffAreas(u).includes(e.section === 'UCC' || e.section === 'Youth' ? 'Minsundu' : e.section) && /\bhead\b/i.test(u.role || ''); }
+function caseSees(e) { return !!USER && !GUEST && (caseReader(USER) || seesOverview() || e.by === USER.id || caseSecHead(e)); }
 const GRP_AREA_OF = { UCC: 'Minsundu', Youth: 'Minsundu' };
 /* beta 1.22 (comment of 2/12): case studies are for Sports for now; the Education office reads them */
 function casesOn() { return !!USER && !GUEST && (hasFlag('Sports') || seesOverview()); }
 function casesFor(c) { return casesOn() && (hasFlag('Sports') || caseAll().some(e => String(e.childId) === String(c.id)) || (typeof actOf === 'function' && typeof actGroups === 'function' && actOf(c).some(x => (actGroups().Sports || []).includes(x)))); }
-function caseCanChange(e) { return !!USER && !GUEST && (e.by === USER.id || !!USER.admin); }
+function caseCanChange(e) { return !!USER && !GUEST && (e.by === USER.id || !!USER.admin || caseSecHead(e)); }
 function caseDefSec() { if (!USER) return 'Sports'; const a = staffAreas(USER); if (a.includes('Sports')) return 'Sports'; for (const k of ['Luigi', 'Nkwazi', 'Family', 'School', 'Counseling']) if (a.includes(k)) return k; return a.includes('Minsundu') ? 'UCC' : 'Sports'; }
 const caseSecLabel = k => (CASE_SECS.find(x => x[0] === k) || [k, k])[1];
 
@@ -7270,8 +7291,9 @@ function vCase(r) {
   const e = caseGet(r.id); if (!e) return `<h1>Case study</h1><p>Not found. It may have been cancelled.</p>`;
   if (!caseSees(e)) return `<h1>Case study</h1><p>${HIDDEN_TXT}</p>`;
   const c = child(e.childId), P = caseParts(e);
-  return `<div class="top"><div><h1>Case study <span class="chip c-orange">Draft</span></h1><p class="lead">${c ? childLink(c) : ''} · ${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}${e.changedBy ? ' · changed by ' + esc(staffName(e.changedBy)) : ''}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-cs="word" data-id="${esc(e.id)}">Download in Word</button>${caseCanChange(e) ? `<a class="btn" href="#/case/${esc(e.id)}/edit">Change</a>` : ''}${c ? `<a class="btn" href="#/child/${esc(c.id)}">Go to the file of the child</a>` : ''}</div></div>
+  return `<div class="top"><div><h1>Case study <span class="chip c-orange">Draft</span></h1><p class="lead">${c ? childLink(c) : ''} · ${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}${e.changedBy ? ' · changed by ' + esc(staffName(e.changedBy)) : ''}</p>
+    <p style="margin:6px 0 0">${caseTag(e)}${e.sent ? ` <span class="sub">by ${esc(staffName(e.sentBy))}, ${esc(fmtDate(e.sentOn))}</span>` : ''}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${!e.sent && caseCanChange(e) ? `<button class="btn pri" data-cs="send" data-id="${esc(e.id)}">Send to the Education office</button>` : ''}<button class="btn${!e.sent && caseCanChange(e) ? '' : ' pri'}" data-cs="word" data-id="${esc(e.id)}">Download in Word</button>${caseCanChange(e) ? `<a class="btn" href="#/case/${esc(e.id)}/edit">Change</a>` : ''}${c ? `<a class="btn" href="#/child/${esc(c.id)}">Go to the file of the child</a>` : ''}</div></div>
     <section class="card" style="max-width:720px">${e.title ? `<p class="cstitle">${esc(e.title)}</p>` : ''}${casePartsOf(e).map(([k, l], i) => `<h2 style="margin-top:${i ? 18 : 0}px">${i + 1}. ${esc(l)}</h2><p style="white-space:pre-wrap;margin:4px 0 0">${P[k] ? esc(P[k]) : '<span class="sub">Not written</span>'}</p>`).join('')}</section>
     ${typeof cancelBtn === 'function' && caseCanChange(e) ? `<p>${cancelBtn('event', e)}</p>` : ''}`;
 }
@@ -7284,7 +7306,22 @@ function caseDocx(e) {
   blocks.push({ sign: [['Written by', staffName(e.by)], ['Head of section', ''], ['Date', '']] });
   docxDownload('Case-study-' + (c ? c.id : 'child') + '-' + e.date, blocks);
 }
-document.addEventListener('click', ev => { const b = ev.target.closest ? ev.target.closest('[data-cs="word"]') : null; if (!b) return; const e = caseGet(b.dataset.id); if (e && caseSees(e)) caseDocx(e); });
+document.addEventListener('click', ev => { const b = ev.target.closest ? ev.target.closest('[data-cs]') : null; if (!b) return; const k = b.dataset.cs;
+  if (k === 'tpl') { ev.preventDefault(); return caseTemplate(b.dataset.a || ''); }
+  if (k === 'new') { ev.preventDefault(); const sel = document.getElementById('csnew'), id = sel && sel.value; if (!id) return toast('Choose the child first', 'no'); return go('#/case/new?child=' + encodeURIComponent(id) + (b.dataset.a ? '&a=' + encodeURIComponent(b.dataset.a) : '')); }
+  const e = caseGet(b.dataset.id); if (!e || !caseSees(e)) return;
+  if (k === 'word') return caseDocx(e);
+  if (k === 'send' && caseCanChange(e) && !e.sent) { S.events.push({ id: uid('e'), childId: '', type: 'Case study sent', ref: e.id, date: today(), ts: Date.now(), by: USER.id }); save(); toast('Sent to the Education office', 'ok'); render(); } });
+/* Reports, Sports, tab Case studies: the case studies of the sport in the month, with the template and the way to write one */
+function spCasesView(s, m) {
+  const { a, b } = monthCtx(m), can = spCan(), go2 = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go');
+  const L = caseAll().map(caseMerged).filter(e => caseSees(e) && caseSportOf(e) === s && inRange(e.date, a, b)).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+  const all = caseAll().map(caseMerged).filter(e => caseSees(e) && caseSportOf(e) === s).length;
+  const kids = S.children.filter(c => c.status !== 'Closed' && actOf(c).includes(s)).sort((x, y) => fullName(x).localeCompare(fullName(y)));
+  return `<section class="card spcard"><div class="sphead"><div><h2>${esc(s)} case studies · ${esc(fmtMonth(m))}</h2><p class="sub" style="margin:0">${L.length} in the month, ${all} in all. Sent ones go to the Education office, with no approval.</p></div></div>
+    <div class="wpacts">${can ? `<label class="f" style="min-width:220px">Child<select class="in" id="csnew">${opt(kids.map(c => ({ v: c.id, l: fullName(c) + ' · ' + c.id })), '', 'Choose the child')}</select></label><button class="btn pri" data-cs="new" data-a="${esc(s)}">Write a case study</button>` : ''}<button class="btn" data-cs="tpl" data-a="${esc(s)}">Download the template in Word</button><a class="btn" href="#/cases">All the case studies</a></div></section>
+  <section class="card">${L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${caseTag(e)}${go2}</a>`; }).join('')}</div>` : `<p class="empty">No ${esc(s)} case study in ${esc(fmtMonth(m))}.</p>`}</section>`;
+}
 
 /* all the case studies, or those of a month, by section and by who wrote them.
    beta 1.30 (comment of the head of Sports, 8/12: "how do I see all the case studies I produced? Is there a filter?"): the page opens on all the months; Month brings back the month by month view, Written by me keeps the writer's own */
@@ -7297,12 +7334,12 @@ function vCases(r) {
     <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${CASE_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
   const cur = [all ? 'All months' : fmtMonth(m), mine ? 'by me' : '', sec ? caseSecLabel(sec) : ''].filter(Boolean).join(' · ');
   const head = `<h2>${all ? 'All months' : esc(fmtMonth(m))}${mine ? ' · written by me' : ''} · ${L.length} ${L.length === 1 ? 'case study' : 'case studies'}</h2>`;
-  const rows = L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${go}</a>`; }).join('')}</div>` : `<p class="empty">No case study ${all ? 'here' : 'in this month'}. Write one from the file of the child.</p>`;
+  const rows = L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${caseTag(e)}${go}</a>`; }).join('')}</div>` : `<p class="empty">No case study ${all ? 'here' : 'in this month'}. Write one from the file of the child.</p>`;
   if (ph) { if (UI.attMore && UI.attMoreAt !== location.hash) UI.attMore = false;
     return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1></div>${attMoreBtn(cur)}</div>
     <div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}>${segs}</div>${all ? '' : monthPicker(m)}
     <section class="card">${head}${rows}</section>`; }
-  return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1><p class="lead">Newest first. A row opens the case study.</p></div>${all ? '' : monthPicker(m)}</div>
+  return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1><p class="lead">Newest first. A row opens the case study.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-cs="tpl">Download the template in Word</button><a class="btn" href="#/reports?s=Sports&sv=cases">Sports reports</a>${all ? '' : monthPicker(m)}</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${segs}</div>
   <section class="card">${head}${rows}</section>`;
 }
@@ -7449,7 +7486,7 @@ function spFiledDocx(f, blocks) { blocks.push({ h: 2, t: 'FROM THE REPORT OF THE
 function spTag(e) { return e ? (e.sent ? `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Sent</span>` : '<span class="cyp-tag cyp-tag--warn">Saved, not sent</span>') : '<span class="cyp-tag">Not written</span>'; }
 function spBy(e) { return e ? `<p class="sub" style="margin:0">${e.sent ? 'Sent' : 'Saved'} by ${esc(staffName(e.by))}, ${esc(fmtDate(e.date))}.</p>` : ''; }
 function spTabs(sv, s, m) {
-  return `${repSecSeg('Sports')}<div class="seg ctabs" role="group" aria-label="Sports report">${[['month', 'Monthly report'], ['quarter', 'Quarterly report'], ['matches', 'Matches']].map(([k, l]) => `<a href="#" data-q="sv=${k}" class="${sv === k ? 'on' : ''}">${l}</a>`).join('')}</div>
+  return `${repSecSeg('Sports')}<div class="seg ctabs" role="group" aria-label="Sports report">${[['month', 'Monthly report'], ['quarter', 'Quarterly report'], ['matches', 'Matches'], ['cases', 'Case studies']].map(([k, l]) => `<a href="#" data-q="sv=${k}" class="${sv === k ? 'on' : ''}">${l}</a>`).join('')}</div>
   <div class="qchips spchips">${spSports().map(x => `<a href="#" data-q="a=${esc(x)}" class="${x === s ? 'on' : ''}">${esc(x)}</a>`).join('')}</div>`;
 }
 function spTile(label, fig, note) { return `<div class="cyp-stat otile"><span class="cyp-stat__label label-caps">${esc(label)}</span><span class="cyp-stat__figure figure">${esc(String(fig))}</span><span class="cyp-stat__note">${esc(note)}</span></div>`; }
@@ -7458,9 +7495,9 @@ function spTable(rows, cls) { return `<div class="tw"><table class="cyp-table ot
 /* ---------- Reports > Sports ---------- */
 function sportReports(r) {
   if (!spSees()) return `<div class="top"><div><h1>Reports</h1></div></div>${repSecSeg('Sports')}<p>Only the Sports Section and the Education office open the Sports reports.</p>`;
-  const sv = ['quarter', 'matches'].includes(r.q.get('sv')) ? r.q.get('sv') : 'month', s = spNow(r.q), m = r.q.get('m') || thisMonth();
+  const sv = ['quarter', 'matches', 'cases'].includes(r.q.get('sv')) ? r.q.get('sv') : 'month', s = spNow(r.q), m = r.q.get('m') || thisMonth();
   const head = `<div class="top"><div><h1>Reports</h1><p class="lead">Sports · ${esc(s)}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}</div></div>${spTabs(sv, s, m)}`;
-  return head + (sv === 'quarter' ? spQuarterView(s, m) : sv === 'matches' ? spMatchView(s, m) : spMonthView(s, m));
+  return head + (sv === 'quarter' ? spQuarterView(s, m) : sv === 'matches' ? spMatchView(s, m) : sv === 'cases' ? spCasesView(s, m) : spMonthView(s, m));
 }
 function spMonthData(s, m) { const a = m + '-01', b = monthEnd(m), C = spCount(s, a, b), e = spMonthRec(s, m), L = spMatches(s, a, b); return { a, b, C, e, L }; }
 function spMonthView(s, m) {
