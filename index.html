@@ -2041,6 +2041,7 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
 }
 /* beta 1.36 (every list of a computer measured, 8/12): a form that holds a table takes the whole width (Files to review was squeezed to 720 px, its rows twelve lines high, the reason cut) */
 @media (min-width:900px){.main form.card:has(table),.main form[data-form]:has(table){max-width:none}}
+@media (min-width:900px){#childTable .frow td:nth-child(4) .fsel,#childTable .frow td:nth-child(5) .fsel{min-width:64px;padding-left:2px;padding-right:0}#childTable .frow td:nth-child(9) .fsel{min-width:112px;max-width:none}#childTable td.edu,.ctable td.edu{max-width:190px}.ctable th,.ctable td{padding-left:8px;padding-right:8px}}
 
 
 </style>
@@ -2056,7 +2057,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.36';
+const VERSION = 'beta 1.37';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -7344,7 +7345,7 @@ function spCasesView(s, m) {
   const kids = S.children.filter(c => c.status !== 'Closed' && actOf(c).includes(s)).sort((x, y) => fullName(x).localeCompare(fullName(y)));
   return `<section class="card spcard"><div class="sphead"><div><h2>${esc(s)} case studies · ${esc(fmtMonth(m))}</h2><p class="sub" style="margin:0">${L.length} in the month, ${all} in all. Sent ones go to the Education office, with no approval.</p></div></div>
     <div class="wpacts">${can ? `<label class="f" style="min-width:220px">Child<select class="in" id="csnew">${opt(kids.map(c => ({ v: c.id, l: fullName(c) + ' · ' + c.id })), '', 'Choose the child')}</select></label><button class="btn pri" data-cs="new" data-a="${esc(s)}">Write a case study</button>` : ''}<button class="btn" data-cs="tpl" data-a="${esc(s)}">Download the template in Word</button><a class="btn" href="#/reports?s=Cases">All the case studies</a></div></section>
-  <section class="card">${L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${caseTag(e)}${go2}</a>`; }).join('')}</div>` : `<p class="empty">No ${esc(s)} case study in ${esc(fmtMonth(m))}.</p>`}</section>`;
+  <section class="card">${L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span><span>${caseTag(e)}</span></span>${go2}</a>`; }).join('')}</div>` : `<p class="empty">No ${esc(s)} case study in ${esc(fmtMonth(m))}.</p>`}</section>`;
 }
 
 /* all the case studies, or those of a month, by section and by who wrote them.
@@ -7359,7 +7360,7 @@ function vCases(r, inRep) {
     <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="sec=" class="${sec ? '' : 'on'}">All sections</a>${CASE_SECS.map(([k, l]) => `<a href="#" data-q="sec=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
   const cur = [all ? 'All months' : fmtMonth(m), mine ? 'my section' : '', sec ? caseSecLabel(sec) : ''].filter(Boolean).join(' · ');
   const head = `<h2>${all ? 'All months' : esc(fmtMonth(m))}${mine ? ' · my section' : ''} · ${L.length} ${L.length === 1 ? 'case study' : 'case studies'}</h2>`;
-  const rows = L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${caseTag(e)}${go}</a>`; }).join('')}</div>` : `<p class="empty">No case study ${all ? 'here' : 'in this month'}. Write one from the file of the child.</p>`;
+  const rows = L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span><span>${caseTag(e)}</span></span>${go}</a>`; }).join('')}</div>` : `<p class="empty">No case study ${all ? 'here' : 'in this month'}. Write one from the file of the child.</p>`;
   if (ph) { if (UI.attMore && UI.attMoreAt !== location.hash) UI.attMore = false;
     return `${inRep ? `<div class="top"><div><h1>Reports</h1><p class="lead">Case studies</p></div>${attMoreBtn(cur)}</div>${repPick('Cases', '')}` : `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1></div>${attMoreBtn(cur)}</div>`}
     <div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}>${segs}</div>${all ? '' : monthPicker(m)}
