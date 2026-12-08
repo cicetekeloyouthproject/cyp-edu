@@ -2041,7 +2041,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.29';
+const VERSION = 'beta 1.30';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -7286,14 +7286,25 @@ function caseDocx(e) {
 }
 document.addEventListener('click', ev => { const b = ev.target.closest ? ev.target.closest('[data-cs="word"]') : null; if (!b) return; const e = caseGet(b.dataset.id); if (e && caseSees(e)) caseDocx(e); });
 
-/* all the case studies of a month, by section */
+/* all the case studies, or those of a month, by section and by who wrote them.
+   beta 1.30 (comment of the head of Sports, 8/12: "how do I see all the case studies I produced? Is there a filter?"): the page opens on all the months; Month brings back the month by month view, Written by me keeps the writer's own */
 function vCases(r) {
-  const q = r.q, m = q.get('m') || thisMonth(), sec = q.get('s') || '', { a, b } = monthCtx(m);
-  const L = caseAll().map(caseMerged).filter(e => inRange(e.date, a, b) && (!sec || e.section === sec) && caseSees(e)).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
-  const go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go');
-  return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1><p class="lead">Each case study has six parts (background, how the child came, activities, achievements, change, outcome).</p></div>${monthPicker(m)}</div>
-  <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${CASE_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>
-  <section class="card"><h2>${esc(fmtMonth(m))} · ${L.length} ${L.length === 1 ? 'case study' : 'case studies'}</h2>${L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}</b><span>${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${go}</a>`; }).join('')}</div>` : '<p class="empty">No case study in this month. Write one from the file of the child.</p>'}</section>`;
+  const q = r.q, all = !q.get('m') || q.get('m') === 'all', m = all ? thisMonth() : q.get('m'), sec = q.get('s') || '', mine = q.get('w') === 'me', { a, b } = monthCtx(m);
+  const L = caseAll().map(caseMerged).filter(e => (all || inRange(e.date, a, b)) && (!sec || e.section === sec) && (!mine || e.by === (USER && USER.id)) && caseSees(e)).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+  const go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go'), ph = isPhone();
+  const segs = `<div class="seg" role="group" aria-label="Period"><a href="#" data-q="m=all" class="${all ? 'on' : ''}">All months</a><a href="#" data-q="m=${thisMonth()}" class="${all ? '' : 'on'}">Month by month</a></div>
+    <div class="seg" role="group" aria-label="Written by"><a href="#" data-q="w=" class="${mine ? '' : 'on'}">Everyone</a><a href="#" data-q="w=me" class="${mine ? 'on' : ''}">Written by me</a></div>
+    <div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${CASE_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>`;
+  const cur = [all ? 'All months' : fmtMonth(m), mine ? 'by me' : '', sec ? caseSecLabel(sec) : ''].filter(Boolean).join(' · ');
+  const head = `<h2>${all ? 'All months' : esc(fmtMonth(m))}${mine ? ' · written by me' : ''} · ${L.length} ${L.length === 1 ? 'case study' : 'case studies'}</h2>`;
+  const rows = L.length ? `<div class="cyp-rows">${L.map(e => { const c = child(e.childId); return `<a class="cyp-row cyp-row--link" href="#/case/${esc(e.id)}">${c ? dsAvatar(c) : ''}<span class="cyp-row__text"><b>${c ? esc(fullName(c)) : 'Child'}${e.title ? ' · ' + esc(e.title) : ''}</b><span>${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}</span></span>${go}</a>`; }).join('')}</div>` : `<p class="empty">No case study ${all ? 'here' : 'in this month'}. Write one from the file of the child.</p>`;
+  if (ph) { if (UI.attMore && UI.attMoreAt !== location.hash) UI.attMore = false;
+    return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1></div>${attMoreBtn(cur)}</div>
+    <div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}>${segs}</div>${all ? '' : monthPicker(m)}
+    <section class="card">${head}${rows}</section>`; }
+  return `<div class="top"><div><h1>Case studies <span class="chip c-orange">Draft</span></h1><p class="lead">Newest first. A row opens the case study.</p></div>${all ? '' : monthPicker(m)}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${segs}</div>
+  <section class="card">${head}${rows}</section>`;
 }
 
 /* ---------- Player profile (beta 1.7, the head of Sports 24/11) ----------
