@@ -2063,7 +2063,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.39';
+const VERSION = 'beta 1.40';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -4455,9 +4455,11 @@ function luigiDayList(d, k) {
     `${nOn && i === 0 ? sep(esc(sh.mark), nOn) : ''}${nOn && i === nOn && nOn < kids.length ? sep('Everyone else, A to Z', kids.length - nOn) : ''}<tr><td><div style="display:flex;gap:10px;align-items:center">${avatar(c, 36)}<div>${childLink(c)} <span class="lcat ${c.streetCat || ''}" title="${esc(STREET_CATS[c.streetCat] || '')}">${esc(c.streetCat || '?')}</span><div class="sub">${curAge(c) !== '' ? curAge(c) + ' years · ' : ''}${esc(c.compound || '')}${c.section !== 'Luigi' ? ' · file in ' + esc(SECTIONS[c.section].label) : ''}</div></div></div></td>
       <td>${also(c)}</td><td><div class="att"><button class="${sh.cls}${on(c) ? ' on' : ''}" data-lact="day" data-id="${esc(c.id)}" data-d="${d}" data-sheet="${sh.k}" style="min-width:150px">${on(c) ? '✓ ' : ''}${esc(sh.mark)}</button></div></td></tr>`).join('')}</tbody></table></div>`;
 }
+/* beta 1.40 (the owner, 9/12: the Luigi team wants to do the drop-in and outreach records in the monthly view): the attendance of Luigi opens on the month grid of the drop-in centre, the day sheet (staff, places, findings) opens from a day of the grid or from its tab. An address with a day or a sheet still opens that day */
+function lTab(q) { return q.get('lt') || (q.get('ld') || q.get('ls') ? 'today' : 'centre'); }
 function vLuigiAtt(r) {
-  const q = r.q, m = q.get('lm') || thisMonth(), tab = q.get('lt') || 'today', d = q.get('ld') || today();
-  const tabs = `<div class="seg">${[['today', 'Daily attendance', 'Daily'], ['centre', 'Drop-in centre monthly view', 'Centre: month'], ['day', 'Day outreach monthly view', 'Day: month'], ['night', 'Night outreach monthly view', 'Night: month'], ['sum', 'Whole year', 'Year']].map(([k, l, s]) => `<a href="#" data-q="lt=${k}" class="${tab === k ? 'on' : ''}"><span class="dlong">${l}</span><span class="dshort">${s}</span></a>`).join('')}</div>`;
+  const q = r.q, m = q.get('lm') || thisMonth(), tab = lTab(q), d = q.get('ld') || today();
+  const tabs = `<div class="seg">${[['centre', 'Drop-in centre monthly view', 'Centre: month'], ['day', 'Day outreach monthly view', 'Day: month'], ['night', 'Night outreach monthly view', 'Night: month'], ['today', 'Daily sheet', 'Daily'], ['sum', 'Whole year', 'Year']].map(([k, l, s]) => `<a href="#" data-q="lt=${k}" class="${tab === k ? 'on' : ''}"><span class="dlong">${l}</span><span class="dshort">${s}</span></a>`).join('')}</div>`;
   const search = `<label class="f"><span class="flab">Find a name</span><input class="in" id="lattsearch" placeholder="Name, nickname, ID or place" value="${esc(UI.lattq || '')}"></label>`;
   const catSel = `<label class="f">Street situation<select class="in" data-filter="lcat">${opt([{ v: 'A', l: 'A · sleeps on the street' }, { v: 'B', l: 'B · street connected' }], q.get('lcat'), 'All')}</select></label>`;
   let body, filters, when;
@@ -4478,11 +4480,18 @@ function vLuigiAtt(r) {
     when = monthPicker(m, 'lm'); filters = `<div class="card filters" style="grid-template-columns:1fr">${search}</div>`;
     body = `<div id="lattBody">${luigiSummary(m.slice(0, 4))}</div>`;
   } else {
-    const T = L_MODE[lMode(tab)], { kids, map } = luigiKids(m, tab); const seen = kids.filter(c => map[c.id]);
+    const T = L_MODE[lMode(tab)], { kids, map } = luigiKids(m, tab); const seen = kids.filter(c => map[c.id]), ph0 = isPhone();
     when = monthPicker(m, 'lm');
-    filters = `<div class="card filters fold${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr 1fr">${search}${filtBtn()}${catSel}<label class="f">Show<select class="in" data-filter="lseen">${opt([{ v: '1', l: 'Only children marked this month' }], q.get('lseen'), 'All children in town')}</select></label></div>`;
-    body = `<div class="card" style="padding:6px 8px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 4px;align-items:center"><span class="sub">Tap a cell: <b class="lc ${T.mark}" style="padding:1px 6px">${T.mark}</b> ${T.tap}. Tap again to clear. ${seen.length} of ${kids.length} children marked this month (${sexText(seen)}; A ${seen.filter(c => c.streetCat === 'A').length} · B ${seen.filter(c => c.streetCat === 'B').length}).<br>Small letters: on another sheet the same day (c centre, d day outreach, n night outreach). Tap a day to open its sheet: staff, notes, findings.</span><button class="btn sm" data-lact="xlmonth">Export in Excel</button></div>
+    /* beta 1.40: on a phone the month grid is the page the team opens, so the search and Filters share a row, the three sheets stay in sight and the list starts higher; what explains the small letters and the export go under the grid */
+    filters = `${ph0 ? `<div class="seg lmsheets" role="group" aria-label="Sheet of the month">${[['centre', 'Drop-in'], ['day', 'Day outreach'], ['night', 'Night outreach']].map(([k, l]) => `<a href="#" data-q="lt=${k}" class="${lMode(tab) === k ? 'on' : ''}"${lMode(tab) === k ? ' aria-current="true"' : ''}>${l}</a>`).join('')}</div>` : ''}<div class="card filters fold${ph0 ? ' frow' : ''}${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr 1fr">${search}${filtBtn()}${catSel}<label class="f">Show<select class="in" data-filter="lseen">${opt([{ v: '1', l: 'Only children marked this month' }], q.get('lseen'), 'All children in town')}</select></label></div>`;
+    const hint1 = `Tap a cell: <b class="lc ${T.mark}" style="padding:1px 6px">${T.mark}</b> ${T.tap}. Tap again to clear. ${seen.length} of ${kids.length} children marked this month (${sexText(seen)}; A ${seen.filter(c => c.streetCat === 'A').length} · B ${seen.filter(c => c.streetCat === 'B').length}).`;
+    const hint2 = 'Small letters: on another sheet the same day (c centre, d day outreach, n night outreach). Tap a day to open its sheet: staff, notes, findings.', xl = '<button class="btn sm" data-lact="xlmonth">Export in Excel</button>';
+    body = ph0 ? `<div class="card" style="padding:6px 8px">
+      <p class="sub" style="margin:0;padding:6px 4px">${hint1}</p>
+      <div id="lattBody">${luigiGrid(m, tab)}</div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 4px 6px;align-items:center"><span class="sub">${hint2}</span>${xl}</div></div>`
+    : `<div class="card" style="padding:6px 8px">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 4px;align-items:center"><span class="sub">${hint1}<br>${hint2}</span>${xl}</div>
       <div id="lattBody">${luigiGrid(m, tab)}</div></div>`;
   }
   const lead = tab === 'today' ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : tab === 'sum' ? 'Year ' + m.slice(0, 4) : (L_MODE[tab] ? lSheet(tab === 'centre' ? 'dropin' : tab).label + ' · ' : '') + fmtMonth(m);
@@ -4490,7 +4499,7 @@ function vLuigiAtt(r) {
   const ph = isPhone(), known = `<details class="card soft more knowncard"${r.q.get('go') === 'knownq' ? ' open' : ''}><summary>Check if a new face is already known</summary>
     <div style="margin-top:10px"><input class="in" id="knownq" data-ctx="luigi" placeholder="Name or nickname" autocomplete="off" aria-label="Name or nickname of the child"><div id="knownbox" style="margin-top:8px"></div></div></details>`;
   if (ph) return `<div class="top attop"><div><h1>Attendance · Luigi</h1>${tab === 'today' ? '' : `<p class="lead">${esc(lead)}</p>`}</div>${attMoreBtn()}</div>
-  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg('Luigi')}<p class="sec" style="margin:0">Daily sheet, month or year</p>${tabs}${when ? `<p class="sec" style="margin:0">${tab === 'today' ? 'Another day' : 'Another month'}</p><div>${when}</div>` : ''}</div></div>
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg('Luigi')}<p class="sec" style="margin:0">Month, daily sheet or year</p>${tabs}${when ? `<p class="sec" style="margin:0">${tab === 'today' ? 'Another day' : 'Another month'}</p><div>${when}</div>` : ''}</div></div>
   ${tab === 'today' ? dayBar(d, 'ld') + filters : filters}${tab === 'sum' ? '' : known}${body}`;
   return `<div class="top"><div><h1>Attendance · Luigi</h1>${tab === 'today' ? '' : `<p class="lead">${esc(lead)}</p>`}</div></div>
   ${centreSeg('Luigi')}
@@ -4536,7 +4545,7 @@ function pendingOf(c) {
 function knownHtml(text, ctx, skipId) {
   const list = knownMatches(text, skipId);
   if (list == null) return '';
-  const rq = route().q, tab = rq.get('lt') || 'today', shs = tab === 'today' ? [lSheet(rq.get('ls'))] : tab === 'night' ? [lSheet('night')] : tab === 'day' ? [lSheet('day')] : tab === 'centre' ? [lSheet('dropin')] : [lSheet('dropin'), lSheet('day')];
+  const rq = route().q, tab = lTab(rq), shs = tab === 'today' ? [lSheet(rq.get('ls'))] : tab === 'night' ? [lSheet('night')] : tab === 'day' ? [lSheet('day')] : tab === 'centre' ? [lSheet('dropin')] : [lSheet('dropin'), lSheet('day')];
   if (!list.length) return ctx === 'form' ? '' : `<div class="note">Nobody with this name in the records of any centre. <button class="btn sm" data-lact="newchild" data-name="${esc(text)}">Add as a new Luigi child</button></div>`;
   return `<div class="${ctx === 'form' ? 'warn' : ''}" style="display:flex;flex-direction:column;gap:2px">${ctx === 'form' ? '<b>Already in the records? Check before saving a second file for the same child.</b>' : ''}
   ${list.map(c => { const p = pendingOf(c), lm = lastMet(c);
@@ -4577,7 +4586,7 @@ document.addEventListener('click', e => {
     downloadXlsx('luigi-daily-report-' + d, L_SHEETS.map(sh => { const s = luigiSess(d, sh.type), kids = S.children.filter(c => sets[sh.k].has(String(c.id))).sort((x, y) => fullName(x).localeCompare(fullName(y)));
       return { name: sh.label, rows: [[sh.label, fmtDate(d)], ['Done by', sessStaff(s) || 'not recorded'], ['Places and facts', s ? s.notes || '' : ''], ['Findings: assessment', s ? s.findings || '' : ''], ['Children', kids.length], ['Boys / girls', kids.filter(c => c.sex !== 'F').length + ' / ' + kids.filter(c => c.sex === 'F').length], [''], ['ID', 'Name', 'Nickname', 'Sex', 'Age', 'Situation', 'From']].concat(kids.map(c => [c.id, fullName(c), c.nickname || '', c.sex, curAge(c), c.streetCat || '', c.compound || ''])) }; }));
   } else if (act === 'xlmonth') {
-    const q = route().q, m = q.get('lm') || thisMonth(), mode = lMode(q.get('lt')), T = L_MODE[mode], { kids, map } = luigiKids(m, mode), n = Number(monthEnd(m).slice(8)), days = [];
+    const q = route().q, m = q.get('lm') || thisMonth(), mode = lMode(lTab(q)), T = L_MODE[mode], { kids, map } = luigiKids(m, mode), n = Number(monthEnd(m).slice(8)), days = [];
     for (let i = 1; i <= n; i++) days.push(m + '-' + String(i).padStart(2, '0'));
     const rows = [['ID', 'Name', 'Nickname', 'Sex', 'Age', 'Situation', 'From'].concat(days.map(d => Number(d.slice(8)))).concat([T.total])];
     for (const c of kids) { const v = days.map(d => (map[c.id] || {})[d] || ''); rows.push([c.id, fullName(c), c.nickname || '', c.sex, curAge(c), c.streetCat || '', c.compound || ''].concat(v).concat([v.filter(x => x).length])); }
@@ -4600,7 +4609,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'knownq') { const box = $('#knownbox'); if (box) box.innerHTML = knownHtml(el.value, el.dataset.ctx || 'luigi'); return; }
-  if (el.id === 'lattsearch') { UI.lattq = el.value; const q = route().q, box = $('#lattBody'); if (box) { const lt = q.get('lt') || 'today'; box.innerHTML = lt === 'sum' ? luigiSummary((q.get('lm') || thisMonth()).slice(0, 4)) : lt === 'today' ? luigiDayList(q.get('ld') || today(), q.get('ls')) : luigiGrid(q.get('lm') || thisMonth(), lt); } return; }
+  if (el.id === 'lattsearch') { UI.lattq = el.value; const q = route().q, box = $('#lattBody'); if (box) { const lt = lTab(q); box.innerHTML = lt === 'sum' ? luigiSummary((q.get('lm') || thisMonth()).slice(0, 4)) : lt === 'today' ? luigiDayList(q.get('ld') || today(), q.get('ls')) : luigiGrid(q.get('lm') || thisMonth(), lt); } return; }
   const f = el.form; const box = $('#dupbox');
   if (box && f && f.dataset.form === 'child' && ['name', 'surname', 'nickname'].includes(el.name)) box.innerHTML = knownHtml([f.elements.name.value, f.elements.surname.value].join(' ').trim() || f.elements.nickname.value, 'form');
 });
