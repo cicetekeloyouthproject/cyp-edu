@@ -260,8 +260,8 @@ details.card.more>summary{cursor:pointer}
   .atttab .att{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;width:100%}
   .atttab .att button{min-height:48px;font-size:13.5px;min-width:0!important;padding:6px 2px}
   .atttab tr.gsep{padding:0;border:0}.atttab tr.gsep td{padding:8px 8px;border-radius:4px;margin-top:6px}
-  #lsheets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  #lsheets .tile{padding:8px 8px}#lsheets .tile>span:nth-child(3),#lsheets .tile .sub{display:none}#lsheets .tile .key{font-size:12px}#lsheets .tile b{font-size:22px}
+  #lsheets,#lmsheets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #lsheets .tile,#lmsheets .tile{padding:8px 8px}#lsheets .tile>span:nth-child(3),#lsheets .tile .sub{display:none}#lsheets .tile .key,#lmsheets .tile .key{font-size:12px}#lsheets .tile b,#lmsheets .tile b{font-size:22px}
   .vtabs a{padding:10px 10px;font-size:14px}
   .cbtn{padding:8px 10px}.cbtn b{font-size:14px}
   .ovgrid{grid-template-columns:1fr!important}
@@ -1836,7 +1836,7 @@ a.cyp-stat:active{background:var(--surface-soft)}
   .lhead > h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lhead{order:9;margin-top:var(--space-3)}
   .card:has(> .lhead){display:flex;flex-direction:column}.card:has(> .lhead) > .lstaff{margin-top:0}
   details.lstaff > summary{flex-wrap:nowrap;align-items:center}details.lstaff > summary .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  details.lstaff > summary .lstchg{flex:none;margin-left:auto}details.lstaff > summary > b,details.lstaff > summary > .sub,details.lstaff > summary > .chip{min-width:0}
+  details.lstaff > summary .lstchg{flex:none;margin-left:auto}details.lstaff > summary > b,details.lstaff > summary > .sub{min-width:0}details.lstaff > summary > .chip{flex:none}details.lstaff > summary:has(> .chip){flex-wrap:wrap}details.lstaff:not([open]) > summary:has(> .chip.c-orange)::before{content:none}
   details.lstaff:not([open]) > summary::before{content:"Staff:";font:var(--type-small-strong) var(--font-text);color:var(--ink-muted);flex:none}
   .filters.fold.lfilt{margin:var(--space-3) 0 var(--space-1)!important}
   .knowncard{padding:0 var(--space-3)}.knowncard > summary{min-height:var(--touch-min);display:flex;align-items:center}.knowncard[open]{padding-bottom:var(--space-3)}
@@ -1844,6 +1844,37 @@ a.cyp-stat:active{background:var(--surface-soft)}
   .atttab.one td:first-child{grid-column:1}.atttab.one td:nth-child(2){grid-column:1;margin-left:46px}
   .main table.atttab.one:not(.mreg):not(.lgrid):not(.rstack) tr:not(.gsep) td{border:0}
   .atttab.one td:last-child{grid-column:2;grid-row:1 / span 2;margin-top:0}.atttab.one .att button{min-height:var(--touch-min);line-height:1.25;white-space:normal}
+}
+/* Luigi on a phone, the month one week at a time (beta 1.41): seven boxes of one size under the seven days, nothing slides sideways.
+   The days stay on top while the names move. A child is the name and the count of the month, then the seven boxes */
+@media (max-width:899.98px){
+  .lmsheets .tile.lsheet > b .lmn{font:inherit;color:inherit}.lmsheets .tile.lsheet > b small{font:var(--type-small) var(--font-text);color:var(--ink-muted)}
+  .lwcard{padding:var(--space-2)}
+  .lwcard > .filters.fold.lfilt{margin:0 0 var(--space-2)!important}
+  .lwhint{margin:0 0 var(--space-1);padding:0 var(--space-1)}.lwhint .lc,.lwend .lc{padding:1px 6px;border-radius:3px}
+  .lwhead,.lwcells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1)}
+  .lwhead{position:sticky;top:calc(var(--bar-height) + 2px);z-index:3;background:var(--surface);padding:var(--space-1) 0;box-shadow:0 1px 0 var(--line)}
+  .lwd{display:grid;justify-items:center;align-content:center;min-height:var(--touch-min);border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface-soft);color:var(--ink);text-decoration:none}
+  .lwd > span{font:var(--type-label-caps) var(--font-display);color:var(--ink-muted)}.lwd > b{font:var(--type-heading-3) var(--font-display)}
+  a.lwd.td{background:var(--blue);border-color:var(--blue);color:var(--on-dark)}a.lwd.td > span{color:var(--on-dark)}
+  span.lwd.fut{background:transparent;border-style:dashed}span.lwd.fut > b{color:var(--ink-muted)}
+  .lwsep{margin:var(--space-2) 0 0;padding:var(--space-1) var(--space-2);background:var(--surface-band);font:var(--type-small-strong) var(--font-text);color:var(--ink)}
+  .lwrow{padding:var(--space-1) 0 var(--space-2);border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 105px}
+  .lwwho{display:flex;align-items:center;gap:var(--space-2);min-height:44px}
+  .lwnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lwnm a{display:inline-block;padding:10px 0}
+  .lwwho .lcat{flex:none}.lwwho .av,.lwwho img{flex:none}
+  .lwtot{margin-left:auto;flex:none;font:var(--type-small) var(--font-text);color:var(--ink-muted);white-space:nowrap}.lwtot b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .lwc{position:relative;min-height:var(--touch-min);padding:0;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);color:var(--ink);font:var(--type-heading-3) var(--font-display);cursor:pointer;touch-action:manipulation}
+  .lwc.td{outline:2px solid var(--blue);outline-offset:-2px}
+  .lwc.fut{background:var(--surface-soft);border-style:dashed;cursor:not-allowed}
+  .lwc.C{background:var(--greensoft);color:var(--green);border-color:var(--green)}.lwc.S{background:var(--orangesoft);color:var(--orange);border-color:var(--orange)}
+  .lwc .gm{font:inherit}
+  .lwfoot .lwcells > span{min-height:32px;display:grid;place-items:center;font:var(--type-small-strong) var(--font-text);font-variant-numeric:tabular-nums}
+  .lwend{display:grid;gap:var(--space-2);justify-items:start;padding:var(--space-3) var(--space-1) var(--space-1)}
+  body.guest .lwc{pointer-events:none}
+}
+@media (max-width:379.98px){
+  .lwhead,.lwcells{gap:2px}
 }
 /* a list on a phone: the search and "Filters" share one row; the label of the search is its placeholder and its name for a screen reader */
 @media (max-width:899.98px){
@@ -2063,7 +2094,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.40';
+const VERSION = 'beta 1.41';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -4397,6 +4428,37 @@ function luigiGrid(m, mode) {
   const foot = `<tr class="lfoot"><th class="lname">Children marked</th>${days.map(d => `<td data-fd="${d}">${kids.filter(c => (map[c.id] || {})[d]).length || ''}</td>`).join('')}<td></td></tr>`;
   return `<div class="tw lwrap"><table class="lgrid" data-mode="${mode}"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
+/* beta 1.41 (the owner, 9/12: "on a phone we must use a phone interface"): on a phone the month is one week at a time. Seven days fit the screen, so nothing slides sideways: a child is a row with the name on top and the seven boxes of the week under it, the days stay on top while the list moves. A week that crosses two months belongs to the month the person came from. A computer keeps the grid of the month */
+function lMonday(d) { return addDays(d, -((new Date(d + 'T00:00:00').getDay() + 6) % 7)); }
+function lWeekMon(q, m) { const w = q.get('lw'), mon = w ? lMonday(w) : '', t = today(); return mon && (mon.slice(0, 7) === m || addDays(mon, 6).slice(0, 7) === m) ? mon : lMonday(m === t.slice(0, 7) ? t : m + '-01'); }
+function lWeekDays(mon) { return [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mon, i)); }
+function lWeekLabel(mon) { const sun = addDays(mon, 6), mn = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short' }); return Number(mon.slice(8)) + (mon.slice(0, 7) !== sun.slice(0, 7) ? ' ' + mn(mon) : '') + ' to ' + Number(sun.slice(8)) + ' ' + mn(sun); }
+function lWeekBar(mon) {
+  const t = today(), prev = addDays(mon, -7), next = addDays(mon, 7), cur = t >= mon && t < next;
+  return `<div class="cyp-pager cyp-pager--day lwbar" role="group" aria-label="Week"><a class="cyp-btn" href="#" data-q="lw=${prev}&lm=${addDays(prev, 6).slice(0, 7)}">${dsIcon('left')}Before</a><span class="cyp-pager__now">${esc(lWeekLabel(mon))}${cur ? '<span class="cyp-tag">This week</span>' : `<span class="cyp-tag cyp-tag--warn">${dsIcon('alert')}Not this week</span>`}</span>${next <= t ? `<a class="cyp-btn" href="#" data-q="lw=${next}&lm=${next.slice(0, 7)}">After${dsIcon('right')}</a>` : `<button class="cyp-btn" disabled>After${dsIcon('right')}</button>`}</div>`;
+}
+function luigiDaysMap(days, mode) {
+  const T = L_MODE[lMode(mode)], map = {};
+  for (const s of S.outreach) { if (!s.date || !days.includes(s.date) || s.type !== T.type) continue; for (const id of s.children || []) (map[id] = map[id] || {})[s.date] = T.mark; }
+  return map;
+}
+function lTotText(n, mode, m) { const w = mode === 'night' ? 'night' : 'day'; return `<b>${n}</b> ${w}${n === 1 ? '' : 's'} in ${new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short' })}`; }
+function luigiWeek(m, mon, mode) {
+  mode = lMode(mode); const T = L_MODE[mode], { kids, map } = luigiKids(m, mode), days = lWeekDays(mon), wk = luigiDaysMap(days, mode), t = today();
+  const others = L_OTHER[mode].map(([k, l, tx]) => ({ map: luigiDaysMap(days, k), l, t: tx }));
+  const oth = (id, d) => { const o = others.filter(x => (x.map[id] || {})[d]); return o.length ? `<span class="cyp-cellnote" aria-label="Also: ${esc(o.map(x => x.t).join(', '))}">${o.map(x => x.l).join(' ')}</span>` : ''; };
+  const D = d => new Date(d + 'T00:00:00'), wd3 = d => D(d).toLocaleDateString('en-GB', { weekday: 'short' }), long = d => D(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const cls = d => `${d === t ? ' td' : ''}${d > t ? ' fut' : ''}${d.slice(0, 7) !== m ? ' om' : ''}`;
+  const head = `<div class="lwhead" role="group" aria-label="Days of the week">${days.map(d => d > t ? `<span class="lwd${cls(d)}"><span>${wd3(d)}</span><b>${Number(d.slice(8))}</b></span>`
+    : `<a href="#" class="lwd${cls(d)}" data-q="lt=today&ld=${d}&ls=${L_SHEET_OF[mode]}" aria-label="${esc(long(d))}. Open the sheet of this day"><span>${wd3(d)}</span><b>${Number(d.slice(8))}</b></a>`).join('')}</div>`;
+  if (!kids.length) return head + '<p class="empty">No child matches.</p>';
+  const nMet = kids.filter(c => map[c.id]).length, sep = (tx, k) => `<p class="lwsep">${tx} · ${k}</p>`;
+  const body = kids.map((c, i) => { const r = wk[c.id] || {};
+    return `${nMet && i === 0 ? sep(T.met, nMet) : ''}${nMet && i === nMet && nMet < kids.length ? sep('Everyone else, A to Z', kids.length - nMet) : ''}<div class="lwrow" data-id="${esc(c.id)}"><div class="lwwho">${avatar(c, 28)}<span class="lwnm"><a href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>${c.nickname ? ` <span class="sub">"${esc(c.nickname)}"</span>` : ''}</span><span class="lcat ${c.streetCat || ''}" title="${esc(STREET_CATS[c.streetCat] || 'Street situation not recorded')}">${esc(c.streetCat || '?')}</span><span class="lwtot" data-t="T">${lTotText(Object.keys(map[c.id] || {}).length, mode, m)}</span></div>
+      <div class="lwcells">${days.map(d => { const v = r[d] || ''; return `<button type="button" class="lwc ${v}${cls(d)}" data-lact="wcell" data-d="${d}" data-v="${v}" aria-pressed="${v ? 'true' : 'false'}" aria-label="${esc(long(d))}, ${esc(T.tap)}">${oth(c.id, d)}<b class="gm">${v}</b></button>`; }).join('')}</div></div>`; }).join('');
+  const foot = `<div class="lwfoot"><p class="lwsep">Children marked each day</p><div class="lwcells">${days.map(d => `<span data-fd="${d}">${kids.filter(c => (wk[c.id] || {})[d]).length || ''}</span>`).join('')}</div></div>`;
+  return `<div class="lweek" data-mode="${mode}" data-m="${m}">${head}${body}${foot}</div>`;
+}
 function luigiSumData(year) {
   const st = {};
   for (const s of S.outreach) { if (!s.date || s.date.slice(0, 4) !== year) continue; const k = s.type === 'Drop-in' ? 'c' : s.type === 'Day outreach' ? 's' : s.type === 'Night outreach' ? 'n' : null; if (!k) continue;
@@ -4462,7 +4524,7 @@ function vLuigiAtt(r) {
   const tabs = `<div class="seg">${[['centre', 'Drop-in centre monthly view', 'Centre: month'], ['day', 'Day outreach monthly view', 'Day: month'], ['night', 'Night outreach monthly view', 'Night: month'], ['today', 'Daily sheet', 'Daily'], ['sum', 'Whole year', 'Year']].map(([k, l, s]) => `<a href="#" data-q="lt=${k}" class="${tab === k ? 'on' : ''}"><span class="dlong">${l}</span><span class="dshort">${s}</span></a>`).join('')}</div>`;
   const search = `<label class="f"><span class="flab">Find a name</span><input class="in" id="lattsearch" placeholder="Name, nickname, ID or place" value="${esc(UI.lattq || '')}"></label>`;
   const catSel = `<label class="f">Street situation<select class="in" data-filter="lcat">${opt([{ v: 'A', l: 'A · sleeps on the street' }, { v: 'B', l: 'B · street connected' }], q.get('lcat'), 'All')}</select></label>`;
-  let body, filters, when;
+  let body, filters, when, week = '';
   if (tab === 'today') {
     const sh = lSheet(q.get('ls')), { sets, any, all } = luigiDayAll(d), only = q.get('lonly') || '';
     const kidsOf = k => all.filter(c => sets[k].has(String(c.id)));
@@ -4482,17 +4544,25 @@ function vLuigiAtt(r) {
   } else {
     const T = L_MODE[lMode(tab)], { kids, map } = luigiKids(m, tab); const seen = kids.filter(c => map[c.id]), ph0 = isPhone();
     when = monthPicker(m, 'lm');
-    /* beta 1.40: on a phone the month grid is the page the team opens, so the search and Filters share a row, the three sheets stay in sight and the list starts higher; what explains the small letters and the export go under the grid */
-    filters = `${ph0 ? `<div class="seg lmsheets" role="group" aria-label="Sheet of the month">${[['centre', 'Drop-in'], ['day', 'Day outreach'], ['night', 'Night outreach']].map(([k, l]) => `<a href="#" data-q="lt=${k}" class="${lMode(tab) === k ? 'on' : ''}"${lMode(tab) === k ? ' aria-current="true"' : ''}>${l}</a>`).join('')}</div>` : ''}<div class="card filters fold${ph0 ? ' frow' : ''}${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr 1fr">${search}${filtBtn()}${catSel}<label class="f">Show<select class="in" data-filter="lseen">${opt([{ v: '1', l: 'Only children marked this month' }], q.get('lseen'), 'All children in town')}</select></label></div>`;
+    if (ph0) {
+      /* a phone: the week, the three sheets as on the daily sheet (the number is the children of the month), then the names. The search and Filters share a row inside the card */
+      const mon = lWeekMon(q, m), sheetOf = { dropin: 'centre', day: 'day', night: 'night' }, mName = new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long' }), mShort = new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short' });
+      const tile = o => { const k = sheetOf[o.k], n = Object.keys(luigiMonthMap(m, k)).length; return `<a href="#" class="tile lsheet${lMode(tab) === k ? ' on' : ''}" data-q="lt=${k}" data-lmc="${k}"${lMode(tab) === k ? ' aria-current="true"' : ''} style="--c:${o.color}"><span class="key"><span class="sw" style="background:${o.color}"></span>${esc(o.label)}</span><b><span class="lmn">${n}</span> <small>in ${esc(mShort)}</small></b></a>`; };
+      week = lWeekBar(mon);
+      filters = `<p class="sec lsheetsl" style="margin:0" id="lsheetsl">Three sheets. Choose the one you did</p><div class="grid g3 lmsheets" id="lmsheets" role="group" aria-labelledby="lsheetsl">${L_SHEETS.map(tile).join('')}</div>`;
+      body = `<div class="card lwcard" style="border-top:4px solid ${lSheet(L_SHEET_OF[lMode(tab)]).color}">
+      <div class="filters fold lfilt frow${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr 1fr;display:grid;gap:10px">${search}${filtBtn()}${catSel}<label class="f">Show<select class="in" data-filter="lseen">${opt([{ v: '1', l: 'Only children marked this month' }], q.get('lseen'), 'All children in town')}</select></label></div>
+      <p class="sub lwhint">Tap a box to mark <b class="lc ${T.mark}">${T.mark}</b>, tap again to clear.</p>
+      <div id="lattBody">${luigiWeek(m, mon, tab)}</div>
+      <div class="lwend"><span class="sub"><b class="lc ${T.mark}">${T.mark}</b> ${T.tap}. Small letters mean another sheet on the same day (c centre, d day outreach, n night outreach). Tap a day on top to open its sheet with staff, notes and findings.</span><button class="btn sm" data-lact="xlmonth">Export ${esc(mName)} in Excel</button></div></div>`;
+    } else {
+    filters = `<div class="card filters fold${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr 1fr">${search}${filtBtn()}${catSel}<label class="f">Show<select class="in" data-filter="lseen">${opt([{ v: '1', l: 'Only children marked this month' }], q.get('lseen'), 'All children in town')}</select></label></div>`;
     const hint1 = `Tap a cell: <b class="lc ${T.mark}" style="padding:1px 6px">${T.mark}</b> ${T.tap}. Tap again to clear. ${seen.length} of ${kids.length} children marked this month (${sexText(seen)}; A ${seen.filter(c => c.streetCat === 'A').length} · B ${seen.filter(c => c.streetCat === 'B').length}).`;
     const hint2 = 'Small letters: on another sheet the same day (c centre, d day outreach, n night outreach). Tap a day to open its sheet: staff, notes, findings.', xl = '<button class="btn sm" data-lact="xlmonth">Export in Excel</button>';
-    body = ph0 ? `<div class="card" style="padding:6px 8px">
-      <p class="sub" style="margin:0;padding:6px 4px">${hint1}</p>
-      <div id="lattBody">${luigiGrid(m, tab)}</div>
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 4px 6px;align-items:center"><span class="sub">${hint2}</span>${xl}</div></div>`
-    : `<div class="card" style="padding:6px 8px">
+    body = `<div class="card" style="padding:6px 8px">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 4px;align-items:center"><span class="sub">${hint1}<br>${hint2}</span>${xl}</div>
       <div id="lattBody">${luigiGrid(m, tab)}</div></div>`;
+    }
   }
   const lead = tab === 'today' ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : tab === 'sum' ? 'Year ' + m.slice(0, 4) : (L_MODE[tab] ? lSheet(tab === 'centre' ? 'dropin' : tab).label + ' · ' : '') + fmtMonth(m);
   /* a phone (beta 1.15): the title, the day, the three sheets, then the names. The other registers, the month views and another day open from "Change" */
@@ -4500,7 +4570,7 @@ function vLuigiAtt(r) {
     <div style="margin-top:10px"><input class="in" id="knownq" data-ctx="luigi" placeholder="Name or nickname" autocomplete="off" aria-label="Name or nickname of the child"><div id="knownbox" style="margin-top:8px"></div></div></details>`;
   if (ph) return `<div class="top attop"><div><h1>Attendance · Luigi</h1>${tab === 'today' ? '' : `<p class="lead">${esc(lead)}</p>`}</div>${attMoreBtn()}</div>
   <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg('Luigi')}<p class="sec" style="margin:0">Month, daily sheet or year</p>${tabs}${when ? `<p class="sec" style="margin:0">${tab === 'today' ? 'Another day' : 'Another month'}</p><div>${when}</div>` : ''}</div></div>
-  ${tab === 'today' ? dayBar(d, 'ld') + filters : filters}${tab === 'sum' ? '' : known}${body}`;
+  ${tab === 'today' ? dayBar(d, 'ld') + filters : week + filters}${tab === 'sum' ? '' : known}${body}`;
   return `<div class="top"><div><h1>Attendance · Luigi</h1>${tab === 'today' ? '' : `<p class="lead">${esc(lead)}</p>`}</div></div>
   ${centreSeg('Luigi')}
   ${tab === 'today' ? dayBar(d, 'ld') + filters : ''}
@@ -4568,6 +4638,16 @@ document.addEventListener('click', e => {
     b.classList.remove('C', 'S'); if (next) b.classList.add(next); b.dataset.v = next; if (gm) gm.textContent = next;
     const tt = $('[data-t=T]', tr); if (tt) tt.textContent = $$('td.lc', tr).filter(x => x.dataset.v).length;
     const f = $(`[data-fd="${d}"]`, table); if (f) f.textContent = $$(`td.lc[data-d="${d}"]`, table).filter(x => x.dataset.v).length || '';
+  } else if (act === 'wcell') {
+    /* a box of the week on a phone: the box, the count of the child, the count of the day and the number on the sheet change in place, the list does not move under the finger */
+    const wk = b.closest('.lweek'), mode = lMode(wk.dataset.mode), T = L_MODE[mode], row = b.closest('.lwrow'), id = row.dataset.id, d = b.dataset.d, m = wk.dataset.m;
+    if (d > today()) { toast('This day is in the future', 'no'); return; }
+    const next = b.dataset.v ? '' : T.mark, gm = $('.gm', b);
+    luigiToggle(id, d, T.type, !!next); save();
+    b.classList.remove('C', 'S'); if (next) b.classList.add(next); b.dataset.v = next; b.setAttribute('aria-pressed', next ? 'true' : 'false'); if (gm) gm.textContent = next;
+    const mm = luigiMonthMap(m, mode), tt = $('[data-t=T]', row); if (tt) tt.innerHTML = lTotText(Object.keys(mm[id] || {}).length, mode, m);
+    const f = $(`[data-fd="${d}"]`, wk); if (f) f.textContent = $$(`.lwc[data-d="${d}"]`, wk).filter(x => x.dataset.v).length || '';
+    const tl = $(`[data-lmc="${mode}"] .lmn`); if (tl) tl.textContent = Object.keys(mm).length;
   } else if (act === 'day') {
     const c = child(b.dataset.id), sh = lSheet(b.dataset.sheet);
     luigiToggle(c.id, b.dataset.d, sh.type, !b.classList.contains('on')); save(); render();
@@ -4609,7 +4689,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'knownq') { const box = $('#knownbox'); if (box) box.innerHTML = knownHtml(el.value, el.dataset.ctx || 'luigi'); return; }
-  if (el.id === 'lattsearch') { UI.lattq = el.value; const q = route().q, box = $('#lattBody'); if (box) { const lt = lTab(q); box.innerHTML = lt === 'sum' ? luigiSummary((q.get('lm') || thisMonth()).slice(0, 4)) : lt === 'today' ? luigiDayList(q.get('ld') || today(), q.get('ls')) : luigiGrid(q.get('lm') || thisMonth(), lt); } return; }
+  if (el.id === 'lattsearch') { UI.lattq = el.value; const q = route().q, box = $('#lattBody'); if (box) { const lt = lTab(q); box.innerHTML = lt === 'sum' ? luigiSummary((q.get('lm') || thisMonth()).slice(0, 4)) : lt === 'today' ? luigiDayList(q.get('ld') || today(), q.get('ls')) : isPhone() ? luigiWeek(q.get('lm') || thisMonth(), lWeekMon(q, q.get('lm') || thisMonth()), lt) : luigiGrid(q.get('lm') || thisMonth(), lt); } return; }
   const f = el.form; const box = $('#dupbox');
   if (box && f && f.dataset.form === 'child' && ['name', 'surname', 'nickname'].includes(el.name)) box.innerHTML = knownHtml([f.elements.name.value, f.elements.surname.value].join(' ').trim() || f.elements.nickname.value, 'form');
 });
