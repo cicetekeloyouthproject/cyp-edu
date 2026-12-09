@@ -2043,6 +2043,12 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
 @media (min-width:900px){.main form.card:has(table),.main form[data-form]:has(table){max-width:none}}
 @media (min-width:900px){#childTable .frow td:nth-child(4) .fsel,#childTable .frow td:nth-child(5) .fsel{min-width:64px;padding-left:2px;padding-right:0}#childTable .frow td:nth-child(9) .fsel{min-width:112px;max-width:none}#childTable td.edu,.ctable td.edu{max-width:190px}.ctable th,.ctable td{padding-left:8px;padding-right:8px}}
 
+/* beta 1.39 (the owner, 9/12, on "See everything"): on a phone the four numbers of the Education office are two by two, and a part folded under its title does not repeat the count of its line */
+@media (max-width:899.98px){
+  .otiles:not(.htiles){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ohfold .pfold > .card > .ohead > .cyp-tag{display:none}
+}
+
 
 </style>
 </head>
@@ -2057,7 +2063,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.38';
+const VERSION = 'beta 1.39';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2116,14 +2122,16 @@ function opt(list, val, blank) { return (blank != null ? `<option value="">${esc
 /* signals without reading (as in CYP EAT): a short vibration for every touch on a phone, two when something is saved,
    one long one when the app refuses (kind 'ok' or 'no'). No sound: registers, counselling and home visits happen with children around,
    and the office reads at a desk. A computer and an iPhone do not vibrate. */
+/* beta 1.39 (the owner, 9/12: "the vibration is really strong"): shorter pulses, a phone motor gives a weaker buzz on a shorter one */
+const VIB = { touch: 8, ok: [40, 60, 40], no: 200 };
 function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; const t = e.target.closest && e.target.closest('button, a, label, summary, select, [data-act], .stile');
-  if (t && !t.disabled && t.getAttribute('aria-disabled') !== 'true') vib(12); }, { passive: true });
+  if (t && !t.disabled && t.getAttribute('aria-disabled') !== 'true') vib(VIB.touch); }, { passive: true });
 /* rows that open a record (lists of children, tables of Home) are reached with the keyboard too: Tab, then Enter (beta 1.12, web interface guidelines) */
 document.addEventListener('keydown', e => { const tr = e.target.closest && e.target.closest('tr[data-href]'); if (tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(tr.dataset.href); } });
 new MutationObserver(() => { for (const tr of document.querySelectorAll('tr[data-href]:not([tabindex])')) { tr.tabIndex = 0; tr.setAttribute('role', 'link'); } }).observe(document.documentElement, { childList: true, subtree: true });
 /* a message after an action. Saved: check, two short vibrations. Refused: alert, one long vibration, and it stays longer. Messages pile up in one place and do not cover each other (beta 1.13) */
-function toast(msg, kind) { if (kind === 'ok') { vib([90, 70, 90]); troubleSaved(); } else if (kind === 'no') { vib(400); troubleNote('no', msg); /* each refusal is counted, without the name of the person (beta 1.38) */ }
+function toast(msg, kind) { if (kind === 'ok') { vib(VIB.ok); troubleSaved(); } else if (kind === 'no') { vib(VIB.no); troubleNote('no', msg); /* each refusal is counted, without the name of the person (beta 1.38) */ }
   let box = document.getElementById('toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; document.body.appendChild(box); }
   const t = document.createElement('div'); t.className = 'toast' + (kind ? ' toast--' + kind : ''); t.setAttribute('role', kind === 'no' ? 'alert' : 'status'); t.setAttribute('aria-live', kind === 'no' ? 'assertive' : 'polite');
   if (kind && typeof dsIcon === 'function') t.innerHTML = dsIcon(kind === 'ok' ? 'check' : 'alert'); t.appendChild(document.createTextNode(msg)); box.appendChild(t);
@@ -2978,11 +2986,11 @@ function vHome(r) {
   ${installCard(true)}
   ${typeof homeTiles === 'function' ? homeTiles() : ''}
   ${taskHome(true)}
-  ${typeof wpHome === 'function' ? wpHome() : ''}
+  ${typeof wpHome === 'function' ? hfold('h-week', wpHome()) : ''}
   ${centreGuide()}
   ${taskHome(false)}
   ${homeBirthdays()}
-  ${homeTodo()}
+  ${hfold('h-todo', homeTodo())}
   ${syncReminder()}
   ${(() => { if (typeof syncOn === 'function' && syncOn()) return ''; const dev = isPhone() ? 'phone' : 'computer', d = S.meta.lastBackup ? daysBetween(S.meta.lastBackup, today()) : null; return (d == null || d > 7) ? `<div class="warn" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span>${d == null ? 'No copy of the records has been saved from this ' + dev + ' yet.' : 'The last copy of the records is ' + d + ' days old.'} If this ${dev} breaks, what was recorded since is lost.</span>${isSite() ? '<button class="btn" data-act="backup">Save a copy now</button>' : '<span>Ask a site admin to save a copy.</span>'}</div>` : ''; })()}
   <details class="more" id="homenum"${numOpen ? ' open' : ''}><summary>The programme in numbers · ${esc(fmtMonth(m))}</summary><div style="margin-top:12px">${numCtl}
@@ -3280,6 +3288,15 @@ function pf(id, title, html, note, first, always) {
 }
 /* beta 1.18 (the owner, 2/12: "group, and open with the arrow, everywhere"): the menus of Admin, Data and More are folds on the computer too */
 function fold(id, title, html, note, first) { return pf(id, title, html, note, first, true); }
+/* beta 1.39 (the owner, 9/12, on "See everything": "a list made well, that reads well, and things open as dropdowns"): on a phone a part of the full Home is one closed line with its title, taken from the part's h2. A title "Your tasks · 3" gives the line "Your tasks" and the note "3". A computer keeps the part whole */
+function hfold(id, html, note, first) {
+  if (!html || !isPhone()) return html || '';
+  const m = html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/); if (!m) return html;
+  const un = x => x.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+  let t = un(m[1]), n = note;
+  if (n == null && t.includes(' · ')) { n = esc(t.split(' · ').slice(1).join(' · ')); t = t.split(' · ')[0]; }
+  return pf(id, t, html, n, first);
+}
 document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.dataset || !d.dataset.pf) return; const page = location.hash.split('?')[0]; if (!UI.pf || UI.pf.page !== page) UI.pf = { page, open: {} }; UI.pf.open[d.dataset.pf] = d.open; }, true);
 function moveLabel(m) {
   if (m.type === 'section') return 'Moved from ' + ((SECTIONS[m.from] || {}).label || m.from) + ' to ' + ((SECTIONS[m.to] || {}).label || m.to);
@@ -8484,28 +8501,27 @@ function vOffice(r) {
   const trow = x => `<li><b>${esc(x.title || x.text || 'Task')}</b><span>${esc(taskWho(x))}</span></li>`;
   const day = x => { const dt = new Date(x.d + 'T12:00:00'); return `<div class="oday${x.d === t ? ' now' : ''}${x.d < t ? ' past' : ''}"><div class="odh"><span class="label-caps">${dt.toLocaleDateString('en-GB', { weekday: 'short' })}</span><b>${dt.getDate()}</b></div>${x.tasks.length ? `<ul>${x.tasks.map(trow).join('')}</ul>` : '<p class="onone">No task due</p>'}</div>`; };
   const qn = UI.oqAll ? queue.length : 8;
+  const regH = `<section class="card ocard"><div class="ohead"><h2>Registers today</h2><a class="btn sm" href="#/attendance">Attendance</a></div>
+      <div class="tw"><table class="cyp-table otab"><thead><tr><th>Register</th><th>Today</th><th class="num">Present</th><th class="num">Marked</th><th>Last day taken</th><th></th></tr></thead><tbody>${regs.map(regRow).join('')}</tbody></table></div></section>`;
+  const qH = `<section class="card ocard"><div class="ohead"><h2>Waiting for a decision</h2><span class="cyp-tag${queue.length ? ' cyp-tag--warn' : ' cyp-tag--ok'}">${queue.length ? queue.length + ' lines' : 'Nothing open'}</span></div>
+      ${queue.length ? `<div class="oqlist">${queue.slice(0, qn).map(qrow).join('')}</div>${queue.length > qn ? `<button class="btn sm" data-oact="qall" style="margin-top:12px">Show all ${queue.length}</button>` : ''}` : '<p class="onone">Nothing is late in any section.</p>'}</section>`;
+  const monH = `<section class="card ocard"><div class="ohead"><h2>${esc(fmtMonth(thisMonth()))} by section</h2><a class="btn sm" href="#/reports">Reports</a></div><div class="omlist">${month.map(mrow).join('')}</div></section>`;
+  const tkH = `<section class="card ocard"><div class="ohead"><h2>Tasks of this week</h2><div class="oacts"><a class="btn sm" href="#/tasks?v=all">All tasks</a><a class="btn sm pri" href="#/tasks/new">Give a task</a></div></div>
+    ${W.late.length ? `<div class="cyp-banner cyp-banner--danger" style="margin-bottom:12px">${officeIcon('late')}${W.late.length} ${W.late.length === 1 ? 'task is' : 'tasks are'} late from before this week: ${esc(W.late.slice(0, 3).map(x => (x.title || 'Task') + ' (' + taskWho(x) + ')').join('; '))}${W.late.length > 3 ? '; and ' + (W.late.length - 3) + ' more' : ''}</div>` : ''}
+    <div class="oweek">${W.days.map(day).join('')}</div>
+    ${W.nodate.length ? `<p class="sub" style="margin:12px 0 0">${W.nodate.length} open ${W.nodate.length === 1 ? 'task has' : 'tasks have'} no date.</p>` : ''}</section>`;
+  const ppH = `<section class="card ocard"><div class="ohead"><h2>People</h2>${canAdminPage() ? '<a class="btn sm" href="#/staff">Admin</a>' : ''}</div>
+    ${people.length ? `<div class="tw"><table class="cyp-table otab"><thead><tr><th>Who</th><th>Area</th><th class="num">Tasks open</th><th class="num">Late</th><th class="num">Done in ${esc(fmtMonth(thisMonth()).split(' ')[0])}</th><th class="num">Visits, sessions and events written in 7 days</th></tr></thead><tbody>${people.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.area)}</td><td class="num" data-l="Tasks open">${p.open}</td><td class="num" data-l="Late">${p.late ? `<span class="cyp-tag cyp-tag--danger">${p.late}</span>` : 0}</td><td class="num" data-l="Done">${p.done}</td><td class="num" data-l="Written in 7 days">${p.rec}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="margin:8px 0 0">The register does not keep who marked, so attendance marks are not counted.</p>` : '<p class="onone">No task given and nothing written in the last 7 days.</p>'}</section>`;
   return `<div class="top otop"><div><p class="sec" style="margin:0 0 4px">${esc(dname)}</p><h1 class="keyh">${USER.admin || isSite() ? secDisc('Education office') + 'Education office' : secDisc('Administration') + 'Overview'}</h1></div><div class="oacts"><a class="btn pri" href="#/tasks/new">Give a task</a><a class="btn" href="#/pending">To do, section by section</a><a class="btn" href="#/story">Interactive report</a><a class="btn" href="#/home?v=centres">Centres and sections</a></div></div>
-  ${typeof wpHome === 'function' ? wpHome() : ''}
+  ${typeof wpHome === 'function' ? hfold('o-plan', wpHome()) : ''}
   <div class="otiles">
     ${tile('Children with an open file', openKids.toLocaleString('en-GB'), 'In Luigi, Minsundu and Nkwazi Centre', '#/children')}
     ${tile('Present today', present.toLocaleString('en-GB'), taken + ' of ' + regs.length + ' registers taken today', '#/attendance')}
     ${tile('Visits to validate', String(wait), wait ? 'Waiting for the Education office' : 'Nothing waiting', '#/visits?vtab=check')}
     ${tile('Tasks open', String(W.open.length), lateTasks ? lateTasks + ' late' : 'None late', '#/tasks?v=all')}
   </div>
-  <div class="ogrid">
-    <section class="card ocard"><div class="ohead"><h2>Registers today</h2><a class="btn sm" href="#/attendance">Attendance</a></div>
-      <div class="tw"><table class="cyp-table otab"><thead><tr><th>Register</th><th>Today</th><th class="num">Present</th><th class="num">Marked</th><th>Last day taken</th><th></th></tr></thead><tbody>${regs.map(regRow).join('')}</tbody></table></div></section>
-    <section class="card ocard"><div class="ohead"><h2>Waiting for a decision</h2><span class="cyp-tag${queue.length ? ' cyp-tag--warn' : ' cyp-tag--ok'}">${queue.length ? queue.length + ' lines' : 'Nothing open'}</span></div>
-      ${queue.length ? `<div class="oqlist">${queue.slice(0, qn).map(qrow).join('')}</div>${queue.length > qn ? `<button class="btn sm" data-oact="qall" style="margin-top:12px">Show all ${queue.length}</button>` : ''}` : '<p class="onone">Nothing is late in any section.</p>'}</section>
-  </div>
-  ${wkOfficeCard()}
-  <section class="card ocard"><div class="ohead"><h2>${esc(fmtMonth(thisMonth()))} by section</h2><a class="btn sm" href="#/reports">Reports</a></div><div class="omlist">${month.map(mrow).join('')}</div></section>
-  <section class="card ocard"><div class="ohead"><h2>Tasks of this week</h2><div class="oacts"><a class="btn sm" href="#/tasks?v=all">All tasks</a><a class="btn sm pri" href="#/tasks/new">Give a task</a></div></div>
-    ${W.late.length ? `<div class="cyp-banner cyp-banner--danger" style="margin-bottom:12px">${officeIcon('late')}${W.late.length} ${W.late.length === 1 ? 'task is' : 'tasks are'} late from before this week: ${esc(W.late.slice(0, 3).map(x => (x.title || 'Task') + ' (' + taskWho(x) + ')').join('; '))}${W.late.length > 3 ? '; and ' + (W.late.length - 3) + ' more' : ''}</div>` : ''}
-    <div class="oweek">${W.days.map(day).join('')}</div>
-    ${W.nodate.length ? `<p class="sub" style="margin:12px 0 0">${W.nodate.length} open ${W.nodate.length === 1 ? 'task has' : 'tasks have'} no date.</p>` : ''}</section>
-  <section class="card ocard"><div class="ohead"><h2>People</h2>${canAdminPage() ? '<a class="btn sm" href="#/staff">Admin</a>' : ''}</div>
-    ${people.length ? `<div class="tw"><table class="cyp-table otab"><thead><tr><th>Who</th><th>Area</th><th class="num">Tasks open</th><th class="num">Late</th><th class="num">Done in ${esc(fmtMonth(thisMonth()).split(' ')[0])}</th><th class="num">Visits, sessions and events written in 7 days</th></tr></thead><tbody>${people.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.area)}</td><td class="num" data-l="Tasks open">${p.open}</td><td class="num" data-l="Late">${p.late ? `<span class="cyp-tag cyp-tag--danger">${p.late}</span>` : 0}</td><td class="num" data-l="Done">${p.done}</td><td class="num" data-l="Written in 7 days">${p.rec}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="margin:8px 0 0">The register does not keep who marked, so attendance marks are not counted.</p>` : '<p class="onone">No task given and nothing written in the last 7 days.</p>'}</section>`;
+  ${isPhone() ? `<div class="dtlist ohfold">${hfold('o-reg', regH, taken + ' of ' + regs.length + ' taken')}${hfold('o-queue', qH, queue.length ? `<span class="cyp-tag cyp-tag--warn">${queue.length} lines</span>` : 'Nothing open')}${hfold('o-week', wkOfficeCard())}${hfold('o-month', monH, '')}${hfold('o-tasks', tkH, W.open.length + ' open' + (lateTasks ? ` <span class="cyp-tag cyp-tag--danger">${lateTasks} late</span>` : ''))}${hfold('o-people', ppH, String(people.length))}</div>`
+  : `<div class="ogrid">${regH}${qH}</div>${wkOfficeCard()}${monH}${tkH}${ppH}`}`;
 }
 /* Home of the educators: three numbers first (StatTile of the system) */
 function homeTiles() {
@@ -9240,7 +9256,7 @@ FORMS.pinlogin = function (o) {
   if (pinLock()) return render();
   const s = S.staff.find(x => x.id === UI.pinFor); if (!s) { UI.pinFor = null; return render(); }
   if (String(o.pin).trim() !== pinValue()) {
-    UI.pinTries = (UI.pinTries || 0) + 1; UI.pinErr = 'Wrong PIN.'; vib(400);
+    UI.pinTries = (UI.pinTries || 0) + 1; UI.pinErr = 'Wrong PIN.'; vib(VIB.no);
     if (UI.pinTries >= 5) { UI.pinTries = 0; UI.pinErr = ''; try { sessionStorage.setItem('cyp-lock', String(Date.now() + 60000)); } catch (e) {} }
     render(); const pi = $('#pinin'); if (pi && !pi.disabled) pi.focus(); return;
   }
