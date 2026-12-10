@@ -2080,6 +2080,23 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
   .ohfold .pfold > .card > .ohead > .cyp-tag{display:none}
 }
 
+/* beta 1.42: the daily sheet of Luigi. The count stays on top while the list scrolls; a marked row keeps its place, takes the colour of the sheet and a full button with a check; Finish sits at the bottom */
+.lcount{position:sticky;top:calc(var(--bar-height) + 2px);z-index:3;background:var(--surface);margin:var(--space-2) 0 0;padding:var(--space-2) 0;box-shadow:0 1px 0 var(--line);min-height:calc(var(--touch-min) + var(--space-4));flex-wrap:nowrap}.lcount > span{min-width:0}.lcount .btn{flex:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcount .lcn{font:var(--type-heading-3) var(--font-display);color:var(--ink)}
+.lcount .lfinok{display:inline-flex;align-items:center;gap:var(--space-1);color:var(--ok)}.lcount .lfinok .cyp-icon{width:18px;height:18px}
+.lday tr.lon{background:color-mix(in srgb,var(--lc) 14%,var(--surface))}
+.lday .att button.on{color:var(--surface);border-color:transparent}
+.lday .att button.on.P{background:var(--ok)}.lday .att button.on.H{background:var(--ink)}.lday .att button.on.A{background:var(--danger)}
+.lday .att button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1)}.lday .att button .cyp-icon{width:18px;height:18px;flex:none}
+@media (prefers-reduced-motion:no-preference){.lday tr.lon .att button.on{animation:lpop var(--motion-sheet) var(--ease-enter)}}
+@keyframes lpop{from{opacity:.4}to{opacity:1}}
+.lfin{display:flex;justify-content:flex-start;padding:var(--space-3) 0 0}
+@media (max-width:899.98px){
+  .lfin{position:sticky;bottom:calc(var(--bar-height) + env(safe-area-inset-bottom));z-index:3;background:var(--surface);box-shadow:0 0 0 var(--space-2) var(--surface);padding:var(--space-2) 0}
+  .lfin .btn{flex:1 1 auto;max-width:calc(100% - (var(--space-12) * 2 + var(--space-8)))}
+}
+body.guest .lcount button,body.guest .lfin button{pointer-events:none}
+
 
 </style>
 </head>
@@ -2094,7 +2111,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.41';
+const VERSION = 'beta 1.42';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -4510,15 +4527,34 @@ function luigiDayList(d, k) {
   const on = c => sets[sh.k].has(String(c.id));
   const kids = all.filter(c => (!cat || c.streetCat === cat) && (!term || wordsIn([c.id, c.name, c.surname, c.nickname, c.compound].join(' '), term))
     && (!only || (only === 'on') === on(c))).sort((x, y) => (on(y) - on(x)) || fullName(x).localeCompare(fullName(y)));
-  const nOn = kids.filter(on).length, sep = (t, n) => `<tr class="gsep"><td colspan="3">${t} · ${n}</td></tr>`;
+  const nOn = kids.filter(on).length, sep = t => `<tr class="gsep"><td colspan="3">${t}</td></tr>`;
   if (!kids.length) return '<p class="empty">No child matches. A new face? Use the box above.</p>';
-  const also = c => L_SHEETS.filter(o => o.k !== sh.k && sets[o.k].has(String(c.id))).map(o => `<span class="chip">${esc(o.mark.toLowerCase())}</span>`).join(' ');
-  return `<div class="tw"><table class="atttab one"><thead><tr><th>Name</th><th>Also on this day</th><th>${esc(sh.label)}</th></tr></thead><tbody>${kids.map((c, i) =>
-    `${nOn && i === 0 ? sep(esc(sh.mark), nOn) : ''}${nOn && i === nOn && nOn < kids.length ? sep('Everyone else, A to Z', kids.length - nOn) : ''}<tr><td><div style="display:flex;gap:10px;align-items:center">${avatar(c, 36)}<div>${childLink(c)} <span class="lcat ${c.streetCat || ''}" title="${esc(STREET_CATS[c.streetCat] || '')}">${esc(c.streetCat || '?')}</span><div class="sub">${curAge(c) !== '' ? curAge(c) + ' years · ' : ''}${esc(c.compound || '')}${c.section !== 'Luigi' ? ' · file in ' + esc(SECTIONS[c.section].label) : ''}</div></div></div></td>
-      <td>${also(c)}</td><td><div class="att"><button class="${sh.cls}${on(c) ? ' on' : ''}" data-lact="day" data-id="${esc(c.id)}" data-d="${d}" data-sheet="${sh.k}" style="min-width:150px">${on(c) ? '✓ ' : ''}${esc(sh.mark)}</button></div></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tw"><table class="atttab one lday" style="--lc:${sh.color}"><thead><tr><th>Name</th><th>Also on this day</th><th>${esc(sh.label)}</th></tr></thead><tbody>${kids.map((c, i) =>
+    `${nOn && i === 0 ? sep(esc(sh.mark)) : ''}${nOn && i === nOn && nOn < kids.length ? sep('Everyone else, A to Z') : ''}${luigiDayRow(c, d, sh, sets)}`).join('')}</tbody></table></div>`;
 }
-/* beta 1.40 (the owner, 9/12: the Luigi team wants to do the drop-in and outreach records in the monthly view): the attendance of Luigi opens on the month grid of the drop-in centre, the day sheet (staff, places, findings) opens from a day of the grid or from its tab. An address with a day or a sheet still opens that day */
-function lTab(q) { return q.get('lt') || (q.get('ld') || q.get('ls') ? 'today' : 'centre'); }
+/* one row of the daily sheet. beta 1.42 (the owner, 10/12: "when I tap, it stays there, it does not leave the list"): a tap draws this row again in place, the list does not move */
+function luigiDayRow(c, d, sh, sets) {
+  const on = sets[sh.k].has(String(c.id)), also = L_SHEETS.filter(o => o.k !== sh.k && sets[o.k].has(String(c.id))).map(o => `<span class="chip">${esc(o.mark.toLowerCase())}</span>`).join(' ');
+  return `<tr data-id="${esc(c.id)}"${on ? ' class="lon"' : ''}><td><div style="display:flex;gap:10px;align-items:center">${avatar(c, 36)}<div>${childLink(c)} <span class="lcat ${c.streetCat || ''}" title="${esc(STREET_CATS[c.streetCat] || '')}">${esc(c.streetCat || '?')}</span><div class="sub">${curAge(c) !== '' ? curAge(c) + ' years · ' : ''}${esc(c.compound || '')}${c.section !== 'Luigi' ? ' · file in ' + esc(SECTIONS[c.section].label) : ''}</div></div></div></td>
+      <td>${also}</td><td><div class="att"><button class="${sh.cls}${on ? ' on' : ''}" data-lact="day" data-id="${esc(c.id)}" data-d="${d}" data-sheet="${sh.k}" aria-pressed="${on}" style="min-width:150px">${on ? dsIcon('check') : ''}${esc(sh.mark)}</button></div></td></tr>`;
+}
+/* the count of the sheet, on top of the list and in sight while the list scrolls; Undo takes back the last tap */
+function luigiDayCount(d, sh) {
+  const { sets } = luigiDayAll(d), ids = sets[sh.k], kids = S.children.filter(c => ids.has(String(c.id))), lm = UI.lLast && UI.lLast.d === d && UI.lLast.k === sh.k ? UI.lLast : null, lc = lm ? child(lm.id) : null;
+  const fin = UI.lDone && UI.lDone.d === d && UI.lDone.k === sh.k;
+  return `<span>${fin ? `<b class="lfinok">${dsIcon('check')}Finished</b> · ` : ''}<b class="lcn">${ids.size}</b> ${esc(sh.mark.toLowerCase())}${ids.size ? ' <span class="sub">' + sexText(kids) + '</span>' : ''}</span>${lc ? `<button class="btn sm" data-lact="lundo">Undo: ${esc(lc.name || fullName(lc))}</button>` : ''}`;
+}
+/* after a tap: the row, the count, the number on the sheet and the line under the list change in place */
+function luigiDayDraw(id, d, sh) {
+  const tr = $(`#lattBody tr[data-id="${CSS.escape(String(id))}"]`), c = child(id), cnt = $('#lcount'); if (!tr || !c || !cnt) return false;
+  const { sets, any, all } = luigiDayAll(d); tr.outerHTML = luigiDayRow(c, d, sh, sets); cnt.innerHTML = luigiDayCount(d, sh);
+  for (const o of L_SHEETS) { const b = $(`#lsheets [data-lk="${o.k}"] b`); if (b) b.textContent = sets[o.k].size; }
+  const nm = $('#lnotmet'); if (nm) nm.textContent = all.filter(x => x.section === 'Luigi' && !any(x.id)).length;
+  if (typeof syncBadge === 'function') syncBadge(); return true;
+}
+/* beta 1.40 (the owner, 9/12: the Luigi team wants to do the drop-in and outreach records in the monthly view): the attendance of Luigi opens on the month grid of the drop-in centre, the day sheet (staff, places, findings) opens from a day of the grid or from its tab. An address with a day or a sheet still opens that day.
+   beta 1.42 (the owner, 10/12, at the training: "the grid is confusing on the phone"): on a phone it opens on the daily sheet; the week stays one tap away under Change */
+function lTab(q) { return q.get('lt') || (q.get('ld') || q.get('ls') || isPhone() ? 'today' : 'centre'); }
 function vLuigiAtt(r) {
   const q = r.q, m = q.get('lm') || thisMonth(), tab = lTab(q), d = q.get('ld') || today();
   const tabs = `<div class="seg">${[['centre', 'Drop-in centre monthly view', 'Centre: month'], ['day', 'Day outreach monthly view', 'Day: month'], ['night', 'Night outreach monthly view', 'Night: month'], ['today', 'Daily sheet', 'Daily'], ['sum', 'Whole year', 'Year']].map(([k, l, s]) => `<a href="#" data-q="lt=${k}" class="${tab === k ? 'on' : ''}"><span class="dlong">${l}</span><span class="dshort">${s}</span></a>`).join('')}</div>`;
@@ -4528,7 +4564,7 @@ function vLuigiAtt(r) {
   if (tab === 'today') {
     const sh = lSheet(q.get('ls')), { sets, any, all } = luigiDayAll(d), only = q.get('lonly') || '';
     const kidsOf = k => all.filter(c => sets[k].has(String(c.id)));
-    const tile = o => { const l = kidsOf(o.k), st = sessStaff(luigiSess(d, o.type)); return `<a href="#" class="tile lsheet${sh.k === o.k ? ' on' : ''}" data-q="ls=${o.k}&lonly=" style="--c:${o.color}"><span class="key"><span class="sw" style="background:${o.color}"></span>${esc(o.label)}</span><b>${l.length}</b><span>${sexText(l)}</span><span class="sub">${st ? 'By ' + esc(st) : 'Staff not recorded'}</span></a>`; };
+    const tile = o => { const l = kidsOf(o.k), st = sessStaff(luigiSess(d, o.type)); return `<a href="#" class="tile lsheet${sh.k === o.k ? ' on' : ''}" data-q="ls=${o.k}&lonly=" data-lk="${o.k}" style="--c:${o.color}"><span class="key"><span class="sw" style="background:${o.color}"></span>${esc(o.label)}</span><b>${l.length}</b><span>${sexText(l)}</span><span class="sub">${st ? 'By ' + esc(st) : 'Staff not recorded'}</span></a>`; };
     const notMet = all.filter(c => c.section === 'Luigi' && !any(c.id)).length;
     when = `<input class="in" type="date" value="${d}" max="${today()}" data-filter="ld" style="width:auto" aria-label="Another day">`;
     filters = `<p class="sec lsheetsl" style="margin:0" id="lsheetsl">Three sheets for the day. Choose the one you did</p><div class="grid g3" id="lsheets" role="group" aria-labelledby="lsheetsl">${L_SHEETS.map(tile).join('')}</div>`;
@@ -4536,8 +4572,10 @@ function vLuigiAtt(r) {
       <div class="lhead" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><h2>${esc(sh.label)} · ${esc(fmtDate(d))}</h2><button class="btn sm" data-lact="xlday" data-d="${d}">Export in Excel</button></div>
       ${luigiStaffHtml(d, sh)}
       <div class="filters fold lfilt frow${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr 1fr;margin:12px 0 6px;display:grid;gap:10px">${search}${filtBtn()}${catSel}<label class="f">Show<select class="in" data-filter="lonly">${opt([{ v: 'on', l: 'Only: ' + sh.mark.toLowerCase() }, { v: 'off', l: 'Only children not marked' }], only, 'Everyone')}</select></label></div>
-      <div id="lattBody">${luigiDayList(d, sh.k)}</div></div>
-      <p class="sub" style="margin:0">Tap to mark. Tap again to clear. ${notMet} children in town are on none of the three sheets for this day.</p>`;
+      <div class="qcount lcount" id="lcount" role="status" aria-live="polite">${luigiDayCount(d, sh)}</div>
+      <div id="lattBody">${luigiDayList(d, sh.k)}</div>
+      <div class="lfin">${UI.lDone && UI.lDone.d === d && UI.lDone.k === sh.k ? `<a class="btn pri" href="#/home">Back to Today</a>` : `<button type="button" class="btn pri" data-lact="lfinish" data-d="${d}" data-sheet="${sh.k}">Finish the sheet</button>`}</div></div>
+      <p class="sub" style="margin:0">Tap to mark. Tap again to clear. <span id="lnotmet">${notMet}</span> children in town are on none of the three sheets for this day.</p>`;
   } else if (tab === 'sum') {
     when = monthPicker(m, 'lm'); filters = `<div class="card filters" style="grid-template-columns:1fr">${search}</div>`;
     body = `<div id="lattBody">${luigiSummary(m.slice(0, 4))}</div>`;
@@ -4649,8 +4687,19 @@ document.addEventListener('click', e => {
     const f = $(`[data-fd="${d}"]`, wk); if (f) f.textContent = $$(`.lwc[data-d="${d}"]`, wk).filter(x => x.dataset.v).length || '';
     const tl = $(`[data-lmc="${mode}"] .lmn`); if (tl) tl.textContent = Object.keys(mm).length;
   } else if (act === 'day') {
-    const c = child(b.dataset.id), sh = lSheet(b.dataset.sheet);
-    luigiToggle(c.id, b.dataset.d, sh.type, !b.classList.contains('on')); save(); render();
+    const c = child(b.dataset.id), sh = lSheet(b.dataset.sheet), d = b.dataset.d, on = !b.classList.contains('on');
+    luigiToggle(c.id, d, sh.type, on); save(); UI.lLast = { d, k: sh.k, id: String(c.id), on };
+    if (on) vib(VIB.ok);
+    if (!luigiDayDraw(c.id, d, sh)) render();
+  } else if (act === 'lfinish') {
+    /* beta 1.42 (the owner, 10/12: "a button to finish when you record attendance, always editable"): it says the count and keeps every mark open to change; nothing is locked or sent apart */
+    const d = b.dataset.d, sh = lSheet(b.dataset.sheet), n = luigiDayAll(d).sets[sh.k].size;
+    UI.lDone = { d, k: sh.k }; UI.lLast = null; render(); window.scrollTo(0, 0);
+    toast(sh.label + ' finished: ' + n + ' ' + sh.mark.toLowerCase(), 'ok');
+  } else if (act === 'lundo') {
+    const m = UI.lLast; if (!m) return; const sh = lSheet(m.k);
+    luigiToggle(m.id, m.d, sh.type, !m.on); save(); UI.lLast = null;
+    if (!luigiDayDraw(m.id, m.d, sh)) render();
   } else if (act === 'mark') {
     const c = child(b.dataset.id); if (!c) return;
     const sh = lSheet(b.dataset.sheet), dd = route().q.get('ld') || today();
