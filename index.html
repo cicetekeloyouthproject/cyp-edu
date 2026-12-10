@@ -2097,6 +2097,13 @@ input[type=date].in,input[type=time].in,input[type=month].in{min-width:0;max-wid
 }
 body.guest .lcount button,body.guest .lfin button{pointer-events:none}
 
+/* beta 1.43: a child with a similar name is one button; tapped, the file opens over the page */
+.it .kpeek{display:flex;align-items:center;gap:var(--space-3);flex:1 1 auto;min-width:0;min-height:var(--touch-min);padding:var(--space-2) 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.it .kpeek .w{display:flex;flex-direction:column}.it .kpeek .w > b{color:var(--blue)}.it .kpeek > .cyp-icon{flex:none;width:20px;height:20px;color:var(--ink-muted)}
+.kpeekbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-3);align-items:start}
+.kpeekbox dl{margin:0;display:grid;gap:var(--space-1)}.kpeekbox dl > div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:var(--space-2)}
+.kpeekbox dt{color:var(--ink-muted);font:var(--type-small) var(--font-text)}.kpeekbox dd{margin:0;font:var(--type-small-strong) var(--font-text);overflow-wrap:anywhere}
+
 
 </style>
 </head>
@@ -2111,7 +2118,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.42';
+const VERSION = 'beta 1.43';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2157,7 +2164,18 @@ function monthEnd(m) { const [y, mo] = m.split('-').map(Number); return iso(new 
 function addMonths(m, n) { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 1); return iso(d).slice(0, 7); }
 function inRange(d, a, b) { return !!d && d >= a && d <= b; }
 /* beta 1.32 (comment of 8/12: "john si" did not find Sinkala John): a search finds a name when each word typed is in it, in any order */
-function wordsIn(hay, term) { const h = String(hay || '').toLowerCase(), ok = String(term || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => h.includes(w)); if (term) troubleWord(term, ok); /* a name that no list finds is counted (beta 1.38) */ return ok; }
+function wordsIn(hay, term) { const ok = wordsHit(hay, term) > 0; if (term) troubleWord(term, ok); /* a name that no list finds is counted (beta 1.38) */ return ok; }
+/* beta 1.42 (the owner, 10/12: "when you search for children, also connect similar names"): 2 when every word typed is in the text, 1 when a word
+   of letters only, 4 letters or more, is only near a whole word of the text, 0 otherwise. Near: the same once r and l, ch and c, ph and f, e and i,
+   o and u and double letters are taken as the same; or, from 6 letters, the same first letter and one letter changed, added or left out (two from 9).
+   Numbers such as IDs are never near. The lists that sort put the exact ones first */
+function soundKey(s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, '').replace(/ph/g, 'f').replace(/ch/g, 'c').replace(/r/g, 'l').replace(/e/g, 'i').replace(/o/g, 'u').replace(/(.)\1+/g, '$1'); }
+function levN(a, b, k) { if (Math.abs(a.length - b.length) > k) return false; let p = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; let lo = i; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); lo = Math.min(lo, c[j]); } if (lo > k) return false; p = c; } return p[b.length] <= k; }
+function wordNear(words, w) { const t = soundKey(w); if (t.length < 4) return false; const k = t.length >= 9 ? 2 : 1;
+  return words.some(x => { const y = soundKey(x); return y === t || (t.length >= 6 && y[0] === t[0] && levN(y, t, k)); }); }
+function wordsHit(hay, term) { const h = String(hay || '').toLowerCase(), ws = String(term || '').toLowerCase().split(/\s+/).filter(Boolean); if (ws.every(w => h.includes(w))) return 2;
+  const words = h.split(/[^a-z]+/).filter(Boolean); return ws.every(w => h.includes(w) || (/^[a-z'-]+$/.test(w) && wordNear(words, w))) ? 1 : 0; }
 function fmtDate(s) { if (!s) return ''; const d = new Date(s + 'T00:00:00'); if (isNaN(d)) return s; return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
 function fmtMonth(m) { const d = new Date(m + '-01T00:00:00'); return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
 function quarterOf(m) { const [y, mo] = m.split('-').map(Number); const q = Math.floor((mo - 1) / 3); return { label: 'Q' + (q + 1) + ' ' + y, start: y + '-' + String(q * 3 + 1).padStart(2, '0') + '-01', end: monthEnd(y + '-' + String(q * 3 + 3).padStart(2, '0')) }; }
@@ -3102,7 +3120,7 @@ function filteredChildren(q) {
     if (hv) { const l = visitInfo(c).last || ''; if (hv === 'none' ? l : hv === 'new' ? l < m3 : !l || l >= m3) return false; }
     if (term) { const hay = [c.id, c.name, c.surname, c.nickname, c.compound].join(' ').toLowerCase(); if (!wordsIn(hay, term)) return false; }
     return true;
-  }).sort(childSorter(cs));
+  }).sort(term ? (x, y) => wordsHit([y.id, y.name, y.surname, y.nickname, y.compound].join(' '), term) - wordsHit([x.id, x.name, x.surname, x.nickname, x.compound].join(' '), term) || childSorter(cs)(x, y) : childSorter(cs));
 }
 /* Children list: the columns sort and filter like a sheet */
 const AGE_BANDS = [['u10', 'Under 10', 0, 9], ['10', '10 to 13', 10, 13], ['14', '14 to 17', 14, 17], ['18', '18 and over', 18, 200], ['none', 'Age not written']];
@@ -4630,7 +4648,7 @@ function knownMatches(text, skipId) {
     if (skipId && String(c.id) === String(skipId)) continue;
     const words = [c.name, c.surname, c.nickname].join(' ').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean);
     let score = 0, ok = true;
-    for (const t of toks) { if (words.some(w => w === t)) score += 3; else if (words.some(w => w.startsWith(t))) score += 2; else if (t.length >= 4 && words.some(w => lev1(w, t) || (w.length > 4 && lev1(w.slice(0, t.length), t)))) score += 1; else { ok = false; break; } }
+    for (const t of toks) { if (words.some(w => w === t)) score += 3; else if (words.some(w => w.startsWith(t))) score += 2; else if (t.length >= 4 && words.some(w => soundKey(w) === soundKey(t))) score += 1; else if (t.length >= 4 && words.some(w => lev1(w, t) || (w.length > 4 && lev1(w.slice(0, t.length), t)))) score += 1; else { ok = false; break; } }
     if (ok) out.push({ c, score });
   }
   return out.sort((x, y) => y.score - x.score || fullName(x.c).localeCompare(fullName(y.c))).slice(0, 8).map(x => x.c);
@@ -4655,11 +4673,12 @@ function knownHtml(text, ctx, skipId) {
   if (list == null) return '';
   const rq = route().q, tab = lTab(rq), shs = tab === 'today' ? [lSheet(rq.get('ls'))] : tab === 'night' ? [lSheet('night')] : tab === 'day' ? [lSheet('day')] : tab === 'centre' ? [lSheet('dropin')] : [lSheet('dropin'), lSheet('day')];
   if (!list.length) return ctx === 'form' ? '' : `<div class="note">Nobody with this name in the records of any centre. <button class="btn sm" data-lact="newchild" data-name="${esc(text)}">Add as a new Luigi child</button></div>`;
-  return `<div class="${ctx === 'form' ? 'warn' : ''}" style="display:flex;flex-direction:column;gap:2px">${ctx === 'form' ? '<b>Already in the records? Check before saving a second file for the same child.</b>' : ''}
+  return `<div class="${ctx === 'form' ? 'warn' : ''}" style="display:flex;flex-direction:column;gap:2px">${ctx === 'form' ? '<b>Children with a similar name are already in the records.</b><span>Tap a name to see the file. The form stays as you wrote it.</span>' : ''}
   ${list.map(c => { const p = pendingOf(c), lm = lastMet(c);
-    return `<div class="it">${avatar(c, 40)}<div class="w"><b><a href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>${c.nickname ? ` <span class="sub">"${esc(c.nickname)}"</span>` : ''}</b>
+    /* beta 1.43 (the owner, 10/12: "let them tap on the phone to look themselves, when they add a child"): the whole name is a button that opens the file over the page */
+    return `<div class="it"><button type="button" class="kpeek" data-lact="kpeek" data-id="${esc(c.id)}">${avatar(c, 40)}<span class="w"><b>${esc(fullName(c))}${c.nickname ? ` <span class="sub">"${esc(c.nickname)}"</span>` : ''}</b>
       <span>ID ${esc(c.id)} · ${esc(SECTIONS[c.section] ? SECTIONS[c.section].label : c.section)} · ${esc(STATUS_LABEL[c.status] || c.status)}${curAge(c) !== '' ? ' · ' + curAge(c) + ' years' : ''}${c.sex ? ' · ' + c.sex : ''}${c.compound ? ' · from ' + esc(c.compound) : ''}${c.streetCat ? ' · ' + c.streetCat : ''}${lm ? ' · last met ' + esc(lm) : ''}</span>
-      ${p.length ? `<span style="color:var(--orange)">${p.map(esc).join(' · ')}</span>` : ''}</div>
+      ${p.length ? `<span style="color:var(--orange)">${p.map(esc).join(' · ')}</span>` : ''}</span>${dsIcon('go')}</button>
       ${ctx === 'luigi' ? `<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${shs.map(o => `<button class="btn sm" data-lact="mark" data-id="${esc(c.id)}" data-sheet="${o.k}">Mark: ${esc(o.mark.toLowerCase())}</button>`).join('')}</div>` : ''}</div>`; }).join('')}
   ${ctx === 'form' ? '' : `<div class="sub" style="padding-top:6px">Not one of these? <button class="btn sm" data-lact="newchild" data-name="${esc(text)}">Add as a new Luigi child</button></div>`}</div>`;
 }
@@ -4707,6 +4726,10 @@ document.addEventListener('click', e => {
     /* beta 1.29: the question opens inside the app, with buttons that say what they do, in place of the question of the browser */
     if (c.section !== 'Luigi') return askBox({ title: 'Mark ' + fullName(c) + '?', body: fullName(c) + ' is in the records of ' + SECTIONS[c.section].label + '. The file stays there.', ok: sh.mark, okCls: 'pri', keep: 'Back' }).then(v => { if (v != null) go(); });
     go();
+  } else if (act === 'kpeek') {
+    const c = child(b.dataset.id); if (!c) return; const lm = lastMet(c), row = (k, v) => v || v === 0 ? `<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>` : '';
+    const html = `<div class="kpeekbox">${avatar(c, 72)}<dl>${row('ID', c.id)}${row('Nickname', c.nickname)}${row('Sex', c.sex)}${row('Age', curAge(c) !== '' ? curAge(c) + ' years' : '')}${row('Born', c.dob ? fmtDate(c.dob) : '')}${row('Centre or section', SECTIONS[c.section] ? SECTIONS[c.section].label : c.section)}${row('Status', STATUS_LABEL[c.status] || c.status)}${row('From', c.compound)}${row('Mother', c.mother)}${row('Father', c.father)}${row('Guardian', c.guardianName)}${row('School', c.schoolName)}${row('Last met', lm)}</dl></div>`;
+    askBox({ title: fullName(c), html, ok: 'Open this file', okCls: 'pri', keep: 'Not this child' }).then(v => { if (v != null) go('#/child/' + c.id); });
   } else if (act === 'newchild') {
     const p = String(b.dataset.name || '').trim().split(/\s+/);
     UI.prefill = { name: titleCase(p[0] || ''), surname: titleCase(p.slice(1).join(' ')), section: 'Luigi', residence: 'Non-resident', streetCat: 'A' }; go('#/child/new');
@@ -7052,7 +7075,7 @@ function askBox(o) {
   return new Promise(res => {
     const old = document.getElementById('dlg'); if (old) old.remove();
     const d = document.createElement('div'); d.id = 'dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'dlgt');
-    d.innerHTML = `<div class="dlgin"><h2 id="dlgt">${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body).replace(/\n/g, '<br>')}</p>` : ''}${o.why ? '<label class="f">' + esc(o.whyLabel || 'Why') + '<textarea class="in" rows="2"></textarea></label>' : ''}<div class="dlgb"><button type="button" class="btn keep">${esc(o.keep || 'No')}</button><button type="button" class="btn ${o.okCls || 'danger'} ok">${esc(o.ok || 'Yes')}</button></div></div>`;
+    d.innerHTML = `<div class="dlgin"><h2 id="dlgt">${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body).replace(/\n/g, '<br>')}</p>` : ''}${o.html || ''}${o.why ? '<label class="f">' + esc(o.whyLabel || 'Why') + '<textarea class="in" rows="2"></textarea></label>' : ''}<div class="dlgb"><button type="button" class="btn keep">${esc(o.keep || 'No')}</button><button type="button" class="btn ${o.okCls || 'danger'} ok">${esc(o.ok || 'Yes')}</button></div></div>`;
     const back = document.activeElement, ta = () => d.querySelector('textarea');
     const end = v => { d.remove(); document.removeEventListener('keydown', key, true); if (back && back.focus && back.isConnected) back.focus(); res(v); };
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); end(null); } else if (e.key === 'Tab') { const f = [...d.querySelectorAll('textarea, button')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
