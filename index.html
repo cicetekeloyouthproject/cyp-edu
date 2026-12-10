@@ -2140,7 +2140,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.45';
+const VERSION = 'beta 1.47';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -4212,8 +4212,8 @@ function exportTable(k) {
   linkFromHash();
   const saved = await loadState();
   S = saved ? Object.assign(blankState(), saved) : (IS_DEMO ? Object.assign(blankState(), demoState()) : blankState());
-  const ms = mergeStaff(), su = mergeSup(); snapChildren();
-  if (ms || su || !saved) rawSave();
+  const ms = mergeStaff(), su = mergeSup(), hd = mergeHead(); snapChildren();
+  if (ms || su || hd || !saved) rawSave();
   const uidSaved = lsGet(USER_KEY);
   USER = S.staff.find(s => s.id === uidSaved && s.active) || null;
   if (USER && needPin() && !pinOk()) USER = null;
@@ -5095,8 +5095,8 @@ window.addEventListener('hashchange', goTarget);
 const ACCESS_FLAGS = ['Site', 'Admin', 'Mgmt', 'Cases'];
 /* two more accesses, given by the Education office (the owner, 30/11): the centre supervisor and the co-centre supervisor of a centre. Today they open the same things:
    the weekly plan of their centres, joining two files of one child, the protection notes of the children of their centre */
-const SUP_FLAGS = ['Sup', 'CoSup'];
-const STAFF_FLAGS = [['Site', 'Site admin (changes the app)'], ['Admin', 'Education office (validates)'], ['Mgmt', 'Administration (overview)'], ['Cases', 'Reads case studies'], ['Sup', 'Centre supervisor'], ['CoSup', 'Co-centre supervisor'], ['Minsundu', 'Minsundu'], ['Nkwazi', 'Nkwazi'], ['Luigi', 'Luigi'], ['Sports', 'Sports (all centres)'], ['Family', 'Family Section'], ['School', 'School Section'], ['Counseling', 'Counselling']];
+const SUP_FLAGS = ['Sup', 'CoSup', 'Head'];
+const STAFF_FLAGS = [['Site', 'Site admin (changes the app)'], ['Admin', 'Education office (validates)'], ['Mgmt', 'Administration (overview)'], ['Cases', 'Reads case studies'], ['Sup', 'Centre supervisor'], ['CoSup', 'Co-centre supervisor'], ['Head', 'Head or co-head of a section'], ['Minsundu', 'Minsundu'], ['Nkwazi', 'Nkwazi'], ['Luigi', 'Luigi'], ['Sports', 'Sports (all centres)'], ['Family', 'Family Section'], ['School', 'School Section'], ['Counseling', 'Counselling']];
 const FLAG_LABEL = Object.fromEntries(STAFF_FLAGS);
 const FLAG_PRIORITY = ['Site', 'Admin', 'Mgmt', 'Family', 'School', 'Counseling', 'Sports', 'Minsundu', 'Nkwazi', 'Luigi'];
 /* Names, roles and areas from the organigram v26, the staff rotation sheets (Jan-Mar 2026), the leave days list (June 2026), the weekend programmes and the section reports. */
@@ -5124,6 +5124,16 @@ function mergeSup() {
   for (const s of S.staff) { if (!Array.isArray(s.areas) || supBox(s)) continue; const r = s.role || '', co = /(co|deputy|assistant|vice)[- ]*(cent(re|er)[- ]*)?supervisor/i.test(r) || !!s.prog, top = /supervisor|head of luigi/i.test(r);
     if (co || top) { s.areas = STAFF_FLAGS.map(x => x[0]).filter(k => s.areas.includes(k) || k === (co ? 'CoSup' : 'Sup')); n++; } }
   S.meta.supSeed = 1; return n > 0;
+}
+/* beta 1.47 (the owner, 10/12: "let's give them only to the head and co-head of sections"): a task is given by the centre supervisor and the co-centre supervisor,
+   by who has the box Head or co-head of a section, and by who sees the overview (Education office, Administration, site admins). The others get tasks and mark them Done */
+function taskGiver(s) { s = s || USER; return !!s && !GUEST && (seesOverview(s) || isSup(s) || hasFlag('Head', s)); }
+/* once on each device: who is Head of something by the role gets the box, so the heads of the sections give tasks from the first day */
+function mergeHead() {
+  if ((S.meta.headSeed || 0) >= 1) return false; let n = 0;
+  for (const s of S.staff) { if (!Array.isArray(s.areas) || s.areas.includes('Head') || s.areas.includes('Admin') || isSup(s)) continue;
+    if (/\bhead of\b/i.test(s.role || '')) { s.areas = STAFF_FLAGS.map(x => x[0]).filter(k => s.areas.includes(k) || k === 'Head'); n++; } }
+  S.meta.headSeed = 1; return n > 0;
 }
 /* beta 1.45 (the owner, 10/12): the people of a centre take the registers, record the group activities and give tasks for their own centre only.
    A person with more centres ticked (the counsellor) works in each of them; the Education office, the Administration and the site admins everywhere.
@@ -7225,9 +7235,9 @@ function taskHome(top) {
   if (!USER || GUEST) return '';
   const ends = taskEnds(), mine = taskAll().filter(t => taskMine(t) && !taskDone(t, ends)).sort(taskOrder);
   if (!mine.length !== !top) return '';
-  if (!mine.length) return `<section class="card soft taskline" id="tasks"><span><b>Your tasks</b> · none open</span><span class="tbtns"><a class="btn sm" href="#/tasks">All tasks</a><a class="btn sm" href="#/tasks/new">Give a task</a></span></section>`;
+  if (!mine.length) return `<section class="card soft taskline" id="tasks"><span><b>Your tasks</b> · none open</span><span class="tbtns"><a class="btn sm" href="#/tasks">All tasks</a>${taskGiver() ? '<a class="btn sm" href="#/tasks/new">Give a task</a>' : ''}</span></section>`;
   const late = mine.filter(taskLate).length, show = mine.slice(0, 5);
-  return `<section class="card taskcard" id="tasks"><div class="thead"><h2>Your tasks · ${mine.length}${late ? ` <span class="chip c-red">${late} late</span>` : ''}</h2><span class="tbtns"><a class="btn sm" href="#/tasks">All tasks</a><a class="btn sm" href="#/tasks/new">Give a task</a></span></div>
+  return `<section class="card taskcard" id="tasks"><div class="thead"><h2>Your tasks · ${mine.length}${late ? ` <span class="chip c-red">${late} late</span>` : ''}</h2><span class="tbtns"><a class="btn sm" href="#/tasks">All tasks</a>${taskGiver() ? '<a class="btn sm" href="#/tasks/new">Give a task</a>' : ''}</span></div>
     ${show.map(t => taskRow(t, ends, { home: true })).join('')}${mine.length > show.length ? `<a class="btn" style="margin-top:8px" href="#/tasks">See all your ${mine.length} tasks</a>` : ''}</section>`;
 }
 function taskLateMine() { return USER && !GUEST ? taskOpenFor(USER).filter(taskLate).length : 0; }
@@ -7235,6 +7245,7 @@ function taskLine(lines) { const ends = taskEnds(), n = taskAll().filter(t => !t
 function taskForm(r) {
   const eid = r.id === 'edit' ? r.q.get('id') : '', t0 = eid ? S.events.find(x => x.id === eid && x.type === 'Task') : null, t = t0 ? taskMerged(t0) : null;
   if (eid && (!t || !(USER.admin || t.by === USER.id))) return `<div class="top"><div><h1>Edit the task</h1><p class="lead">Only who gave the task, or the Education office, can change it.</p></div><a class="btn" href="#/tasks">Back</a></div>`;
+  if (!t && !taskGiver()) return `<div class="top"><div><h1>Give a task</h1><p class="lead">The head and the co-head of a centre or of a section give the tasks, and the Education office.</p></div><a class="btn" href="#/tasks">Back</a></div>`; /* beta 1.47 */
   const cid = t ? t.childId : r.q.get('child'), c = cid ? child(cid) : null, people = activeStaff().filter(s => staffOpen(s) || (t && (t.staff || []).includes(s.id))).sort((a, b) => a.name.localeCompare(b.name)), has = (l, v) => t && (l || []).includes(v) ? ' checked' : '';
   return `<div class="top"><div><h1>${t ? 'Edit the task' : 'Give a task'}</h1><p class="lead">It shows in the Home of each person you choose.</p></div><a class="btn" href="#/tasks">Back</a></div>
   <form class="card" data-form="task" style="max-width:760px">${t ? `<input type="hidden" name="edit" value="${esc(t.id)}">` : ''}
@@ -7256,12 +7267,12 @@ function vTasks(r) {
   if (r.id === 'new' || r.id === 'edit') return taskForm(r);
   const ends = taskEnds(), all = taskAll().filter(taskSees), v = r.q.get('v') || 'me';
   const sets = { me: all.filter(t => taskMine(t)), by: all.filter(t => t.by === USER.id), all };
-  const tabs = [['me', 'For me'], ['by', 'Given by me']].concat(seesOverview() ? [['all', 'All']] : []);
+  const tabs = [['me', 'For me']].concat(taskGiver() || sets.by.length ? [['by', 'Given by me']] : []).concat(seesOverview() ? [['all', 'All']] : []);
   const list = sets[tabs.some(t => t[0] === v) ? v : 'me'], open = list.filter(t => !taskDone(t, ends)).sort(taskOrder);
   const since = addMonths(thisMonth(), -1) + '-01', done = list.filter(t => { const d = taskDone(t, ends); return d && (d.date || '') >= since; }).sort((a, b) => (taskDone(b, ends).ts || 0) - (taskDone(a, ends).ts || 0)); /* beta 1.23 (comment of 2/12): Done shows the last two months; the Excel file keeps them all */
   const n = k => sets[k].filter(t => !taskDone(t, ends)).length;
-  return `<div class="top"><div><h1>Tasks</h1><p class="lead">Given to a person, to several people or to a team.</p></div><a class="btn pri" href="#/tasks/new">Give a task</a></div>
-  <div class="seg tseg" role="group" aria-label="Which tasks">${tabs.map(([k, l]) => `<a href="#" data-q="v=${k}" class="${(v === k) || (k === 'me' && !tabs.some(t => t[0] === v)) ? 'on' : ''}">${l} · ${n(k)}</a>`).join('')}</div>
+  return `<div class="top"><div><h1>Tasks</h1><p class="lead">Given to a person, to several people or to a team.</p></div>${taskGiver() ? '<a class="btn pri" href="#/tasks/new">Give a task</a>' : ''}</div>
+  ${tabs.length > 1 ? `<div class="seg tseg" role="group" aria-label="Which tasks">${tabs.map(([k, l]) => `<a href="#" data-q="v=${k}" class="${(v === k) || (k === 'me' && !tabs.some(t => t[0] === v)) ? 'on' : ''}">${l} · ${n(k)}</a>`).join('')}</div>` : ''}
   ${fold('tk-open', 'Open', `<div class="taskcard tkfold">${open.length ? open.map(t => taskRow(t, ends)).join('') : '<p class="empty">No open task.</p>'}</div>`, String(open.length), true)}
   ${fold('tk-done', 'Done', `<div class="taskcard tkfold">${done.length ? done.map(t => taskRow(t, ends)).join('') : '<p class="empty">Nothing done in ' + esc(fmtMonth(since.slice(0, 7))) + ' and ' + esc(fmtMonth(thisMonth())) + '.</p>'}<p class="tkxl"><button class="btn" data-act="xl" data-k="tasks">${dsIcon('excel')}Export all the tasks in Excel</button></p></div>`, done.length + ' since ' + esc(fmtMonth(since.slice(0, 7))))}
   ${v === 'all' && seesOverview() ? taskByPerson(ends) : ''}`; /* beta 1.23 (comments of 2/12): Open and Done open with the arrow; Person by person comes last */
@@ -7286,6 +7297,7 @@ FORMS.task = function (o) {
   if (!teams.length && !staff.length) return toast('Choose at least one person or one team', 'no');
   { const t1 = o.edit ? S.events.find(x => x.id === o.edit && x.type === 'Task') : null, was = t1 ? taskMerged(t1) : null, kept = (l, v) => !!was && (l || []).includes(v);
     if (teams.some(k => !taskTeamOpen(k) && !kept(was && was.teams, k)) || staff.some(id => { const s = S.staff.find(x => x.id === id); return s && !staffOpen(s) && !kept(was && was.staff, id); })) return toast('A task goes to the people of your centre or to a section', 'no'); }
+  if (!o.edit && !taskGiver()) return toast('The head or the co-head of your centre or section gives the tasks', 'no');
   if (o.edit) { const t0 = S.events.find(x => x.id === o.edit && x.type === 'Task'); if (!t0 || !(USER.admin || t0.by === USER.id)) return toast('This task cannot be changed', 'no');
     S.events.push({ id: uid('e'), childId: '', type: 'Task changed', ref: t0.id, date: today(), ts: Date.now(), title, note: (o.note || '').trim(), due: o.due || '', repeat: o.repeat || '', teams, staff, by: USER.id }); save(); toast('Task changed', 'ok'); return go('#/tasks?v=by'); }
   S.events.push({ id: uid('e'), childId: o.child && child(o.child) ? String(o.child) : '', type: 'Task', date: today(), ts: Date.now(), title, note: (o.note || '').trim(), due: o.due || '', repeat: o.repeat || '', teams, staff, by: USER.id });
@@ -8124,7 +8136,7 @@ function wpFactsCard(k, mon) {
   return `<section class="card ocard" id="wpfacts"><div class="ohead"><h2>Recorded in the app in this week</h2></div>
     <div class="cyp-rows">${F.facts.map(x => `<a class="cyp-row cyp-row--link" href="${x.href}"><span class="cyp-row__text"><b>${esc(x.label)}</b></span><span class="wpn">${x.n}${x.of ? ' of ' + x.of : ''}</span>${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`).join('')}</div>
     ${F.groups.length ? `<ul class="wpgl">${F.groups.map(e => `<li><b>${esc(e.kind || 'Group activity')}</b>${e.topic ? ': ' + esc(e.topic) : ''} · ${esc(fmtDate(e.date))} · ${(e.children || []).length} children</li>`).join('')}</ul>` : ''}</section>
-  <section class="card taskcard" id="wptasks"><div class="thead"><h2>Tasks of ${esc(wpSecLabel(k))} · ${T.open.length} open${T.late.length ? ` <span class="chip c-red">${T.late.length} late</span>` : ''}</h2><span class="tbtns"><a class="btn sm" href="#/tasks/new">Give a task</a></span></div>
+  <section class="card taskcard" id="wptasks"><div class="thead"><h2>Tasks of ${esc(wpSecLabel(k))} · ${T.open.length} open${T.late.length ? ` <span class="chip c-red">${T.late.length} late</span>` : ''}</h2><span class="tbtns">${taskGiver() ? '<a class="btn sm" href="#/tasks/new">Give a task</a>' : ''}</span></div>
     ${T.open.length || T.done.length ? T.open.sort(taskOrder).concat(T.done).slice(0, 12).filter(taskSees).map(t => taskRow(t, ends, { home: true })).join('') || '<p class="empty">No task you can see.</p>' : '<p class="empty">No open task, none done in this week.</p>'}</section>`;
 }
 function vWeekSector(k, mon) {
@@ -8546,6 +8558,7 @@ const ASK = [
     ['How do I record a session?', ['Tap Record a counselling session.', 'Choose the child and the kind of session.', 'Save.']],
     ['Who reads what is said in counselling?', ['The counsellor who wrote it and the other counsellors.', 'The person who follows the child and the head of the centre.', 'The Education office.']] ] },
   { k: 'tasks', t: 'Tasks', q: [
+    ['Who gives a task?', ['The centre supervisor and the co-centre supervisor.', 'The head and the co-head of a section.', 'The Education office.']],
     ['How do I give a task?', ['Tap Give a task.', 'Write what has to be done.', 'Choose a team or the people, and the day.', 'Tap Give the task. It shows in their Home.']],
     ['I finished my task. What do I do?', ['Find the task in Home or in Tasks.', 'Tap Done.']],
     ['Who sees my tasks?', ['You, the person who gave the task, and the people it was given to.', 'The Education office and the Administration see all the tasks.']] ] },
@@ -10011,7 +10024,7 @@ async function syncLoad() {
   const d = JSON.parse(r.state), uidNow = USER && USER.id;
   if (!r.wasLocked && lockOn() && !window.CYP_SYNC) { const c = syncCfg(); delete c.enc; lsSet('cyp-sync', JSON.stringify(c)); }
   _NOSTAMP = true;
-  try { S = Object.assign(blankState(), d); mergeStaff(); mergeSup(); S.meta.sync = freshMeta(r.seq || 0, r.gen); snapChildren(); save(); } finally { _NOSTAMP = false; }
+  try { S = Object.assign(blankState(), d); mergeStaff(); mergeSup(); mergeHead(); S.meta.sync = freshMeta(r.seq || 0, r.gen); snapChildren(); save(); } finally { _NOSTAMP = false; }
   if (uidNow && !GUEST) USER = S.staff.find(s => s.id === uidNow && s.active) || null;
 }
 function softRender() { const el = document.activeElement; if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'checkbox' && el.type !== 'file') { UI.staleView = true; syncBadge(); return; } UI.staleView = false; render(); }
