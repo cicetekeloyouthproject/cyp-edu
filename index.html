@@ -1640,7 +1640,7 @@ table.tnarrow{width:auto;min-width:360px}
 }
 @media (max-width:899.98px){
   .wkhead{display:none}
-  .wkrow,.wkrow.wk4{grid-template-columns:1fr 1fr;padding:var(--space-3) 0}.wkrow .wka,.wkrow .wks,.wkrow .wkrm{grid-column:1/-1}.wkrow .wkrm{justify-self:start}
+  .wkrow,.wkrow.wk4{grid-template-columns:repeat(4,minmax(0,1fr));padding:var(--space-3) 0}.wkrow .f{grid-column:span 2}.wkrow .wka,.wkrow .wkrm{grid-column:1/-1}.wkrow:not(.wk4) .wks ~ .f{grid-column:span 1}.wkrow .wkrm{justify-self:start}
   .wkrow .f>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   .wkend .btn{width:100%}.csort .cwide{grid-column:1/-1}
 }
@@ -1657,7 +1657,7 @@ table.tnarrow{width:auto;min-width:360px}
 .wktab tr.wpno td.wka{text-decoration:line-through;text-decoration-thickness:1px}
 .wpn{font:var(--type-body-strong) var(--font-display);color:var(--ink);white-space:nowrap}
 .wpgl{margin:var(--space-3) 0 0;padding-left:var(--space-6);font:var(--type-small) var(--font-text);color:var(--ink)}
-@media (min-width:900px){.wktab{table-layout:fixed}.wktab th:nth-child(1){width:30%}.wktab th:nth-child(2){width:12%}.wktab th:nth-child(3),.wktab th:nth-child(4){width:15%}.wktab th:nth-child(5),.wktab th:nth-child(6){width:7.5%}.wktab th:nth-child(7){width:13%}.wktab td.wka{min-width:0}.wktab td.wpm{white-space:normal}}
+@media (min-width:900px){.wktab{table-layout:fixed}.wktab th:nth-child(1){width:30%}.wktab th:nth-child(2){width:12%}.wktab th:nth-child(3),.wktab th:nth-child(4){width:15%}.wktab th:nth-child(5),.wktab th:nth-child(6){width:7.5%}.wktab th:nth-child(7){width:13%}.wktab td.wka{min-width:0}.wktab td.wpm{white-space:normal}.wktab.wkslim{table-layout:auto}.wktab.wkslim th:nth-child(n){width:auto}.wktab.wkslim th:nth-child(1){width:38%}.wktab.wkslim th:nth-child(2){width:13%}.wktab.wkslim td:nth-child(2){white-space:nowrap}.wktab.wkslim:not(.wknod) th:last-child{width:13%}.wktab.wkslim.wknod th:nth-child(1){width:60%}}
 .wpclose .btn{margin-top:var(--space-3)}
 @media (max-width:899.98px){
   .wptop{grid-template-columns:1fr 1fr}.wptop .wpw{grid-column:1/-1}
@@ -2112,10 +2112,42 @@ body.guest .lcount button,body.guest .lfin button{pointer-events:none}
 /* beta 1.45: "Record a group activity" on the Home of a phone, one button under the work of today */
 .tdact{width:100%;justify-content:center;margin:0}#tdcentres .tdact{margin:var(--space-3) 0 0}
 /* beta 1.45: the file of a weekly plan shown inside the page, and the note of a plan copied from the week before */
-.wfbox:empty{display:none}.wfbox{margin-top:var(--space-3)}.wfbox p{margin:0 0 var(--space-2)}.wfbox .tw{margin:0 0 var(--space-3)}.wfvt td{vertical-align:top;white-space:normal}.wfvt .wfh td{font-weight:700}
+.wfbox:empty{display:none}.wfbox{margin-top:var(--space-3)}.wfbox p{margin:0 0 var(--space-2)}.wfbox .tw{margin:0 0 var(--space-3)}.wfvt td{vertical-align:top;white-space:normal}.wfvt .wfh td{font-weight:700}.wfvt td.wft{white-space:nowrap}
 .wfimg{display:block;max-width:100%;height:auto;border-radius:var(--radius-md,8px)}
 .wfv{display:grid;gap:var(--space-2);margin:0 0 var(--space-3)}.wfvr{display:grid;gap:2px;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md,8px)}.wfvr .wfv1{font-weight:700}.wfvr i{font-style:normal;color:var(--soft);font-size:var(--text-sm,13px)}
 .wfcopy{display:flex;gap:var(--space-3);align-items:center;justify-content:space-between;flex-wrap:wrap}
+/* beta 1.48: the weekly plan on a phone. Seven days on one row, the activities of the day chosen as lines with the time on the left; the days to choose when a file names none */
+.wpdp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1);margin:0 0 var(--space-4)}
+.wpdb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--bar-height);padding:var(--space-1) 0;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface);color:var(--ink);text-decoration:none;font:var(--type-label-caps) var(--font-display);letter-spacing:var(--track-caps);text-transform:uppercase}
+.wpdb b{font:var(--type-heading-2) var(--font-display);letter-spacing:0;color:var(--ink)}
+.wpdb.none{border-color:var(--line);color:var(--ink-muted)}.wpdb.none b{color:var(--ink-muted)}
+.wpdb.today{border:2px solid var(--blue)}
+.wpdb.on,.wpdb.on b{background:var(--blue);border-color:var(--blue);color:var(--surface)}
+.wpdh{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-1)}.wpdh h2{margin:0}.wpdh .cyp-tag{flex:none}
+.wpl{display:flex;flex-direction:column}
+.wplr{display:grid;grid-template-columns:calc(var(--space-12) + var(--space-2)) minmax(0,1fr) auto;align-items:start;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--line)}.wplr:last-child{border-bottom:0}
+.wplt{font:var(--type-small-strong) var(--font-text);color:var(--ink);font-variant-numeric:tabular-nums}.wplt span{display:block;font-weight:400;color:var(--ink-muted)}
+.wpla{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1);min-width:0}
+.wpla b{font:var(--type-body-strong) var(--font-text);color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}.wpla > span{font:var(--type-small) var(--font-text);color:var(--ink-muted);overflow-wrap:anywhere}
+.wplr.wpno .wpla b{text-decoration:line-through;text-decoration-thickness:1px}.wpla .wplno{color:var(--ink)}.wplr > .btn{white-space:nowrap}.wplr.wpno > .btn{grid-column:2/-1;justify-self:start}.wplr.wpno .wpla{grid-column:2/-1}
+@media (max-width:379.98px){.wplr > .btn{grid-column:2/-1;justify-self:start}.wplr .wpla{grid-column:2/-1}}
+.wpsentl{margin:0}
+.wpfrom{margin:var(--space-3) 0}.wpml{margin:0 0 var(--space-2)}.attmore .wpacts + .wpml{margin-top:var(--space-4)}
+/* beta 1.48: a case study to read. On a computer the text on the left and the photo on the right, in sight while the text scrolls; on a phone the photo comes after the text */
+.csview{display:grid;grid-template-columns:minmax(0,720px);gap:var(--space-4);align-items:start}
+.cstext{margin:0;padding:var(--space-6)}.cstext .cstitle{margin:0 0 var(--space-4)}
+.cspart + .cspart{margin-top:var(--space-6)}.cspart h2{margin:0 0 var(--space-2);font:var(--type-label-caps) var(--font-display);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-muted)}
+.cspart p{margin:0;white-space:pre-wrap;font:var(--type-body) var(--font-text);color:var(--ink);max-width:68ch}
+.csfig{margin:0;padding:var(--space-3)}.csfig img{display:block;width:100%;max-height:none;height:auto;border-radius:var(--radius-control)}.csfig figcaption{margin-top:var(--space-2);font:var(--type-small) var(--font-text);color:var(--ink-muted)}
+@media (min-width:900px){.csview.cspic{grid-template-columns:minmax(0,720px) minmax(240px,380px)}.csfig{position:sticky;top:calc(var(--bar-height) + var(--space-4))}}
+@media (max-width:899.98px){.cstext{padding:var(--space-4)}}
+/* beta 1.48: Change status or centre is a list; a line opens its form alone */
+.stlist{padding-top:var(--space-2);padding-bottom:var(--space-2)}.stlist .cyp-rows{border:0}.strow{min-height:var(--bar-height);padding-left:0;padding-right:0}.strow .cyp-row__text > span{color:var(--ink-muted)}.stlist .strow:last-child{border-bottom:0}
+.main form.stform{max-width:640px;display:flex;flex-direction:column;gap:var(--space-4)}.stform > .btn{align-self:flex-start}.stform [hidden]{display:none}
+@media (max-width:899.98px){.stform > .btn{align-self:stretch}}
+.wfdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1)}
+.wfdb{min-height:var(--touch-min);padding:0;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface);color:var(--ink);font:var(--type-small-strong) var(--font-text);cursor:pointer}
+.wfdb[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--surface)}
 /* beta 1.45: who finishes school. A pupil is a line with three buttons of one size; on a phone the buttons go under the name */
 .lvrow{align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4)}.lvrow .cyp-row__text a{color:inherit}
 .lvbtns{display:grid;grid-template-columns:repeat(3,minmax(96px,1fr));gap:var(--space-2);flex:none}.lvbtns .btn{min-height:44px;justify-content:center;gap:var(--space-1)}.lvbtns .btn .cyp-icon{width:16px;height:16px;flex:none}
@@ -2140,7 +2172,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.47';
+const VERSION = 'beta 1.48';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3273,7 +3305,7 @@ function vChild(r) {
   if (r.id === 'new') return vChildForm(null);
   const c = child(r.id); if (!c) return `<h1>Not found</h1><p><a class="btn" href="#/children">Back to the list</a></p>`;
   if (r.sub === 'edit') return vChildForm(c);
-  if (r.sub === 'status') return vStatus(c);
+  if (r.sub === 'status') return vStatus(c, r.q);
   if (r.sub === 'refer') return vRefer(c);
   if (r.sub === 'join') return vJoin(c, r);
   if (r.sub === 'edu') return vEduForm(c);
@@ -3398,27 +3430,36 @@ function moveLabel(m) {
   if (m.type === 'admitted') return 'Admitted';
   return m.type;
 }
-function vStatus(c) {
-  const closed = c.status === 'Closed';
-  return `<div class="top"><div><h1>${esc(fullName(c))}</h1><p class="lead">Now: ${esc(SECTIONS[c.section].label)} · ${esc(STATUS_LABEL[c.status])} · ${esc(c.residence || '')}</p></div><a class="btn" href="#/child/${esc(c.id)}">Back</a></div>
-  <div class="grid g2" style="align-items:start">
-    ${closed ? `<form class="card" data-form="reopen"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Reopen the file</h2><p class="sub"></p>
-      <div class="fs two">${field('Date', 'date', today(), 'date', { req: true })}${field('Section', 'section', '', 'select', { options: opt(SECTION_KEYS.map(k => ({ v: k, l: SECTIONS[k].label })), c.section) })}${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn pri" style="margin-top:12px">Reopen</button></form>` : `
-    ${c.section === 'Luigi' || c.streetCat ? `<form class="card" data-form="street"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Street situation</h2><p class="sub">Now: <b>${esc(c.streetCat ? STREET_CATS[c.streetCat] : 'not on the street, or not known')}</b></p>
-      <div class="fs two">${field('Situation now', 'cat', '', 'select', { options: opt([{ v: 'A', l: STREET_CATS.A }, { v: 'B', l: STREET_CATS.B }, { v: 'none', l: 'Not on the street any more' }], c.streetCat || 'none') })}${field('Date', 'date', today(), 'date', { req: true })}</div><button class="btn" style="margin-top:12px">Save</button></form>` : ''}
-    ${centreOf(c) === 'Minsundu' ? `<form class="card" data-form="resid"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Resident, in transit or non-resident</h2><p class="sub">Now: <b>${esc(c.residence || 'not written')}</b>. The child stays on the Minsundu register.</p>
-      <div class="fs two">${field('Now', 'to', '', 'select', { req: true, options: opt([{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }, { v: 'facility', l: 'Transferred to another facility (closes the file)' }], c.residence) })}${field('Date', 'date', today(), 'date', { req: true })}${field('Note (which facility)', 'note', '', 'text', { wide: true })}</div><button class="btn pri" style="margin-top:12px">Save</button></form>` : ''}
-    <form class="card" data-form="move"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Move to another centre</h2><p class="sub"></p>
-      <div class="fs two">${field('New section', 'to', '', 'select', { req: true, options: opt(SECTION_KEYS.filter(k => k !== c.section).map(k => ({ v: k, l: SECTIONS[k].label })), '', 'Choose') })}${field('Date', 'date', today(), 'date', { req: true })}${field('Where the child sleeps', 'residence', '', 'select', { options: opt([{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }], c.residence) })}${field('Education: by day goes to', 'schoolType', '', 'select', { options: opt(dayOpts(), dayType(c), 'Not written'), hint: '' })}${field('Note', 'note', '')}</div><button class="btn pri" style="margin-top:12px">Move</button></form>
-    ${typeof joinCan === 'function' && joinCan() ? `<section class="card"><h2>Two files, one child</h2><p class="sub">When the same child has a second file under another ID.</p><a class="btn" style="margin-top:12px" href="#/child/${esc(c.id)}/join">Join with the other file</a></section>` : ''}
-    <form class="card" data-form="activity"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Active or semi-active</h2><p class="sub"></p>
-      <div class="fs two">${field('Status', 'status', '', 'select', { options: opt(['Active', 'Semi-active'], c.status === 'Semi-active' ? 'Semi-active' : 'Active') })}${field('Date', 'date', today(), 'date')}</div><button class="btn" style="margin-top:12px">Save</button></form>
-    ${c.status !== 'Follow-up' ? `<form class="card" data-form="reintegrate"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Reintegrated with the family</h2><p class="sub"></p>
-      <div class="fs two">${field('Date', 'date', today(), 'date', { req: true })}${field('Note', 'note', '')}</div><button class="btn pri" style="margin-top:12px">Record reintegration</button></form>` : ''}
-    <form class="card" data-form="close"><input type="hidden" name="id" value="${esc(c.id)}"><h2>Close the file</h2><p class="sub">You can open it again later.</p>
-      <div class="fs two">${field('Reason', 'reason', '', 'select', { req: true, options: opt(CLOSE_REASONS.map(v => ({ v, l: reasonLabel(v) })), c.status === 'Follow-up' ? CLOSE_REASONS[0] : '', '') })}${field('Date', 'date', today(), 'date', { req: true })}${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn danger" style="margin-top:12px">Close the file</button></form>`}
-  </div>`;
+/* beta 1.48 (comment of 10/12 on this page: "too confusing, three screens in one; resident, in transit or non-resident only when he moves to Minsundu;
+   in Luigi we need to know if he is A or B"): the page is a list of the changes, one line each with the state of now; a line opens its form alone (?do=).
+   Moving to Minsundu asks where the child sleeps, moving to Luigi asks the street situation, moving to Nkwazi Centre asks neither. */
+const RESID_OPTS = [{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }];
+function statusNow(c) { return [SECTIONS[c.section].label, STATUS_LABEL[c.status], centreOf(c) === 'Minsundu' ? c.residence : c.section === 'Luigi' && c.streetCat ? STREET_CATS[c.streetCat] : ''].filter(Boolean).join(' · '); }
+function vStatus(c, q) {
+  const rm = typeof rmCan === 'function' && rmCan(), closed = c.status === 'Closed', id = esc(c.id), act = rm && q && q.get('do') === 'remove' ? 'remove' : closed ? 'reopen' : (q && q.get('do')) || '', hid = `<input type="hidden" name="id" value="${id}">`;
+  const top = (h, back) => `<div class="top"><div><h1>${esc(h)}</h1><p class="lead">${esc(fullName(c))} · ${esc(statusNow(c))}</p></div><a class="btn" href="#/child/${id}${back ? '/status' : ''}">Back</a></div>`;
+  const F = {
+    reopen: ['Reopen the file', () => `<form class="card stform" data-form="reopen">${hid}<div class="fs two">${field('Date', 'date', today(), 'date', { req: true })}${field('Section', 'section', '', 'select', { options: opt(SECTION_KEYS.map(k => ({ v: k, l: SECTIONS[k].label })), c.section) })}${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn pri">Reopen</button></form>${rm ? `<p><a class="btn" href="#/child/${id}/status?do=remove">Remove this file</a></p>` : ''}`],
+    remove: ['Remove this file', () => rmBox(c)],
+    move: ['Move to another centre', () => `<form class="card stform" data-form="move">${hid}<div class="fs two">${field('New centre', 'to', '', 'select', { req: true, options: opt(SECTION_KEYS.filter(k => k !== c.section).map(k => ({ v: k, l: SECTIONS[k].label })), '', 'Choose') })}${field('Date', 'date', today(), 'date', { req: true })}</div>
+      <div class="fs two" data-when="Minsundu" hidden>${field('Where the child sleeps', 'residence', '', 'select', { req: true, options: opt(RESID_OPTS, centreOf(c) === 'Minsundu' ? c.residence : '', 'Choose') })}${field('By day goes to', 'schoolType', '', 'select', { options: opt(dayOpts(), dayType(c), 'Not written') })}</div>
+      <div class="fs two" data-when="Luigi" hidden>${field('Street situation', 'cat', '', 'select', { req: true, wide: true, options: opt([{ v: 'A', l: STREET_CATS.A }, { v: 'B', l: STREET_CATS.B }], c.streetCat || '', 'Choose') })}</div>
+      <div class="fs two" data-when="Nkwazi" hidden>${field('By day goes to', 'schoolType', '', 'select', { wide: true, options: opt(dayOpts(), dayType(c), 'Not written') })}</div>
+      <div class="fs two">${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn pri">Move</button></form>`],
+    resid: ['Resident, in transit or non-resident', () => `<form class="card stform" data-form="resid">${hid}<div class="fs two">${field('Now', 'to', '', 'select', { req: true, options: opt(RESID_OPTS.concat([{ v: 'facility', l: 'Transferred to another facility (closes the file)' }]), c.residence) })}${field('Date', 'date', today(), 'date', { req: true })}${field('Note (which facility)', 'note', '', 'text', { wide: true })}</div><button class="btn pri">Save</button></form>`],
+    street: ['Street situation', () => `<form class="card stform" data-form="street">${hid}<div class="fs two">${field('Situation now', 'cat', '', 'select', { options: opt([{ v: 'A', l: STREET_CATS.A }, { v: 'B', l: STREET_CATS.B }, { v: 'none', l: 'Not on the street any more' }], c.streetCat || 'none') })}${field('Date', 'date', today(), 'date', { req: true })}</div><button class="btn pri">Save</button></form>`],
+    activity: ['Active or semi-active', () => `<form class="card stform" data-form="activity">${hid}<div class="fs two">${field('Status', 'status', '', 'select', { options: opt(['Active', 'Semi-active'], c.status === 'Semi-active' ? 'Semi-active' : 'Active') })}${field('Date', 'date', today(), 'date')}</div><button class="btn pri">Save</button></form>`],
+    reintegrate: ['Reintegrated with the family', () => `<form class="card stform" data-form="reintegrate">${hid}<div class="fs two">${field('Date', 'date', today(), 'date', { req: true })}${field('Note', 'note', '')}</div><button class="btn pri">Record reintegration</button></form>`],
+    close: ['Close the file', () => `<form class="card stform" data-form="close">${hid}<p class="sub">The file can be opened again later.</p><div class="fs two">${field('Reason', 'reason', '', 'select', { req: true, options: opt(CLOSE_REASONS.map(v => ({ v, l: reasonLabel(v) })), c.status === 'Follow-up' ? CLOSE_REASONS[0] : '', '') })}${field('Date', 'date', today(), 'date', { req: true })}${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn danger">Close the file</button></form>`]
+  };
+  const list = closed ? [] : [['move', 'Now at ' + SECTIONS[c.section].label], centreOf(c) === 'Minsundu' ? ['resid', 'Now: ' + (c.residence || 'not written')] : null, c.section === 'Luigi' || c.streetCat ? ['street', 'Now: ' + (c.streetCat ? STREET_CATS[c.streetCat] : 'not on the street, or not known')] : null, ['activity', 'Now: ' + (c.status === 'Semi-active' ? 'Semi-active' : c.status === 'Follow-up' ? STATUS_LABEL[c.status] : 'Active')], c.status !== 'Follow-up' ? ['reintegrate', ''] : null, ['close', '']].filter(Boolean);
+  if (F[act] && (act === 'remove' ? rm : closed || list.some(x => x[0] === act))) return top(F[act][0], !closed || act === 'remove') + F[act][1]();
+  const go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go'), row = (href, t, n) => `<a class="cyp-row cyp-row--link strow" href="${href}"><span class="cyp-row__text"><b>${esc(t)}</b>${n ? `<span>${esc(n)}</span>` : ''}</span>${go}</a>`;
+  return top('Change status or centre') + `<section class="card stlist"><div class="cyp-rows">${list.map(([k, n]) => row(`#/child/${id}/status?do=${k}`, F[k][0], n)).join('')}${typeof joinCan === 'function' && joinCan() ? row(`#/child/${id}/join`, 'Two files, one child', 'Join with the other file') : ''}${rm ? row(`#/child/${id}/status?do=remove`, 'Remove this file', 'Made by mistake or for practice') : ''}</div></section>`;
 }
+/* the move form shows what its centre asks */
+function moveWhen(f) { const to = f.elements.to.value, k = to && SECTIONS[to] ? SECTIONS[to].centre : ''; for (const d of f.querySelectorAll('[data-when]')) { const on = d.dataset.when === k; d.hidden = !on; for (const el of d.querySelectorAll('select, input')) el.disabled = !on; } }
+document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('form[data-form="move"]'); if (f && e.target.name === 'to') moveWhen(f); });
 
 /* Monitoring, School Section: the way to the pupils of every school */
 function schoolSpot() { const P = S.children.filter(c => isPupil(c) && outsideSchool(c)), sl = schoolsLeft(termNow()); return `<a class="spot" href="#/school"><div><span class="sk">Database of pupils · School Section</span><b>Pupils by school</b></div><div class="sr"><span class="sub">${P.length} pupils · ${sl.all} schools${sl.all && !termNow().hol ? ' · ' + sl.left + ' not visited in ' + esc(termLabel(termNow())) : ''}</span><span class="btn pri">Open</span></div></a>`; }
@@ -3871,7 +3912,7 @@ const XL = {
 };
 
 /* ---------- render ---------- */
-function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location.hash.split('?')[0]) UI.pf = null; /* the parts opened on a phone close when the person leaves the page */ if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save();
+function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location.hash.split('?')[0]) UI.pf = null; /* the parts opened on a phone close when the person leaves the page */ if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save(); if (typeof applyRemovals === 'function' && applyRemovals()) save();
   const app = $('#app');
   if (!USER) { app.innerHTML = vLogin(); linkKeep(true); return; }
   if (!UI.trBoot && !GUEST) { UI.trBoot = 1; troubleFlush(false); } /* what the app counted before this opening goes to the records, once (beta 1.38) */
@@ -3922,7 +3963,7 @@ function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location
   app.innerHTML = zm(shell(active, body));
   const s = $('#search'); if (s && UI.focusSearch) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); UI.focusSearch = false; }
   if (IS_DEMO && typeof tourDraw === 'function') setTimeout(tourDraw, 0);
-  fbDraw(); editFill(); draftRestore(); luigiGridToday(); linkKeep(); sessGroupDraw(); if (typeof grpKidsDraw === 'function') grpKidsDraw(); if (typeof wkFileDraw === 'function') wkFileDraw(); if (typeof dsAfter === 'function') dsAfter();
+  fbDraw(); editFill(); draftRestore(); { const mf = document.querySelector('form[data-form="move"]'); if (mf) moveWhen(mf); } luigiGridToday(); linkKeep(); sessGroupDraw(); if (typeof grpKidsDraw === 'function') grpKidsDraw(); if (typeof wkFileDraw === 'function') wkFileDraw(); if (typeof dsAfter === 'function') dsAfter();
 }
 
 /* ---------- actions ---------- */
@@ -3933,7 +3974,7 @@ function formObj(f) {
   for (const el of $$('input[type=checkbox]', f)) if (typeof o[el.name] === 'string') o[el.name] = [o[el.name]];
   return o;
 }
-function nextChildId() { const n = S.children.map(c => Number(c.id)).filter(x => !isNaN(x)); return String(n.length ? Math.max(...n) + 1 : 5000); }
+function nextChildId() { const n = S.children.map(c => c.id).concat(typeof rmIds === 'function' ? rmIds() : []).map(Number).filter(x => !isNaN(x)); /* the ID of a file that was removed is not given again */ return String(n.length ? Math.max(...n) + 1 : 5000); }
 const FORMS = {
   child(o) {
     const isNew = !o.id;
@@ -3974,8 +4015,13 @@ const FORMS = {
   },
   event(o) { S.events.push({ id: uid('e'), childId: String(o.childId), type: o.type, date: o.date, note: o.note, by: USER.id }); save(); toast('Added to the history', 'ok'); render(); },
   move(o) {
-    if (!o.to || !SECTIONS[o.to]) return toast('Choose the new section', 'no');
-    const c = child(o.id); addMove(c.id, 'section', o.date, { from: c.section, to: o.to, note: o.note });
+    if (!o.to || !SECTIONS[o.to]) return toast('Choose the new centre', 'no');
+    const c = child(o.id), toC = SECTIONS[o.to].centre;
+    /* beta 1.48: Minsundu asks where the child sleeps, Luigi the street situation */
+    if (toC === 'Minsundu' && !o.residence) return toast('Choose resident, in transit or non-resident', 'no');
+    if (toC === 'Luigi' && !['A', 'B'].includes(o.cat)) return toast('Choose the street situation, A or B', 'no');
+    addMove(c.id, 'section', o.date, { from: c.section, to: o.to, note: o.note });
+    if (toC === 'Luigi' && o.cat !== (c.streetCat || '')) { addMove(c.id, 'street', o.date, { from: c.streetCat || '', to: o.cat }); if (c.streetCat === 'A' && o.cat === 'B') c.connectionDate = o.date; c.streetCat = o.cat; }
     if (o.residence && o.residence !== c.residence) addMove(c.id, 'residence', o.date, { from: c.residence, to: o.residence });
     c.section = o.to; c.residence = o.residence || c.residence; c.sectionToCheck = false; if (o.schoolType != null) { c.schoolType = o.schoolType; c.alsoAt = ''; } c.updatedAt = today(); save(); toast('Moved to ' + SECTIONS[o.to].label, 'ok'); go('#/child/' + c.id);
   },
@@ -7063,7 +7109,7 @@ function dropCancelled() {
   for (const k of ['visits', 'sessions', 'moves', 'events']) if ((S[k] || []).some(x => gone.has(x.id))) S[k] = S[k].filter(x => !gone.has(x.id));
 }
 /* every line written by mistake can be cancelled by who wrote it or by a supervisor; a line stays in the history */
-const KEEP_EV = VISIT_EV.concat(CANCEL_EV, ['Referral closed', 'Files joined', 'Weekend programme', 'Week plan', 'Week mark', 'Week closed', 'Week draft dropped']);
+const KEEP_EV = VISIT_EV.concat(CANCEL_EV, ['Referral closed', 'Files joined', 'File removed', 'Weekend programme', 'Week plan', 'Week mark', 'Week closed', 'Week draft dropped']);
 function lastOfType(c, type) { let last = null; S.moves.forEach(m => { if (String(m.childId) === String(c.id) && m.type === type && (!last || (m.date || '') >= (last.date || ''))) last = m; }); return last; }
 function moveCan(m) {
   const c = child(m.childId); if (!c || m.src) return false; const last = lastOfType(c, m.type); if (!last || last.id !== m.id) return false;
@@ -7123,7 +7169,7 @@ function fileImgs() {
     if (el.dataset.done) return; el.dataset.done = '1';
     const rec = await fileData(el.dataset.fimg); if (!el.isConnected) return;
     if (!rec) { el.textContent = syncOn() && !navigator.onLine ? 'Internet is needed to see the photo.' : 'The photo could not be opened.'; return; }
-    if (/^image\//.test(rec.mime)) el.innerHTML = `<img class="cph vph" src="data:${esc(rec.mime)};base64,${rec.data}" data-name="${esc(el.dataset.name || '')}" alt="Photo of the visit">`;
+    if (/^image\//.test(rec.mime)) el.innerHTML = `<img class="cph vph" src="data:${esc(rec.mime)};base64,${rec.data}" data-name="${esc(el.dataset.name || '')}" alt="${esc(el.dataset.alt || 'Photo of the visit')}">`;
     else el.innerHTML = `<button class="btn" data-dact="open" data-id="${esc(el.dataset.fimg)}" data-name="${esc(el.dataset.name || '')}">Open ${esc(rec.name || 'the file')}</button>`;
   });
 }
@@ -7167,7 +7213,7 @@ function askBox(o) {
     const back = document.activeElement, ta = () => d.querySelector('textarea');
     const end = v => { d.remove(); document.removeEventListener('keydown', key, true); if (back && back.focus && back.isConnected) back.focus(); res(v); };
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); end(null); } else if (e.key === 'Tab') { const f = [...d.querySelectorAll('textarea, button')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
-    d.addEventListener('click', e => { if (e.target === d || e.target.closest('.keep')) return end(null); if (e.target.closest('.ok')) { if (o.why && !ta().value.trim()) { toast('Write why', 'no'); ta().focus(); return; } end(o.why ? ta().value.trim() : ''); } });
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('.keep')) return end(null); if (e.target.closest('.ok')) { if (o.why && !ta().value.trim()) { toast('Write why', 'no'); ta().focus(); return; } end(o.why ? ta().value.trim() : o.read ? o.read(d) : ''); } }); /* o.read (beta 1.48): what the person chose inside o.html */
     document.addEventListener('keydown', key, true); document.body.appendChild(d); (o.why ? ta() : d.querySelector('.keep')).focus();
   });
 }
@@ -7525,15 +7571,15 @@ const CASE_PARTS_FB = [['baseline', 'Situation before the project', 'Education, 
   ['gender', 'Gender equality and inclusion', 'How the academy gives the same respect and chances to girls and boys, and what it changed.'],
   ['wellbeing', 'Wellbeing and confidence', 'Body and fitness, healthy habits, how the child feels inside, confidence, how the child copes with pressure.'],
   ['change', 'Results, change and the future', 'The biggest changes today and how the child will use them at school, in work, in football or in the community.']];
-function casePartsOf(e) { const a = (e && e.activity) || ''; return /football/i.test(a) || (e && e.parts && Object.keys(e.parts).some(k => CASE_PARTS_FB.some(x => x[0] === k))) ? CASE_PARTS_FB : CASE_PARTS; }
+function casePartsOf(e) { const a = (e && e.activity) || ''; return /football/i.test(a) || (e && e.parts && Object.keys(e.parts).some(k => !CASE_OLD[k] && CASE_PARTS_FB.some(x => x[0] === k))) ? CASE_PARTS_FB : CASE_PARTS; }
 function caseWords(P) { return Object.values(P || {}).join(' ').split(/\s+/).filter(Boolean).length; }
-/* case studies written before beta 1.11 had six other parts: they are read in the new thread */
+/* case studies written before beta 1.11 had six other parts: they are read in the new thread. A part of the case study's own list keeps its name: 'change' is the fifth part of football */
 const CASE_OLD = { background: 'family', came: 'intro', activities: 'measures', achieved: 'outputs', change: 'outcomes', outcome: 'outcomes' };
-function caseParts(e) { const P = Object.assign({}, (e && e.parts) || {}); for (const [o, n] of Object.entries(CASE_OLD)) if (P[o]) { P[n] = P[n] ? P[n] + '\n\n' + P[o] : P[o]; delete P[o]; } return P; }
+function caseParts(e) { const P = Object.assign({}, (e && e.parts) || {}), own = casePartsOf(e); for (const [o, n] of Object.entries(CASE_OLD)) if (P[o] && !own.some(x => x[0] === o)) { P[n] = P[n] ? P[n] + '\n\n' + P[o] : P[o]; delete P[o]; } return P; }
 const CASE_SECS = [['Sports', 'Sports'], ['Luigi', 'Luigi'], ['UCC', 'Minsundu · UCC'], ['Youth', 'Minsundu · Youth'], ['Nkwazi', 'Nkwazi Centre'], ['Family', 'Family Section'], ['School', 'School Section'], ['Counseling', 'Counselling']];
 function caseAll() { return (S.events || []).filter(e => e.type === 'Case study'); }
 function caseMerged(e) { const ch = (S.events || []).filter(x => x.type === 'Case study changed' && x.ref === e.id).sort((a, b) => (a.ts || 0) - (b.ts || 0)).pop(), sn = (S.events || []).filter(x => x.type === 'Case study sent' && x.ref === e.id).sort((a, b) => (a.ts || 0) - (b.ts || 0)).pop();
-  const o = ch ? Object.assign({}, e, { parts: ch.parts, title: ch.title == null ? e.title : ch.title, activity: ch.activity, date: ch.date || e.date, changedBy: ch.by, changedOn: ch.on }) : Object.assign({}, e);
+  const o = ch ? Object.assign({}, e, { parts: ch.parts, title: ch.title == null ? e.title : ch.title, activity: ch.activity, date: ch.date || e.date, changedBy: ch.by, changedOn: ch.on, photo: ch.photo == null ? e.photo : ch.photo }) : Object.assign({}, e);
   if (sn) Object.assign(o, { sent: 1, sentBy: sn.by, sentOn: sn.date }); return o; }
 /* beta 1.31 (the owner, 8/12: "it belongs to the reports; give the template and behave like the other reports, even if the head of department does not validate"): Saved, not sent, then Sent to the Education office */
 function caseTag(e) { return e.sent ? `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Sent</span>` : '<span class="cyp-tag cyp-tag--warn">Saved, not sent</span>'; }
@@ -7574,6 +7620,16 @@ function caseBox(c) {
 }
 
 /* the form: six parts, one under the other */
+/* a photo that came with a case study as a document of the file (kind Case study, an image): it belongs beside the case study (the owner, 10/12).
+   A photo whose note names the sport of the case study comes first; one whose note names the sport of another case study of the child is left to that one. */
+function casePhotoDoc(e, c) {
+  if (!c) return '';
+  const img = d => /^image\//.test(d.mime || '') || /\.(jpe?g|png|webp|gif|heic)$/i.test(d.name || ''), L = (c.docs || []).filter(d => d.kind === 'Case study' && d.id && img(d)); if (!L.length) return '';
+  const low = x => String(x || '').toLowerCase(), mine = low(e.activity), others = uniq(caseAll().filter(x => x.id !== e.id && String(x.childId) === String(c.id)).map(x => low(caseGet(x.id) ? caseGet(x.id).activity : x.activity)).filter(a => a && a !== mine));
+  const score = d => { const n = low(d.note) + ' ' + low(d.name); return mine && n.includes(mine) ? 2 : others.some(a => n.includes(a)) ? 0 : 1; };
+  const best = L.map(d => [score(d), d]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || String(b[1].date || '').localeCompare(String(a[1].date || '')))[0];
+  return best ? best[1].id : '';
+}
 function vCaseForm(r) {
   const edit = r.id && r.id !== 'new' ? caseGet(r.id) : null, cid = edit ? edit.childId : r.q.get('child'), c = child(cid);
   if (!c) return `<h1>Case study</h1><p>Open the file of the child first, then "Write a case study".</p>`;
@@ -7587,14 +7643,17 @@ function vCaseForm(r) {
     ${field('Date', 'date', edit ? edit.date : today(), 'date', { req: true })}${field('Title of the story', 'title', edit ? edit.title || '' : '', 'text', { hint: 'As in the case studies of the coaches: "The Unbreakable", "A stronger serve".' })}</div>
     ${fb ? '<p class="sub cswords">Football: 400 to 500 words in all. Ask one question at a time and let the child choose what to answer.</p>' : edit ? '' : `<p class="sub"><a class="btn sm" href="#/case/new?child=${esc(c.id)}&a=Football">Football questions</a></p>`}
     <input type="hidden" name="pset" value="${fb ? 'fb' : ''}">
+    <label class="f wide"><span>Photo</span><input class="in" type="file" accept="image/*" data-file="cs"><span class="hint" data-fileinfo="cs">${edit && edit.photo ? 'One photo now. A new photo takes its place.' : ''}</span></label>
     ${PARTS.map(([k, l, h], i) => field(`${i + 1}. ${l}`, 'p_' + k, P[k] || '', 'textarea', { wide: true, rows: 5, hint: h })).join('')}
     <button class="btn pri" style="margin-top:12px">Save the case study</button></form>`;
 }
 FORMS.casestudy = function (o) {
   const parts = {}; for (const [k] of (o.pset === 'fb' ? CASE_PARTS_FB : CASE_PARTS)) parts[k] = String(o['p_' + k] || '').trim();
   if (!Object.values(parts).some(Boolean)) return toast('Write at least one part', 'no');
-  if (o.id) { const e = caseGet(o.id); if (!e || !caseCanChange(e)) return toast('Not allowed', 'no'); S.events.push({ id: uid('e'), childId: '', type: 'Case study changed', ref: o.id, date: o.date, activity: String(o.activity || '').trim(), title: String(o.title || '').trim(), parts, ts: Date.now(), by: USER.id, on: today() }); save(); toast('Case study changed', 'ok'); return go('#/case/' + o.id); }
-  const e = { id: uid('e'), childId: String(o.childId), type: 'Case study', section: o.section || 'Sports', activity: String(o.activity || '').trim(), title: String(o.title || '').trim(), date: o.date, parts, ts: Date.now(), by: USER.id };
+  /* beta 1.48 (the owner, 10/12: "with the photo attached"): one photo for each case study, kept with the files */
+  const ph = typeof FILE_PICK === 'object' && FILE_PICK.cs ? fileKeep('cs', o.childId, 'Case study photo') : null;
+  if (o.id) { const e = caseGet(o.id); if (!e || !caseCanChange(e)) return toast('Not allowed', 'no'); S.events.push({ id: uid('e'), childId: '', type: 'Case study changed', ref: o.id, date: o.date, activity: String(o.activity || '').trim(), title: String(o.title || '').trim(), parts, photo: ph ? ph.id : e.photo || '', ts: Date.now(), by: USER.id, on: today() }); save(); toast('Case study changed', 'ok'); return go('#/case/' + o.id); }
+  const e = { id: uid('e'), childId: String(o.childId), type: 'Case study', section: o.section || 'Sports', activity: String(o.activity || '').trim(), title: String(o.title || '').trim(), date: o.date, parts, ts: Date.now(), by: USER.id }; if (ph) e.photo = ph.id;
   S.events.push(e); save(); toast('Case study saved', 'ok'); go('#/case/' + e.id);
 };
 
@@ -7603,10 +7662,16 @@ function vCase(r) {
   const e = caseGet(r.id); if (!e) return `<h1>Case study</h1><p>Not found. It may have been cancelled.</p>`;
   if (!caseSees(e)) return `<h1>Case study</h1><p>${HIDDEN_TXT}</p>`;
   const c = child(e.childId), P = caseParts(e);
+  /* beta 1.48 (the owner, 10/12: "it should open nicer, on the computer with the photo on the right, on the phone at the end of the text"): the photo of the case study,
+     or the photo of the file of the child when the case study has none */
+  const photo = e.photo || casePhotoDoc(e, c), cap = [c ? fullName(c) : '', e.activity || caseSecLabel(e.section)].filter(Boolean).join(' · '), own = c && !photo ? photoOf(c) : '';
+  const pic = photo ? `<div class="csimg" data-fimg="${esc(photo)}" data-name="${esc(cap)}" data-alt="Photo of the case study">Opening the photo…</div>` : own ? `<div class="csimg"><img class="cph vph" src="${own}" data-name="${esc(cap)}" alt="Photo of the child"></div>` : '';
+  if (photo) setTimeout(fileImgs, 0);
   return `<div class="top"><div><h1>Case study <span class="chip c-orange">Draft</span></h1><p class="lead">${c ? childLink(c) : ''} · ${esc(caseSecLabel(e.section))}${e.activity ? ' · ' + esc(e.activity) : ''} · ${esc(fmtDate(e.date))} · by ${esc(staffName(e.by))}${e.changedBy ? ' · changed by ' + esc(staffName(e.changedBy)) : ''}</p>
     <p style="margin:6px 0 0">${caseTag(e)}${e.sent ? ` <span class="sub">by ${esc(staffName(e.sentBy))}, ${esc(fmtDate(e.sentOn))}</span>` : ''}</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${!e.sent && caseCanChange(e) ? `<button class="btn pri" data-cs="send" data-id="${esc(e.id)}">Send to the Education office</button>` : ''}<button class="btn${!e.sent && caseCanChange(e) ? '' : ' pri'}" data-cs="word" data-id="${esc(e.id)}">Download in Word</button>${caseCanChange(e) ? `<a class="btn" href="#/case/${esc(e.id)}/edit">Change</a>` : ''}${c ? `<a class="btn" href="#/child/${esc(c.id)}">Go to the file of the child</a>` : ''}</div></div>
-    <section class="card" style="max-width:720px">${e.title ? `<p class="cstitle">${esc(e.title)}</p>` : ''}${casePartsOf(e).map(([k, l], i) => `<h2 style="margin-top:${i ? 18 : 0}px">${i + 1}. ${esc(l)}</h2><p style="white-space:pre-wrap;margin:4px 0 0">${P[k] ? esc(P[k]) : '<span class="sub">Not written</span>'}</p>`).join('')}</section>
+    <div class="csview${pic ? ' cspic' : ''}"><section class="card cstext">${e.title ? `<p class="cstitle">${esc(e.title)}</p>` : ''}${casePartsOf(e).map(([k, l], i) => `<div class="cspart"><h2>${i + 1}. ${esc(l)}</h2><p>${P[k] ? esc(P[k]) : '<span class="sub">Not written</span>'}</p></div>`).join('')}</section>
+    ${pic ? `<figure class="card csfig">${pic}<figcaption>${esc(cap)}</figcaption></figure>` : ''}</div>
     ${typeof cancelBtn === 'function' && caseCanChange(e) ? `<p>${cancelBtn('event', e)}</p>` : ''}`;
 }
 function caseDocx(e) {
@@ -8121,9 +8186,11 @@ function vWeek(r) {
   let w = r.q.get('w'); if (r.path === 'weekend' && /^\d{4}-\d{2}-\d{2}$/.test(w || '') && new Date(w + 'T12:00:00').getDay() === 6) w = addDays(w, -5); /* a link of beta 1.9 carries the Saturday */
   const sec = WP_SECTORS.some(x => x[0] === r.id) ? r.id : '', isC = WK_UNITS.includes(sec);
   const mon = w ? wpOkMon(w) : r.sub === 'edit' && isC ? wpTarget(sec) : wpMon();
-  if (isC) return r.sub === 'edit' ? vWeekEdit(sec, mon) : vWeekOne(sec, mon);
+  if (isC) return r.sub === 'edit' ? vWeekEdit(sec, mon) : vWeekOne(sec, mon, r.q.get('d'));
   if (sec && (seesOverview() || (USER && !GUEST && staffAreas(USER).includes(sec)))) return vWeekSector(sec, mon);
   const mine = USER && !GUEST ? WK_UNITS.filter(c => wkWriter(USER, c)) : [], adm = seesOverview();
+  /* beta 1.48 (comments of 10/12: "nothing is clear on the phone"): on a phone the person of one centre opens the plan of that centre at once; the other plans are under Change */
+  if (isPhone() && !sec && !adm && USER && !GUEST) { const own = WK_UNITS.filter(c => staffAreas(USER).includes(c)); if (own.length === 1) return vWeekOne(own[0], mon, r.q.get('d')); }
   const row = c => { const e = wpGet(c, mon), d = wpDraft(c, mon), st = e ? wpStat(e, mon) : null;
     return `<a class="cyp-row cyp-row--link wkc" href="#/week/${c}?w=${mon}">${wpDisc(c)}<span class="cyp-row__text"><b>${esc(wkLabel(c))}</b><span>${e ? esc(e.goal || wpSentLine(c, mon)) : d ? 'Draft saved by ' + esc(staffName(d.by)) + ', ' + esc(wpWhen(d)) : 'No plan for this week'}</span>${st ? `<span>${st.acts ? st.acts + (st.acts === 1 ? ' activity' : ' activities') : e.file ? 'File attached' : 'No activity written'}${st.no ? ' · ' + st.no + ' not done' : ''}${st.top ? ' · priority activities done: ' + st.topDone + ' of ' + st.top : ''}</span>` : ''}</span>${wpTag(e, mon, d)}${st && st.closed ? '<span class="cyp-tag">Closed</span>' : ''}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`; };
   const todo = mine.filter(c => !wpGet(c, mon));
@@ -8131,50 +8198,94 @@ function vWeek(r) {
   ${wpPager(mon)}
   ${adm ? (isPhone() ? '' : wpTiles(mon)) + `<h2 class="wph">Sector by sector</h2>` /* beta 1.24 (comment of 2/12): on a phone the page starts from the sectors, the four numbers stay on the computer */ + wpSectorGrid(mon) + wpPeopleCard(mon) : `<section class="card wpflush"><div class="cyp-rows">${WK_UNITS.map(row).join('')}</div></section>`}`;
 }
-function wpFactsCard(k, mon) {
+function wpFactsCard(k, mon) { return wpFactsParts(k, mon).map(x => x.html).join(''); }
+function wpFactsParts(k, mon) {
   const F = wpFacts(k, mon), T = wpTaskStat(k, mon), ends = taskEnds();
-  return `<section class="card ocard" id="wpfacts"><div class="ohead"><h2>Recorded in the app in this week</h2></div>
+  return [{ id: 'wpfacts', title: 'Recorded in the app in this week', html: `<section class="card ocard" id="wpfacts"><div class="ohead"><h2>Recorded in the app in this week</h2></div>
     <div class="cyp-rows">${F.facts.map(x => `<a class="cyp-row cyp-row--link" href="${x.href}"><span class="cyp-row__text"><b>${esc(x.label)}</b></span><span class="wpn">${x.n}${x.of ? ' of ' + x.of : ''}</span>${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`).join('')}</div>
-    ${F.groups.length ? `<ul class="wpgl">${F.groups.map(e => `<li><b>${esc(e.kind || 'Group activity')}</b>${e.topic ? ': ' + esc(e.topic) : ''} · ${esc(fmtDate(e.date))} · ${(e.children || []).length} children</li>`).join('')}</ul>` : ''}</section>
-  <section class="card taskcard" id="wptasks"><div class="thead"><h2>Tasks of ${esc(wpSecLabel(k))} · ${T.open.length} open${T.late.length ? ` <span class="chip c-red">${T.late.length} late</span>` : ''}</h2><span class="tbtns">${taskGiver() ? '<a class="btn sm" href="#/tasks/new">Give a task</a>' : ''}</span></div>
-    ${T.open.length || T.done.length ? T.open.sort(taskOrder).concat(T.done).slice(0, 12).filter(taskSees).map(t => taskRow(t, ends, { home: true })).join('') || '<p class="empty">No task you can see.</p>' : '<p class="empty">No open task, none done in this week.</p>'}</section>`;
+    ${F.groups.length ? `<ul class="wpgl">${F.groups.map(e => `<li><b>${esc(e.kind || 'Group activity')}</b>${e.topic ? ': ' + esc(e.topic) : ''} · ${esc(fmtDate(e.date))} · ${(e.children || []).length} children</li>`).join('')}</ul>` : ''}</section>` },
+  { id: 'wptasks', title: 'Tasks of ' + wpSecLabel(k), note: T.open.length + ' open', html: `<section class="card taskcard" id="wptasks"><div class="thead"><h2>Tasks of ${esc(wpSecLabel(k))} · ${T.open.length} open${T.late.length ? ` <span class="chip c-red">${T.late.length} late</span>` : ''}</h2><span class="tbtns">${taskGiver() ? '<a class="btn sm" href="#/tasks/new">Give a task</a>' : ''}</span></div>
+    ${T.open.length || T.done.length ? T.open.sort(taskOrder).concat(T.done).slice(0, 12).filter(taskSees).map(t => taskRow(t, ends, { home: true })).join('') || '<p class="empty">No task you can see.</p>' : '<p class="empty">No open task, none done in this week.</p>'}</section>` }];
 }
 function vWeekSector(k, mon) {
   return `<div class="top"><div><h1 class="keyh">${wpDisc(k)}${esc(wpSecLabel(k))} · The week</h1><p class="lead">${esc(wpLabel(mon))}</p></div><a class="btn" href="#/week?w=${mon}">Back</a></div>
   ${wpPager(mon)}${wpFactsCard(k, mon)}`;
 }
-function wpTable(rows, M, mon, i, can, unit) {
-  const C = wkCols(unit);
-  const past = addDays(mon, i) <= today();
-  return `<div class="tw"><table class="cyp-table otab wktab"><thead><tr>${C.map(([k, l]) => `<th>${l}</th>`).join('')}<th>Done?</th></tr></thead><tbody>${rows.map(r => { const m = M[r.id], no = m && m.v === 'no';
-    return `<tr${no ? ' class="wpno"' : ''}><td class="wka">${esc(r.a).replace(/\n/g, '<br>')}</td>${C.slice(1).map(([k, l]) => `<td data-l="${l}">${esc(r[k] || '')}</td>`).join('')}<td class="wpm">${no ? `<span class="cyp-tag cyp-tag--danger">Not done</span><span class="wpwhy">${esc(m.note || '')}</span>${can ? `<button type="button" class="btn sm" data-wact="mark" data-key="${esc(r.id)}" data-v="">It was done</button>` : ''}` : can && past ? `<button type="button" class="btn sm" data-wact="mark" data-key="${esc(r.id)}" data-v="no" data-what="${esc(r.a)}">Not done</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+function wpTable(rows, M, mon, i, can, unit, cols) {
+  const C = cols || wkCols(unit), slim = C.length < wkCols(unit).length;
+  const past = addDays(mon, i) <= today(), done = can || rows.some(r => M[r.id] && M[r.id].v === 'no'); /* a reader with no mark to read gets no empty column */
+  return `<div class="tw"><table class="cyp-table otab wktab${slim ? ' wkslim' : ''}${done ? '' : ' wknod'}"><thead><tr>${C.map(([k, l]) => `<th>${l}</th>`).join('')}${done ? '<th>Done?</th>' : ''}</tr></thead><tbody>${rows.map(r => { const m = M[r.id], no = m && m.v === 'no';
+    return `<tr${no ? ' class="wpno"' : ''}><td class="wka">${esc(r.a).replace(/\n/g, '<br>')}</td>${C.slice(1).map(([k, l]) => `<td data-l="${l}">${esc(r[k] || '')}</td>`).join('')}${done ? '' : '</tr>'}${!done ? '' : `<td class="wpm">${no ? `<span class="cyp-tag cyp-tag--danger">Not done</span><span class="wpwhy">${esc(m.note || '')}</span>${can ? `<button type="button" class="btn sm" data-wact="mark" data-key="${esc(r.id)}" data-v="">It was done</button>` : ''}` : can && past ? `<button type="button" class="btn sm" data-wact="mark" data-key="${esc(r.id)}" data-v="no" data-what="${esc(r.a)}">Not done</button>` : ''}</td></tr>`}`; }).join('')}</tbody></table></div>`;
 }
 /* the seven days of the plan in one row: how many activities, how many not done. A tap goes to the day */
-function wpStrip(x, M, mon) {
+function wpStrip(x, M, mon, days) {
   const t = today();
-  return `<section class="card wpstripc"><h2>Activities, day by day</h2><div class="wpstrip">${WP_DAYS.map((n, i) => { const d = addDays(mon, i), rows = wpRows(x, i), no = rows.filter(r => M[r.id] && M[r.id].v === 'no').length;
+  return `<section class="card wpstripc"><h2>Activities, day by day</h2><div class="wpstrip">${WP_DAYS.map((n, i) => { const d = addDays(mon, i), rows = days ? days[i] : wpRows(x, i), no = rows.filter(r => M[r.id] && M[r.id].v === 'no').length;
     return `<button type="button" class="wpsd${d === t ? ' now' : d < t ? ' past' : ''}" data-wact="jump" data-day="${i}"${rows.length ? '' : ' disabled'} aria-label="${n}: ${rows.length} activities${no ? ', ' + no + ' not done' : ''}"><span class="label-caps">${n.slice(0, 3)}</span><b>${Number(d.slice(8))}</b>${rows.length ? `<span class="wpsn">${rows.length}<i> ${rows.length === 1 ? 'activity' : 'activities'}</i></span>` : ''}${no ? `<span class="cyp-tag cyp-tag--danger">${no}<i> not done</i></span>` : ''}</button>`; }).join('')}</div></section>`;
 }
-function vWeekOne(centre, mon) {
+function wpTopRow(t, n, M, live, can) { const m = M[t.id], mine = live && (can || (USER && t.who === USER.id)), by = WP_DAYS[Number(t.wd)] || '';
+    return `<div class="cyp-row wptrow"><span class="wptn">${n + 1}</span><span class="cyp-row__text"><b>${esc(t.w)}</b><span>${esc(staffName(t.who))}${by ? ' · by ' + by : ''}${m && m.v === 'no' && m.note ? ' · ' + esc(m.note) : ''}</span></span>${m ? `<span class="cyp-tag cyp-tag--${m.v === 'done' ? 'ok' : 'danger'}">${m.v === 'done' ? dsIcon('check') + 'Done' : 'Not done'}</span>${mine ? `<button type="button" class="btn sm" data-wact="mark" data-key="${esc(t.id)}" data-v="">Change</button>` : ''}` : mine ? `<span class="wpbtns"><button type="button" class="btn sm pri" data-wact="mark" data-key="${esc(t.id)}" data-v="done">Done</button><button type="button" class="btn sm" data-wact="mark" data-key="${esc(t.id)}" data-v="no" data-what="${esc(t.w)}">Not done</button></span>` : ''}</div>`; }
+/* ---------- beta 1.48: the plan on a phone, one day at a time (comments of 10/12: "it shows very badly", "nothing is clear on the phone") ----------
+   The seven days are seven boxes on one row, today chosen; under them the activities of that day, the time on the left and the activity beside it,
+   never a table. Then the priority activities, and the rest closed under its title. A computer keeps the tables. */
+function wpTimeHtml(t) { const m = /^(.*?\d.*?)\s*(?:-|–|—|\bto\b)\s*(\d.*)$/i.exec(t || ''); return m ? `${esc(m[1].trim())}<span>${esc(m[2].trim())}</span>` : esc(t || ''); }
+function wpDayList(rows, M, mon, i, can) {
+  const past = addDays(mon, i) <= today();
+  return `<div class="wpl">${rows.map(r => { const m = M[r.id], no = m && m.v === 'no', more = [r.v, r.s, r.i ? 'In ' + r.i : '', r.o ? 'Out ' + r.o : ''].filter(Boolean).join(' · ');
+    return `<div class="wplr${no ? ' wpno' : ''}"><span class="wplt">${wpTimeHtml(r.t)}</span><span class="wpla"><b>${esc(r.a)}</b>${more ? `<span>${esc(more)}</span>` : ''}${no ? `<span class="wplno"><span class="cyp-tag cyp-tag--danger">Not done</span> ${esc(m.note || '')}</span>` : ''}</span>${no ? (can ? `<button type="button" class="btn sm" data-wact="mark" data-key="${esc(r.id)}" data-v="">It was done</button>` : '') : can && past ? `<button type="button" class="btn sm" data-wact="mark" data-key="${esc(r.id)}" data-v="no" data-what="${esc(r.a)}">Not done</button>` : ''}</div>`; }).join('')}</div>`;
+}
+function wpDayPick(days, M, mon, sel) {
+  const t = today();
+  return `<div class="wpdp" role="group" aria-label="Day">${WP_DAYS.map((n, i) => { const d = addDays(mon, i), rows = days[i] || [], no = rows.filter(r => M[r.id] && M[r.id].v === 'no').length;
+    return `<a href="#" class="wpdb${i === sel ? ' on' : ''}${d === t ? ' today' : ''}${rows.length ? '' : ' none'}" data-q="d=${i}"${i === sel ? ' aria-current="true"' : ''} aria-label="${n} ${Number(d.slice(8))}, ${rows.length} ${rows.length === 1 ? 'activity' : 'activities'}${no ? ', ' + no + ' not done' : ''}"><span>${n.slice(0, 3)}</span><b>${Number(d.slice(8))}</b></a>`; }).join('')}</div>`;
+}
+function vWeekPhone(centre, mon, dq) {
+  const e = wpGet(centre, mon), can = wpCan(centre), d = can ? wpDraft(centre, mon) : null, show = e || d, ref = wpRef(centre, mon), closed = wpClosed(ref), adm = seesOverview();
+  const todo = can && !closed && (!e || d), editBtn = can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : '', dupBtn = can && !closed && !e && !d ? wpDupBtn(centre, mon) : '';
+  const word = e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : '';
+  const head = `<div class="top attop"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1></div>${attMoreBtn()}</div>
+  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sub wpml">Other weekly plans</p><div class="wpacts">${WK_UNITS.filter(c => c !== centre).map(c => `<a class="btn" href="#/week/${c}?w=${mon}">${esc(wkLabel(c))}</a>`).join('')}${adm ? `<a class="btn" href="#/week?w=${mon}">Sector by sector</a>` : ''}</div>${word || (!todo && editBtn) ? `<p class="sub wpml">This plan</p><div class="wpacts">${word}${todo ? '' : editBtn}</div>` : ''}</div></div>${todo ? `<div class="wpacts">${editBtn}${dupBtn}</div>` : ''}${wpPager(mon)}`;
+  const facts = adm || can ? wpFactsParts(centre, mon).map(x => pf(x.id, x.title, x.html, x.note || '')).join('') : '';
+  if (!show) return head + `<section class="card"><p class="empty">No plan sent for this week.</p></section>` + facts;
+  const x = e || d, st = wpStat(x, mon), M = st.M, top = wpTop(x), live = !!e && !closed, mayClose = can && live && addDays(mon, 4) <= today();
+  /* a plan sent as a Word file with no line: the days read from the file are shown, with nothing to mark */
+  const fr = x.file && !st.acts && typeof WF_READ === 'object' ? WF_READ[x.file] : null, fromFile = !!fr && fr.n > 0, days = WP_DAYS.map((n, i) => fromFile ? fr.days[i] : wpRows(x, i)), any = days.some(r => r.length);
+  const t = today(), inWeek = t >= mon && t <= addDays(mon, 6), first = days.findIndex(r => r.length), sel = /^[0-6]$/.test(dq || '') ? Number(dq) : inWeek ? (new Date(t + 'T12:00:00').getDay() + 6) % 7 : Math.max(0, first), rows = days[sel];
+  const fileBtns = x.file ? `<div class="wpacts"><button type="button" class="btn" data-dact="open" data-id="${esc(x.file)}" data-name="${esc(x.fileName || 'Weekly plan')}">Open the file</button>${!st.acts && can && !closed && /\.docx$/i.test(x.fileName || '') ? `<button type="button" class="btn pri" data-wact="fromfile" data-c="${centre}" data-w="${mon}">Fill the days from the file</button>` : ''}</div>` : '';
+  const count = n => `<span class="cyp-tag">${n} ${n === 1 ? 'activity' : 'activities'}</span>`;
+  return head + (d ? `<div class="cyp-banner cyp-banner--warn wksent">${dsIcon('alert')}Draft saved by ${esc(staffName(d.by))}, ${esc(wpWhen(d))}. Not sent yet${e ? ': this is the plan sent before' : ''}. <button type="button" class="btn sm" data-wact="drop">Drop the draft</button></div>` : '') + `
+  ${closed ? `<div class="cyp-banner wksent">${dsIcon('check')}Week closed by ${esc(staffName(closed.by))}, ${esc(wpWhen(closed))}. ${st.acts} ${st.acts === 1 ? 'activity' : 'activities'}, ${st.no} not done.${can ? ` <button type="button" class="btn sm" data-wact="reopen">Open the week again</button>` : ''}</div>` : ''}
+  ${x.goal ? `<section class="card wpgoal"><h2>Objective of the week</h2><p>${esc(x.goal)}</p></section>` : ''}
+  ${any ? `<section class="card wpdayc" id="wpdays">${wpDayPick(days, M, mon, sel)}<div class="wpdh"><h2>${esc(wpDayLong(addDays(mon, sel)))}</h2>${rows.length ? count(rows.length) : ''}</div>${rows.length ? wpDayList(rows, M, mon, sel, can && live && !fromFile) : '<p class="empty">No activity on this day.</p>'}${fromFile ? `<p class="sub wpfrom">Read from the file ${esc(x.fileName || '')}.</p>${fileBtns}` : ''}</section>`
+    : fr && fr.loose && fr.loose.length ? `<section class="card wpdayc" id="wpdays"><div class="wpdh"><h2>Programme in the file</h2>${count(fr.loose.length)}</div>${wpDayList(fr.loose, {}, mon, 0, false)}<p class="sub wpfrom">The file ${esc(x.fileName || '')} names no day.</p>${fileBtns}</section>`
+    : x.file ? `<section class="card" id="wpfile"><h2>File of the plan</h2><div class="wfbox" id="wfview" data-id="${esc(x.file)}"></div><div class="wpf">${fileBtns}</div></section>` : '<section class="card"><p class="empty">No activity written for this week.</p></section>'}
+  ${top.length ? `<section class="card cyp-c-${wpCat(centre)}" id="wptop"><h2>Priority activities · ${st.topDone} of ${top.length} done</h2><span class="cyp-bar wptb" aria-hidden="true"><i style="width:${Math.round(100 * st.topDone / top.length)}%"></i></span><div class="cyp-rows">${top.map((t, n) => wpTopRow(t, n, M, live, can)).join('')}</div></section>` : ''}
+  ${mayClose ? `<section class="card wpclose"><h2>End of the week</h2><button type="button" class="btn pri" data-wact="close">Close the week</button></section>` : ''}
+  ${e ? `<p class="sub wpsentl">${esc(wpSentLine(centre, mon))}</p>` : ''}
+  ${x.file && st.acts ? pf('wpfile', 'File of the plan', `<section class="card" id="wpfile"><h2>File of the plan</h2>${fileBtns}</section>`, '') : ''}
+  ${x.risk ? pf('wprisk', 'Challenges expected', `<section class="card"><h2>Challenges expected</h2><p>${esc(x.risk).replace(/\n/g, '<br>')}</p></section>`, '') : ''}` + `<div data-wpref="${ref}" hidden></div>` + facts;
+}
+function vWeekOne(centre, mon, dq) {
+  if (isPhone()) return vWeekPhone(centre, mon, dq);
   const e = wpGet(centre, mon), can = wpCan(centre), d = can ? wpDraft(centre, mon) : null, show = e || d, ref = wpRef(centre, mon), closed = wpClosed(ref);
-  /* a phone (beta 1.15): the title, the week, then the plan to tick. Going back, the Word file and changing the plan open from "Change"; a plan still to write keeps its button in sight */
-  const ph = isPhone(), todo = can && !closed && (!e || d), editBtn = can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : '';
   const dupBtn = can && !closed && !e && !d ? wpDupBtn(centre, mon) : '';
-  const head = ph ? `<div class="top attop"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1></div>${attMoreBtn()}</div>
-  <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><div class="wpacts"><a class="btn" href="#/week?w=${mon}">Back</a>${e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : ''}${todo ? '' : editBtn}</div></div></div>${todo ? `<div class="wpacts">${editBtn}${dupBtn}</div>` : ''}${wpPager(mon)}` : `<div class="top"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1><p class="lead">${esc(wpLabel(mon))}</p></div><div class="wpacts"><a class="btn" href="#/week?w=${mon}">Back</a>${e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : ''}${can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : ''}${dupBtn}</div></div>${wpPager(mon)}`;
+  const head = `<div class="top"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1><p class="lead">${esc(wpLabel(mon))}</p></div><div class="wpacts"><a class="btn" href="#/week?w=${mon}">Back</a>${e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : ''}${can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : ''}${dupBtn}</div></div>${wpPager(mon)}`;
   const facts = seesOverview() || can ? wpFactsCard(centre, mon) : '';
   if (!show) return head + `<section class="card"><p class="empty">No plan sent for this week.</p></section>` + facts;
   const x = e || d, st = wpStat(x, mon), M = st.M, top = wpTop(x), live = !!e && !closed, mayClose = can && live && addDays(mon, 4) <= today();
-  const topRow = (t, n) => { const m = M[t.id], mine = live && (can || (USER && t.who === USER.id)), by = WP_DAYS[Number(t.wd)] || '';
-    return `<div class="cyp-row wptrow"><span class="wptn">${n + 1}</span><span class="cyp-row__text"><b>${esc(t.w)}</b><span>${esc(staffName(t.who))}${by ? ' · by ' + by : ''}${m && m.v === 'no' && m.note ? ' · ' + esc(m.note) : ''}</span></span>${m ? `<span class="cyp-tag cyp-tag--${m.v === 'done' ? 'ok' : 'danger'}">${m.v === 'done' ? dsIcon('check') + 'Done' : 'Not done'}</span>${mine ? `<button type="button" class="btn sm" data-wact="mark" data-key="${esc(t.id)}" data-v="">Change</button>` : ''}` : mine ? `<span class="wpbtns"><button type="button" class="btn sm pri" data-wact="mark" data-key="${esc(t.id)}" data-v="done">Done</button><button type="button" class="btn sm" data-wact="mark" data-key="${esc(t.id)}" data-v="no" data-what="${esc(t.w)}">Not done</button></span>` : ''}</div>`; };
+  const topRow = (t, n) => wpTopRow(t, n, M, live, can);
+  /* a plan sent as a Word file with no line: the days read from the file, as on a phone (the owner, 10/12, on the Luigi file shown as a table: "it still reads badly") */
+  const fr = x.file && !st.acts && typeof WF_READ === 'object' ? WF_READ[x.file] : null, fromFile = !!fr && fr.n > 0, days = WP_DAYS.map((n, i) => fromFile ? fr.days[i] : wpRows(x, i));
+  /* a column that no line of the week fills is left out of the page: the programme of Luigi has the activity, the time and, for the outreach, the places */
+  const cols = wkCols(centre).filter(([k]) => k === 'a' || k === 't' || days.some(d => d.some(r => r[k])));
   return head + (d ? `<div class="cyp-banner cyp-banner--warn wksent">${dsIcon('alert')}Draft saved by ${esc(staffName(d.by))}, ${esc(wpWhen(d))}. Not sent yet${e ? ': this is the plan sent before' : ''}. <button type="button" class="btn sm" data-wact="drop">Drop the draft</button></div>` : '') + (e ? `<p class="sub wksent">${esc(wpSentLine(centre, mon))}. It is with the Education office and the Administration.</p>` : '') + `
   ${closed ? `<div class="cyp-banner wksent">${dsIcon('check')}Week closed by ${esc(staffName(closed.by))}, ${esc(wpWhen(closed))}. ${st.acts} ${st.acts === 1 ? 'activity' : 'activities'}, ${st.no} not done.${can ? ` <button type="button" class="btn sm" data-wact="reopen">Open the week again</button>` : ''}</div>` : ''}
   ${x.goal ? `<section class="card wpgoal"><h2>Objective of the week</h2><p>${esc(x.goal)}</p></section>` : ''}
   ${top.length ? `<section class="card cyp-c-${wpCat(centre)}" id="wptop"><h2>Priority activities · ${st.topDone} of ${top.length} done</h2><span class="cyp-bar wptb" aria-hidden="true"><i style="width:${Math.round(100 * st.topDone / top.length)}%"></i></span><div class="cyp-rows">${top.map(topRow).join('')}</div></section>` : ''}
-  ${x.file ? `<section class="card" id="wpfile"><h2>File of the plan</h2>${st.acts ? '' : `<div class="wfbox" id="wfview" data-id="${esc(x.file)}"></div>`}<div class="wpf wpacts"><button type="button" class="btn" data-dact="open" data-id="${esc(x.file)}" data-name="${esc(x.fileName || 'Weekly plan')}">Open the file: ${esc(x.fileName || 'plan')}</button>${!st.acts && can && !closed && /\.docx$/i.test(x.fileName || '') ? `<button type="button" class="btn pri" data-wact="fromfile" data-c="${centre}" data-w="${mon}">Fill the days from the file</button>` : ''}</div></section>` : ''}
-  ${st.acts ? wpStrip(x, M, mon) : ''}
-  ${WP_DAYS.map((n, i) => { const rows = wpRows(x, i), d = addDays(mon, i), t = today(), inWeek = t >= mon && t <= addDays(mon, 6); /* a phone: the day of today open, the other days one line each */
-    return rows.length ? pf('wpday' + i, wpDayLong(d), `<section class="card wpday" id="wpday${i}"><h2>${esc(wpDayLong(d))}</h2>${wpTable(rows, M, mon, i, can && live, centre)}</section>`, rows.length + (rows.length === 1 ? ' activity' : ' activities'), inWeek ? d === t : i === 0) : ''; }).join('')}
+  ${x.file ? `<section class="card" id="wpfile"><h2>File of the plan</h2>${st.acts ? '' : fromFile ? `<p class="sub wpfrom">${fr.n} activities read from this file. They are the days under here.</p>` : `<div class="wfbox" id="wfview" data-id="${esc(x.file)}"></div>`}<div class="wpf wpacts"><button type="button" class="btn" data-dact="open" data-id="${esc(x.file)}" data-name="${esc(x.fileName || 'Weekly plan')}">Open the file: ${esc(x.fileName || 'plan')}</button>${!st.acts && can && !closed && /\.docx$/i.test(x.fileName || '') ? `<button type="button" class="btn pri" data-wact="fromfile" data-c="${centre}" data-w="${mon}">Fill the days from the file</button>` : ''}</div></section>` : ''}
+  ${st.acts || fromFile ? wpStrip(x, M, mon, days) : ''}
+  ${WP_DAYS.map((n, i) => { const rows = days[i], d = addDays(mon, i), t = today(), inWeek = t >= mon && t <= addDays(mon, 6); /* a phone: the day of today open, the other days one line each */
+    return rows.length ? pf('wpday' + i, wpDayLong(d), `<section class="card wpday" id="wpday${i}"><h2>${esc(wpDayLong(d))}</h2>${wpTable(rows, M, mon, i, can && live && !fromFile, centre, cols)}</section>`, rows.length + (rows.length === 1 ? ' activity' : ' activities'), inWeek ? d === t : i === 0) : ''; }).join('')}
   ${st.acts ? '' : x.file ? '' : '<section class="card"><p class="empty">No activity written for this week.</p></section>'}
   ${x.risk ? `<section class="card"><h2>Challenges expected</h2><p>${esc(x.risk).replace(/\n/g, '<br>')}</p></section>` : ''}
   ${mayClose ? `<section class="card wpclose"><h2>End of the week</h2><button type="button" class="btn pri" data-wact="close">Close the week</button></section>` : ''}` + `<div data-wpref="${ref}" hidden></div>` + facts;
@@ -8208,21 +8319,24 @@ function vWeekEdit(centre, mon) {
   if (!wpCan(centre) || wpClosed(wpRef(centre, mon))) return vWeekOne(centre, mon);
   const st = wpState(centre, mon), was = wpGet(centre, mon), dr = wpDraft(centre, mon);
   if (UI.wpDupWant === st.key) { UI.wpDupWant = null; if (!was && !dr) wpDup(centre, mon); }
+  /* beta 1.48 (comment of 10/12: "fix the phone interface"): on a phone each day and the priority activities are one closed line with their count; an empty plan opens on Monday */
+  const none = !st.days.some(d => d.length), written = st.top.filter(t => t.w).length;
   const day = (n, i) => { const rows = st.days[i] || [], prev = i > 0 && (st.days[i - 1] || []).length;
-    return `<section class="card wkday"><h2>${esc(wpDayLong(addDays(mon, i)))}</h2>${rows.length ? `<div class="wkrows"><div class="wkhead${centre === 'Sports' ? ' wk4' : ''}" aria-hidden="true">${wkCols(centre).map(([k, l]) => `<span>${l}</span>`).join('')}<span></span></div>${rows.map((r, x) => wpRowHtml(r, i, x, centre)).join('')}</div>` : ''}<div class="wpadd"><button type="button" class="btn" data-wact="add" data-day="${i}">Add an activity</button>${!rows.length && prev ? `<button type="button" class="btn" data-wact="same" data-day="${i}">Same as ${WP_DAYS[i - 1]}</button>` : ''}</div></section>`; };
+    return pf('wke' + i, wpDayLong(addDays(mon, i)), `<section class="card wkday"><h2>${esc(wpDayLong(addDays(mon, i)))}</h2>${rows.length ? `<div class="wkrows"><div class="wkhead${centre === 'Sports' ? ' wk4' : ''}" aria-hidden="true">${wkCols(centre).map(([k, l]) => `<span>${l}</span>`).join('')}<span></span></div>${rows.map((r, x) => wpRowHtml(r, i, x, centre)).join('')}</div>` : ''}<div class="wpadd"><button type="button" class="btn" data-wact="add" data-day="${i}">Add an activity</button>${!rows.length && prev ? `<button type="button" class="btn" data-wact="same" data-day="${i}">Same as ${WP_DAYS[i - 1]}</button>` : ''}</div></section>`, rows.length ? rows.length + (rows.length === 1 ? ' activity' : ' activities') : 'Empty', none && i === 0); };
   return `<div class="top"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1><p class="lead">${esc(wpLabel(mon))}</p></div><a class="btn" href="#/week/${centre}?w=${mon}">Back</a></div>
   ${wpPager(mon)}
-  ${st.read ? `<div class="note" id="wfnote">${st.read.n ? st.read.n + (st.read.n === 1 ? ' activity' : ' activities') + ' read from ' + esc(st.read.name) + '. Check the days, then send the plan.' : 'No activity could be read from ' + esc(st.read.name) + '. Write the days here, or send the file as it is.'}</div>` : st.from ? `<div class="note wfcopy" id="wfnote"><span>This is the plan of the week of ${esc(wpShort(st.from))}. Change what is different, then send it.</span><button type="button" class="btn sm" data-wact="empty">Start from an empty plan</button></div>` : dr ? `<div class="note">Draft saved by ${esc(staffName(dr.by))}, ${esc(wpWhen(dr))}. Not sent yet.</div>` : ''}
+  ${st.read ? `<div class="note" id="wfnote">${st.read.n ? st.read.n + (st.read.n === 1 ? ' activity' : ' activities') + ' read from ' + esc(st.read.name) + '. Check the days, then send the plan.' + (st.read.unsure ? ' ' + st.read.unsure + (st.read.unsure === 1 ? ' line holds' : ' lines hold') + ' several activities, because the times and the activities of the file are not side by side.' : '') + (st.read.left ? ' ' + st.read.left + (st.read.left === 1 ? ' line' : ' lines') + ' of the file with no day ' + (st.read.left === 1 ? 'was' : 'were') + ' left out.' : '') : 'No activity could be read from ' + esc(st.read.name) + '. Write the days here, or send the file as it is.'}</div>` : st.from ? `<div class="note wfcopy" id="wfnote"><span>This is the plan of the week of ${esc(wpShort(st.from))}. Change what is different, then send it.</span><button type="button" class="btn sm" data-wact="empty">Start from an empty plan</button></div>` : dr ? `<div class="note">Draft saved by ${esc(staffName(dr.by))}, ${esc(wpWhen(dr))}. Not sent yet.</div>` : ''}
   ${!st.from && !was && wpBefore(centre, mon) ? `<div class="wpacts" id="wpdup">${wpDupBtn(centre, mon)}</div>` : ''}
   <form data-form="weekplan" class="wkform"><input type="hidden" name="centre" value="${centre}"><input type="hidden" name="mon" value="${mon}"><input type="hidden" name="rev" value="0">
   <section class="card wkfile"><h2>The plan as a file</h2><label class="f wpf"><span>Word, PDF or photo, up to 3 MB</span><input class="in" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*" data-file="wk"><span class="hint" data-fileinfo="wk">${typeof FILE_PICK === 'object' && FILE_PICK.wk ? 'Ready: ' + esc(FILE_PICK.wk.name) + ' · ' + kb(FILE_PICK.wk.size) : st.fileName ? 'Now: ' + esc(st.fileName) + '. A new file takes its place.' : 'A Word file (.docx) fills the days below. A PDF or a photo is sent as it is.'}</span></label>${st.file && !(typeof FILE_PICK === 'object' && FILE_PICK.wk) && /\.docx$/i.test(st.fileName || '') && !st.days.some(d => d.length) ? `<div class="wpadd"><button type="button" class="btn" data-wact="fromfile">Fill the days from this file</button></div>` : ''}</section>
   <section class="card"><h2>Objective of the week</h2><label class="f wpf"><span>One sentence</span><textarea class="in" rows="2" maxlength="240" data-g="goal">${esc(st.goal)}</textarea></label></section>
-  <section class="card"><h2>Priority activities</h2>
-    <div class="wptops">${st.top.map((t, n) => `<div class="wptop" data-n="${n}" data-rid="${esc(t.id)}"><label class="f wpw"><span>Priority activity ${n + 1}</span><input class="in" data-k="w" maxlength="140" value="${esc(t.w)}"></label><label class="f"><span>Person responsible</span><select class="in" data-k="who" aria-label="Person responsible for priority activity ${n + 1}">${wpStaffOpts(centre, t.who)}</select></label><label class="f"><span>By when</span><select class="in" data-k="wd" aria-label="Day of priority activity ${n + 1}">${WP_DAYS.map((x, i) => `<option value="${i}"${String(i) === String(t.wd) ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>`).join('')}</div></section>
+  ${pf('wketop', 'Priority activities', `<section class="card"><h2>Priority activities</h2>
+    <div class="wptops">${st.top.map((t, n) => `<div class="wptop" data-n="${n}" data-rid="${esc(t.id)}"><label class="f wpw"><span>Priority activity ${n + 1}</span><input class="in" data-k="w" maxlength="140" value="${esc(t.w)}"></label><label class="f"><span>Person responsible</span><select class="in" data-k="who" aria-label="Person responsible for priority activity ${n + 1}">${wpStaffOpts(centre, t.who)}</select></label><label class="f"><span>By when</span><select class="in" data-k="wd" aria-label="Day of priority activity ${n + 1}">${WP_DAYS.map((x, i) => `<option value="${i}"${String(i) === String(t.wd) ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>`).join('')}</div></section>`, written + ' of 3 written')}
   ${WP_DAYS.map(day).join('')}
   <section class="card"><h2>Challenges expected</h2><label class="f wpf"><span>And the way forward</span><textarea class="in" rows="2" maxlength="400" data-g="risk">${esc(st.risk)}</textarea></label></section>
   <div class="wkend"><button class="btn pri">${was ? 'Send the changed plan' : 'Send the plan'}</button><button type="button" class="btn" data-wact="draft">Save the draft</button><span class="sub">Send gives the plan to the Education office and the Administration. A draft is seen only by the supervisors of the centre.</span></div></form>`;
 }
+function wpFoldOpen(id) { const page = location.hash.split('?')[0]; if (!UI.pf || UI.pf.page !== page) UI.pf = { page, open: {} }; UI.pf.open[id] = true; }
 function wpRead() {
   const f = document.querySelector('form[data-form="weekplan"]'); if (!f || !UI.wp) return null;
   const days = WP_DAYS.map(() => []), blank = { a: '', t: '', v: '', s: '', i: '', o: '' };
@@ -8250,6 +8364,7 @@ document.addEventListener('click', e => {
     return put(); }
   if (act === 'add' || act === 'rm' || act === 'same') { e.preventDefault(); if (!wpRead()) return; const di = Number(b.dataset.day), L = UI.wp.days[di];
     if (act === 'add') L.push(wpBlank(1)[0]); else if (act === 'rm') L.splice(Number(b.dataset.n), 1); else UI.wp.days[di] = UI.wp.days[di - 1].map(r => Object.assign({}, r, { id: wpId() }));
+    if (act !== 'rm') wpFoldOpen('wke' + di);
     wpDraftSave(); const y = window.scrollY; render(); window.scrollTo(0, y);
     if (act === 'add') { const rows = document.querySelectorAll('.wkrow[data-day="' + di + '"]'), last = rows[rows.length - 1]; if (last) last.querySelector('textarea').focus(); }
     return; }
@@ -8314,7 +8429,10 @@ function wpHome() {
    The owner, 10/12: "when they upload it as a document, the fields in the app are filled by themselves; the Education office must see the programme inside the app".
    A .docx is a zip: word/document.xml is read into paragraphs and tables (wfBlocks), then the days are looked for (wfFromBlocks):
    a table with one line for each activity and a column of days or a day written above it, a timetable with the days on top, a timetable with the days on the left,
-   lines under the name of a day. A plan sent as a file with no line written shows the file inside the page (wfHtml). A PDF and a photo stay files to open. */
+   lines under the name of a day. A plan sent as a file with no line written shows the file inside the page (wfHtml). A PDF and a photo stay files to open.
+   Beta 1.48 (comments of 10/12 on the Luigi plan: "the filling from the file does not work at all"): a cell that holds the whole day, the times one under the other
+   and the activities one under the other, becomes one line for each time (wfStack); the names of the columns are looked for under the title rows of a table;
+   a day written with other words ("MONDAY 7TH DECEMBER 2026 - OUTREACH DAY") is a day; the lines of a file that names no day are kept (loose) and the person chooses their days. */
 function wfIsDocx(rec) { return !!rec && (/\.docx$/i.test(rec.name || '') || /wordprocessingml/.test(rec.mime || '')); }
 function wfBuf(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
 async function wfBlocks(buf) {
@@ -8355,13 +8473,40 @@ function wfDays(text, dates) {
 function wfHead(t) {
   if (t.length > 60) return []; const d = wfDays(t); if (!d.length) return [];
   const rest = t.toLowerCase().replace(WF_DAY, ' ').replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|to|and|the|of|for|from|on|till|until|programme|program|activities|plan|schedule|timetable|st|nd|rd|th)\b/g, ' ').replace(/[^a-z]+/g, '');
-  return rest.length <= 3 ? d : [];
+  if (rest.length <= 3) return d;
+  /* beta 1.48: the day opens the line, no time is in it, and the line is a title: capitals, a colon or a dash after the day, or a date */
+  const low = t.toLowerCase(); WF_DAY.lastIndex = 0; const m = WF_DAY.exec(low); WF_DAY.lastIndex = 0;
+  if (!m || m.index > 1 || WF_TIME.test(t)) return [];
+  const after = low.slice(m.index + m[0].length);
+  return (t === t.toUpperCase() && t.split(/\s+/).length <= 8) || /^\s*[:\-–—]/.test(after) || /\b20\d\d\b|\b\d{1,2}(st|nd|rd|th)\b|\b\d{1,2}[\/.]\d{1,2}\b/.test(after) ? d : [];
 }
 const WF_TIME = /\d{1,2}\s*[:.h]\s*\d{2}|\b\d{1,2}\s*(am|pm|hrs|hours)\b/i;
 /* "08:00 - 09:00 Breakfast": the time, then the activity */
 function wfSplit(t) {
   const n = '(?:\\d{1,2}\\s*[:.h]\\s*\\d{2}|\\d{1,2})\\s*(?:hrs|hours|am|pm)?', m = new RegExp('^\\s*(' + n + '(?:\\s*(?:-|–|—|to)\\s*' + n + ')?)\\s*[:\\-–—]?\\s+(\\S[\\s\\S]*)$', 'i').exec(t);
   return m && WF_TIME.test(m[1]) ? { t: m[1].replace(/\s+/g, ' ').trim(), a: m[2].trim() } : { t: '', a: String(t).trim() };
+}
+/* beta 1.48: a cell with the times of the whole day, one under the other, beside a cell with the activities one under the other: one line for each time.
+   When the two cells do not have the same number of lines they cannot be paired: one line with the first and the last time, counted in st.unsure.
+   A cell of lines that start with a time ("08:00 Breakfast") is one line for each time. */
+const WF_TIMES = /\d{1,2}\s*[:.h]\s*\d{2}\s*(?:hrs|hours|am|pm)?|\b\d{1,2}\s*(?:am|pm|hrs|hours)\b/gi;
+/* a time as the app writes it: "09:00 – 1 1:00" is 09:00 - 11:00, "09:30- 12:00" is 09:30 - 12:00 (the Luigi programme, 10/12) */
+function wfTimeFix(t) {
+  let s = String(t || '').replace(/\s+/g, ' ').trim().replace(/(^|[^\d:.])(\d) (\d)\s*([:.])\s*(\d{2})(?!\d)/g, (m, p, x, y, c, mm) => Number(x + y) <= 23 ? p + x + y + c + mm : m);
+  return s;
+}
+function wfLines(s) { return String(s || '').split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean); }
+function wfTimeCell(s) { const l = wfLines(s); return l.length > 0 && l.every(x => x.length <= 30 && WF_TIME.test(x)); }
+function wfStack(o, st) {
+  const al = wfLines(o.a), tl = wfLines(o.t);
+  if (tl.length > 1 && wfTimeCell(o.t)) {
+    if (al.length === tl.length) { const vl = wfLines(o.v), sl = wfLines(o.s), pick = (l, n) => l.length === tl.length ? l[n] : l.join(' '); return tl.map((t, n) => Object.assign({}, o, { t, a: al[n], v: pick(vl, n), s: pick(sl, n) })); }
+    const all = tl.join(' ').match(WF_TIMES) || []; if (st) st.unsure++;
+    return [Object.assign({}, o, { t: all.length > 1 ? all[0].trim() + ' - ' + all[all.length - 1].trim() : tl.join(' ') })];
+  }
+  if (!tl.length && al.length > 1) { const each = al.map(wfSplit), timed = each.filter(x => x.t).length;
+    if (timed >= 2 && timed * 2 >= al.length) { const out = []; for (const x of each) { if (x.t || !out.length) out.push(Object.assign({}, o, { t: x.t, a: x.a })); else out[out.length - 1].a += '\n' + x.a; } return out; } }
+  return [Object.assign({}, o, { t: tl.join(' ') })];
 }
 /* what a column holds, from the word on top of it */
 function wfCol(h) {
@@ -8379,9 +8524,11 @@ function wfTable(T, st) {
   /* each row as wide as the table: a cell that covers three columns is in three places, first only once */
   const G = T.map(row => { const g = []; for (const c of row) for (let k = 0; k < c.span; k++) g.push({ t: c.t, cont: c.cont, first: k === 0, span: c.span }); return g; });
   const W = Math.max(...G.map(r => r.length)), cell = (r, c) => (G[r] && G[r][c]) || { t: '', first: true, span: 1 };
-  const add = (days, o) => { const a = String(o.a || '').split('\n').filter(l => !/^not done\b/i.test(l)).join('\n').trim(); if (!a) return; if (!days.length) { st.lost++; return; } st.rows.push(Object.assign({}, o, { a, days })); };
+  const add = (days, o) => { const a = String(o.a || '').split('\n').filter(l => !/^not done\b/i.test(l)).join('\n').trim(); if (!a) return; for (const x of wfStack(Object.assign({}, o, { a }), st)) { x.t = wfTimeFix(x.t); x.a = String(x.a || '').replace(/[ \t]*[-–;]+$/, ''); if (days.length) st.rows.push(Object.assign(x, { days })); else { st.lost++; st.loose.push(x); } } };
   let h = -1, cols = null, dayCols = null;
-  for (let r = 0; r < Math.min(3, G.length) && h < 0; r++) {
+  /* the names of the columns are in the first three rows, or lower when the rows above are a title: one cell written, across the table (beta 1.48) */
+  const title = r => new Set(G[r].filter(c => c.t).map(c => c.t)).size <= 1;
+  for (let r = 0; r < Math.min(10, G.length) && h < 0; r++) { if (r > 2 && !title(r - 1)) break;
     const dc = G[r].map(c => c.t.length <= 40 ? wfDays(c.t) : []);
     if (G[r].filter((c, i) => c.first && dc[i].length).length >= 3) { h = r; dayCols = dc; break; }
     const cm = G[r].map(c => c.first ? wfCol(c.t) : ''), n = cm.filter(Boolean).length;
@@ -8391,9 +8538,30 @@ function wfTable(T, st) {
   if (cols && G[h].some(c => /priorit/i.test(c.t))) { const cs = cols.indexOf('s'), cw = G[h].findIndex(c => /when|day/i.test(c.t));
     for (let r = h + 1; r < G.length; r++) { const w = cell(r, 0).t; if (!w) continue; const nm = cs >= 0 ? cell(r, cs).t.toLowerCase() : '', s = nm && activeStaff().find(x => x.name.toLowerCase() === nm), wd = cw >= 0 ? wfDays(cell(r, cw).t)[0] : null; st.top.push({ w, who: s ? s.id : '', wd: wd == null ? '4' : String(wd) }); }
     return; }
+  /* beta 1.48, the Luigi programme (the owner, 10/12, with the file: "it still reads badly"): the day on the left, then for each part of the day
+     a cell with the times one under the other and a cell with the activities one under the other (morning, afternoon), then a cell with no time (the day street outreach).
+     Each time goes with the activity on its line. One time and several activities: the first has the time, the others follow it. A cell with no time is one activity:
+     its first line, and the lines under it as the place. A column of remarks is left out */
+  { const dayRow = r => G[r][0] && G[r][0].t.length <= 40 && wfDays(G[r][0].t, true).length > 0, firsts = r => G[r].map((c, i) => ({ c, i })).filter(x => x.i > 0 && x.c.first && x.c.t);
+    const paired = r => { const f = firsts(r), tc = f.filter(x => wfTimeCell(x.c.t)); return tc.length >= 2 || (!!cols && !cols.includes('t') && tc.length === 1 && f.length > 1 && wfLines(tc[0].c.t).length > 1); };
+    const dr = G.map((x, r) => r).filter(dayRow), pr = dr.filter(paired);
+    if (pr.length >= 2 || (pr.length === 1 && dr.length === 1)) { const r0 = dr[0];
+      const label = c => { for (let r = r0 - 1; r >= 0; r--) { const t = cell(r, c).t; if (t && !cell(r, c).cont) return t; } return ''; };
+      const tidy = l => l.replace(/\s*[;:,.\-–]+$/, '').trim(), sent = l => l === l.toUpperCase() && /[A-Z]/.test(l) && l.length <= 40 ? l.charAt(0) + l.slice(1).toLowerCase() + ':' : l;
+      for (let r = r0; r < G.length; r++) { if (dayRow(r)) st.cur = wfDays(G[r][0].t, true); const f = firsts(r);
+        for (let k = 0; k < f.length; k++) { const x = f[k], n = f[k + 1];
+          if (wfTimeCell(x.c.t)) { if (!n || wfTimeCell(n.c.t) || n.i !== x.i + x.c.span) continue; k++;
+            const tl = wfLines(x.c.t), al = wfLines(n.c.t);
+            if (tl.length === 1 && al.length > 1) { add(st.cur, { t: tl[0], a: al[0] }); for (const l of al.slice(1)) add(st.cur, { t: '', a: l }); }
+            else add(st.cur, { t: x.c.t, a: n.c.t });
+            continue; }
+          if (/remark|comment|\bnotes?\b|observation/i.test(label(x.i))) continue;
+          const l = wfLines(x.c.t), rest = l.slice(1).map(sent); let v = ''; for (const y of rest) v += (v && !/:$/.test(v) ? ', ' : v ? ' ' : '') + (/:$/.test(y) ? y : tidy(y));
+          add(st.cur, { t: '', a: tidy(l[0]), v }); } }
+      return; } }
   /* the days on top, the time on the left */
   if (dayCols) { const lab = !dayCols[0].length;
-    for (let r = h + 1; r < G.length; r++) { const l = lab ? cell(r, 0).t.replace(/\n/g, ' ') : '';
+    for (let r = h + 1; r < G.length; r++) { const l = lab ? cell(r, 0).t : '';
       for (let c = lab ? 1 : 0; c < G[r].length; c++) { const x = G[r][c]; if (!x.first || !x.t) continue; let days = []; for (let k = c; k < c + x.span; k++) days = days.concat(dayCols[k] || []);
         const sp = l ? { t: l, a: x.t } : wfSplit(x.t); add([...new Set(days)], sp); } }
     return; }
@@ -8418,12 +8586,13 @@ function wfTable(T, st) {
     const rest = G[r].slice(c0).filter(c => c.first && c.t).map(c => c.t); if (!rest.length) continue;
     if (!dcol && rest.length === 1 && wfHead(rest[0]).length) { st.cur = wfHead(rest[0]); continue; }
     if (rest.length === 1) { for (const l of rest[0].split('\n')) if (l.trim()) add(st.cur, wfSplit(l)); continue; }
-    const ti = rest.findIndex(x => x.length <= 30 && WF_TIME.test(x)), others = rest.filter((x, i) => i !== ti);
-    add(st.cur, { a: others[0] || '', t: ti >= 0 ? rest[ti] : '', v: others[1] || '', s: others[2] || '' }); }
+    const ti = rest.findIndex(wfTimeCell), others = rest.filter((x, i) => i !== ti);
+    const who = x => /staff|educator|teacher|coach|supervisor|counsel|officer|social worker|\ball\b/i.test(x || ''), sw = others.length === 2 && who(others[1]); /* a third cell that names people is the staff, not the venue */
+    add(st.cur, { a: others[0] || '', t: ti >= 0 ? rest[ti] : '', v: sw ? '' : others[1] || '', s: sw ? others[1] : others[2] || '' }); }
 }
 /* the plan read from the paragraphs and tables of a file: the days, how many activities, the objective, the priority activities, what can stop the plan */
 function wfFromBlocks(blocks) {
-  const st = { cur: [], rows: [], top: [], lost: 0 }, tables = blocks.some(b => b.table); let goal = '', risk = '', want = '';
+  const st = { cur: [], rows: [], top: [], lost: 0, loose: [], unsure: 0 }, tables = blocks.some(b => b.table); let goal = '', risk = '', want = '';
   for (const b of blocks) {
     if (b.table) { want = ''; wfTable(b.table, st); continue; }
     const t = b.p, g = /^(objective|goal|aim|theme)(?: of the week)?\s*[:\-–]\s*(\S[\s\S]*)$/i.exec(t);
@@ -8432,20 +8601,21 @@ function wfFromBlocks(blocks) {
     if (/^challenges( expected)?( and (the )?way forward)?$/i.test(t)) { want = 'risk'; continue; }
     if (want) { if (want === 'goal') goal = goal || t; else risk = risk || t; want = ''; continue; }
     const d = wfHead(t); if (d.length) { st.cur = d; continue; }
-    if (!st.cur.length) continue;
+    if (!st.cur.length) { const x = wfSplit(t); if (x.t && t.length <= 160) st.loose.push({ a: x.a, t: x.t }); continue; } /* a line with its time before any day */
     if (/^(prepared|approved|signed|signature|compiled|checked|sent|nb|note)\b/i.test(t)) { st.cur = []; continue; }
     const x = wfSplit(t); if (x.t || (!tables && t.length <= 160)) st.rows.push({ days: st.cur, a: x.a, t: x.t });
   }
   const days = WP_DAYS.map(() => []); let n = 0;
   for (const r of st.rows) for (const i of r.days) { days[i].push(wpClean({ a: r.a, t: r.t, v: r.v, s: r.s, i: r.i, o: r.o })); n++; }
-  return { days, n, lost: st.lost, goal: goal.replace(/\s+/g, ' ').trim().slice(0, 240), risk: risk.trim().slice(0, 400), top: st.top.slice(0, 3) };
+  const cl = r => wpClean({ a: r.a, t: r.t, v: r.v, s: r.s, i: r.i, o: r.o });
+  return { days, n, lost: st.lost, loose: st.loose.map(cl), unsure: st.unsure, goal: goal.replace(/\s+/g, ' ').trim().slice(0, 240), risk: risk.trim().slice(0, 400), top: st.top.slice(0, 3) };
 }
 /* the file as it is, inside the page: on a phone a line of a table is a small block, never a wide table */
 function wfHtml(blocks) {
   const tx = t => esc(t).replace(/\n/g, '<br>'), ph = isPhone();
   return blocks.map(b => { if (b.p) return `<p>${tx(b.p)}</p>`; const T = b.table, H = T[0], head = T.length > 1 && H.every(c => c.t.length <= 30 && !WF_TIME.test(c.t)) && H.filter(c => c.t).length > 1; /* a first row of short words with no time is the names of the columns */
     if (ph) return `<div class="wfv">${T.slice(head ? 1 : 0).map(r => { const same = head && r.length === H.length; return `<div class="wfvr">${r.map((c, i) => c.t ? `<span${i ? '' : ' class="wfv1"'}>${same && i && H[i].t ? `<i>${esc(H[i].t.replace(/\n/g, ' '))}</i> ` : ''}${tx(c.t)}</span>` : '').join('')}</div>`; }).join('')}</div>`;
-    return `<div class="tw"><table class="cyp-table otab wfvt"><tbody>${T.map((r, n) => `<tr${head && !n ? ' class="wfh"' : ''}>${r.map(c => `<td${c.span > 1 ? ` colspan="${c.span}"` : ''}>${tx(c.t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }).join('');
+    return `<div class="tw"><table class="cyp-table otab wfvt"><tbody>${T.map((r, n) => `<tr${head && !n ? ' class="wfh"' : ''}>${r.map(c => `<td${c.span > 1 ? ` colspan="${c.span}"` : ''}${wfTimeCell(c.t) ? ' class="wft"' : ''}>${tx(c.t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }).join('');
 }
 /* the file of a plan: from this device, or from the shared database; what was read from a Word file is kept on the device, so the page opens without internet the next time */
 const WF_CACHE = {};
@@ -8461,17 +8631,26 @@ async function wfLoad(id) {
   return (WF_CACHE[id] = out);
 }
 /* after each drawing: the file of a plan with no line written is shown in its box; a filling asked from the page of the plan starts in the form */
+/* beta 1.48: what was read from the file of a plan with no line written, by file id; false when the file gives no activity. The page of the plan draws its days from here, on a phone and on a computer */
+const WF_READ = {};
 function wkFileDraw() {
   const el = document.getElementById('wfview');
-  if (el) { const id = el.dataset.id; wfLoad(id).then(x => { const now = document.getElementById('wfview'); if (!now || now.dataset.id !== id || !x) return; now.innerHTML = x.blocks && x.blocks.length ? wfHtml(x.blocks) : x.img ? `<img class="wfimg" src="${x.img}" alt="${esc(x.name)}">` : ''; }).catch(() => {}); }
+  if (el) { const id = el.dataset.id; wfLoad(id).then(x => { const now = document.getElementById('wfview'); if (!now || now.dataset.id !== id || !x) return;
+    if (WF_READ[id] == null) { let r = null; try { r = x.blocks ? wfFromBlocks(x.blocks) : null; } catch (e) {} WF_READ[id] = r && (r.n || r.loose.length) ? r : false; if (WF_READ[id]) return render(); }
+    now.innerHTML = x.blocks && x.blocks.length ? wfHtml(x.blocks) : x.img ? `<img class="wfimg" src="${x.img}" alt="${esc(x.name)}">` : ''; }).catch(() => {}); }
   if (UI.wfWant && UI.wp && UI.wfWant === UI.wp.key && document.querySelector('form[data-form="weekplan"]')) { UI.wfWant = null; wfFromKept(); }
 }
 /* put what was read in the form. Lines typed by the person are asked for first; lines copied from the week before are replaced */
 function wfFill(r, name) {
   if (!UI.wp || !document.querySelector('form[data-form="weekplan"]')) return; wpRead(); const w = UI.wp;
-  if (!r || !r.n) { troubleNote('no', 'The days could not be read from the file of the plan'); w.read = { n: 0, name }; const y = window.scrollY; render(); window.scrollTo(0, y); return toast('No activity could be read from this file'); }
-  const put = () => { w.days = r.days; if (r.goal && !w.goal) w.goal = r.goal; if (r.risk && !w.risk) w.risk = r.risk; if (r.top.length && !w.top.some(t => t.w)) w.top = wpTop3(r.top); w.from = ''; w.read = { n: r.n, name }; wpDraftSave(); render(); const el = document.getElementById('wfnote'); if (el) el.scrollIntoView({ block: 'start' }); toast(r.n + (r.n === 1 ? ' activity' : ' activities') + ' read from the file', 'ok'); };
-  if (w.days.some(d => d.some(x => x.a)) && !w.from) return askBox({ title: 'Fill the days from the file?', body: r.n + (r.n === 1 ? ' activity' : ' activities') + ' read from ' + name + '.\nThey take the place of the lines written here.', ok: 'Fill the days', okCls: 'pri', keep: 'Keep my lines' }).then(ok => { if (ok != null) put(); });
+  if (!r || (!r.n && !(r.loose || []).length)) { troubleNote('no', 'The days could not be read from the file of the plan'); w.read = { n: 0, name }; const y = window.scrollY; render(); window.scrollTo(0, y); return toast('No activity could be read from this file'); }
+  const put = () => { w.days = r.days; if (r.goal && !w.goal) w.goal = r.goal; if (r.risk && !w.risk) w.risk = r.risk; if (r.top.length && !w.top.some(t => t.w)) w.top = wpTop3(r.top); w.from = ''; w.read = { n: r.n, name, left: r.n && r.loose ? r.loose.length : 0, unsure: r.unsure || 0 }; wpDraftSave(); render(); const el = document.getElementById('wfnote'); if (el) el.scrollIntoView({ block: 'start' }); toast(r.n + (r.n === 1 ? ' activity' : ' activities') + ' read from the file', 'ok'); };
+  const typed = w.days.some(d => d.some(x => x.a)) && !w.from;
+  /* beta 1.48: the file names no day (the programme of a day): the person chooses the days, Monday to Friday to start with */
+  if (!r.n) { const k = r.loose.length;
+    return askBox({ title: 'Which days?', body: k + (k === 1 ? ' activity' : ' activities') + ' read from ' + name + '. The file names no day.' + (typed ? '\nThey take the place of the lines written here.' : ''), html: `<div class="wfdays" role="group" aria-label="Days">${WP_DAYS.map((d, i) => `<button type="button" class="wfdb" data-wact="day" data-i="${i}" aria-pressed="${i < 5 ? 'true' : 'false'}" aria-label="${d}">${d.slice(0, 3)}</button>`).join('')}</div>`, ok: 'Fill these days', okCls: 'pri', keep: 'Back', read: d => [...d.querySelectorAll('.wfdb[aria-pressed="true"]')].map(b => Number(b.dataset.i)) })
+      .then(pick => { if (pick == null) return; if (!pick.length) return toast('Choose one day at least', 'no'); r = Object.assign({}, r, { days: WP_DAYS.map((d, i) => pick.includes(i) ? r.loose.map(x => Object.assign({}, x, { id: wpId() })) : []), n: k * pick.length, loose: [] }); put(); }); }
+  if (typed) return askBox({ title: 'Fill the days from the file?', body: r.n + (r.n === 1 ? ' activity' : ' activities') + ' read from ' + name + '.\nThey take the place of the lines written here.', ok: 'Fill the days', okCls: 'pri', keep: 'Keep my lines' }).then(ok => { if (ok != null) put(); });
   put();
 }
 /* the file the plan already has */
@@ -8480,11 +8659,14 @@ function wfFromKept() {
   wfLoad(UI.wp.file).then(x => { if (!x) return toast('Internet is needed to read this file', 'no'); wfFill(x.blocks ? wfFromBlocks(x.blocks) : null, name); }).catch(() => wfFill(null, name));
 }
 document.addEventListener('change', e => {
-  const inp = e.target; if (!inp.matches || !inp.matches('input[type="file"][data-file="wk"]')) return; const f = inp.files && inp.files[0]; if (!f || !wfIsDocx({ name: f.name, mime: f.type })) return;
+  const inp = e.target; if (!inp.matches || !inp.matches('input[type="file"][data-file="wk"]')) return; const f = inp.files && inp.files[0]; if (!f) return;
+  if (/\.doc$/i.test(f.name)) return toast('An old Word file (.doc) is sent as it is. Saved as .docx, it fills the days.'); /* beta 1.48: the person knows why nothing was filled */
+  if (!wfIsDocx({ name: f.name, mime: f.type })) return;
   fileRead(f).then(async x => { FILE_PICK.wk = x; let r = null; try { r = wfFromBlocks(await wfBlocks(wfBuf(x.data))); } catch (err) {} wfFill(r, x.name); }).catch(() => {});
 });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-wact]'); if (!b || !USER || GUEST) return; const act = b.dataset.wact;
+  if (b.classList.contains('wfdb')) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
   if (act === 'fromfile') { e.preventDefault(); if (document.querySelector('form[data-form="weekplan"]')) return wfFromKept(); UI.wp = null; UI.wfWant = wpRef(b.dataset.c, b.dataset.w); return go('#/week/' + b.dataset.c + '/edit?w=' + b.dataset.w); }
   if (act === 'empty') { e.preventDefault(); if (!UI.wp) return; Object.assign(UI.wp, { goal: '', risk: '', top: wpTop3([]), days: WP_DAYS.map(() => []), from: '', file: '', fileName: '', read: null }); wpDraftSave(); render(); }
 });
@@ -8720,7 +8902,7 @@ window.addEventListener('hashchange', () => { const f = _TRFORM; if (!f) return;
    and every device does the same join when it draws a page (as dropCancelled does for the cancelled lines).
    A device with an older version keeps showing the two files until it is updated. */
 var JOIN_DIRTY = true;
-function joinMark() { JOIN_DIRTY = true; }
+function joinMark() { JOIN_DIRTY = true; RM_DIRTY = true; }
 function joinEvents() { return (S.events || []).filter(e => e.type === 'Files joined' && e.keep && e.drop).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
 /* drop -> the file that stays, following the chain when the file that stayed was itself joined later */
 function joinMap() { const m = new Map(); for (const e of joinEvents()) { const k = String(e.keep), d = String(e.drop); if (k === d) continue; m.set(d, k); } for (const d of m.keys()) { let k = m.get(d), n = 0; while (m.has(k) && n++ < 20) k = m.get(k); if (k === d) m.delete(d); else m.set(d, k); } return m; }
@@ -8813,6 +8995,48 @@ function vQuiet(r) {
   <section class="card"><h2>${L.length} ${L.length === 1 ? 'child' : 'children'}</h2>${L.length ? `<div class="tw"><table class="cyp-table otab"><thead><tr><th>Child</th><th>Last present</th><th>Last visit</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>` : '<p class="empty">Everybody was seen or visited in the last 3 months.</p>'}</section>`;
 }
 XL.quiet = function () { const q = route().q, c = q.get('c') || '', res = q.has('res') ? q.get('res') : 'Non-resident'; downloadXlsx('no-news-3-months-' + today(), [{ name: 'No news', rows: [['ID', 'Name', 'Centre', 'Residence', 'Age', 'Last present', 'Where', 'Last visit', 'Kind of visit']].concat(quietIn(c, res).map(x => [x.c.id, fullName(x.c), SECTIONS[x.c.section].label, x.c.residence || '', curAge(x.c), x.seen ? x.seen.d : '', x.seen ? x.seen.w : '', x.visit ? x.visit.d : '', x.visit ? x.visit.w : ''])) }]); };
+
+/* ---------- A file made by mistake or for practice (beta 1.48, the owner, 10/12: "delete the practice files made today") ----------
+   As for a join, a file cannot be taken out on one device: the removal is an event ("File removed", drop, uid) and every device
+   takes the file and its lines out when it draws a page. The event keeps the uid of the file: a file that gets the same ID later is another file and stays.
+   Registers, sheets and group activities stay: only the removed child leaves their lists. A site admin removes; a device with an older version keeps the file until it is updated. */
+var RM_DIRTY = true;
+function rmEvents() { return (S.events || []).filter(e => e.type === 'File removed' && e.drop); }
+function rmIds() { return rmEvents().map(e => String(e.drop)); }
+function rmGone(id, uid) { id = String(id); return typeof S === 'object' && !!S && rmEvents().some(e => String(e.drop) === id && (!e.uid || !uid || e.uid === uid)); }
+function rmCan() { return !!USER && !GUEST && isSite(); }
+function rmSweep(gone) {
+  const has = x => gone.has(String(x));
+  for (const k of ['visits', 'moves', 'plans']) if (S[k]) S[k] = S[k].filter(x => x.childId == null || x.childId === '' || !has(x.childId));
+  S.events = S.events.filter(x => x.type === 'File removed' || x.childId == null || x.childId === '' || !has(x.childId));
+  for (const x of S.events) if (Array.isArray(x.children) && x.children.some(has)) x.children = x.children.filter(i => !has(i));
+  for (const x of S.outreach || []) if (Array.isArray(x.children) && x.children.some(has)) x.children = x.children.filter(i => !has(i));
+  S.sessions = (S.sessions || []).filter(x => { if (!Array.isArray(x.children) || !x.children.some(has)) return true; x.children = x.children.filter(i => !has(i)); return x.children.length > 0; });
+  for (const d of Object.keys(S.attendance || {})) { const day = S.attendance[d]; if (!day) continue; for (const k of Object.keys(day)) { const i = k.indexOf('@'); if (gone.has(i < 0 ? k : k.slice(0, i))) delete day[k]; } }
+  const ph = typeof photos === 'function' ? photos() : null; if (ph) for (const id of gone) delete ph[id];
+}
+function applyRemovals() {
+  if (typeof S !== 'object' || !S || !S.events || !S.children) return false;
+  const ev = rmEvents(); if (!ev.length) return false; let did = false; const gone = new Set();
+  for (const e of ev) { const id = String(e.drop), c = rawChild(id); if (c && (!e.uid || !c.uid || c.uid === e.uid)) { S.children = S.children.filter(x => x !== c); did = true; } if (!rawChild(id)) gone.add(id); }
+  if ((did || RM_DIRTY) && gone.size) rmSweep(gone);
+  RM_DIRTY = false; return did;
+}
+function rmBox(c) {
+  return `<section class="card stform"><p>The file leaves every phone and computer, with what is written in it. This cannot be undone.</p>
+    <table class="cyp-table" style="margin-top:12px;max-width:520px"><tbody>${joinFacts(c).map(([l, v]) => `<tr><td>${l}</td><td><b>${esc(String(v))}</b></td></tr>`).join('')}</tbody></table>
+    <button type="button" class="btn danger" style="margin-top:14px" data-jact="remove" data-id="${esc(c.id)}">Remove the file</button></section>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-jact="remove"]'); if (!b) return; e.preventDefault(); if (!rmCan()) return toast('Not allowed', 'no');
+  const c = rawChild(b.dataset.id); if (!c) return;
+  askBox({ title: 'Remove the file of ' + fullName(c) + '?', body: 'This cannot be undone.', ok: 'Remove the file', keep: 'Keep the file' }).then(v => { if (v == null) return;
+    const docs = (c.docs || []).map(d => d.id).filter(Boolean);
+    S.events.push({ id: uid('e'), childId: '', type: 'File removed', drop: String(c.id), uid: c.uid || '', date: today(), ts: Date.now(), by: USER.id });
+    RM_DIRTY = true; applyRemovals(); save();
+    for (const id of docs) { filesOutSet(filesOut().filter(x => x !== id)); fileLocalDel(id); if (syncOn() && navigator.onLine) syncPost({ action: 'file_del', id }).catch(() => {}); }
+    toast('File removed', 'ok'); go('#/children'); });
+});
 /* icons of the sections and of the tools, classes of the places: from the CYP design system (generated by mkds.py) */
 const SEC_ICON = {"Education office": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/> <path d=\"M22 10v6\"/> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>", "Family Section": "<path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/> <polyline points=\"9 22 9 12 15 12 15 22\"/>", "School Section": "<path d=\"M14 22v-4a2 2 0 1 0-4 0v4\"/> <path d=\"m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2\"/> <path d=\"M18 5v17\"/> <path d=\"m4 6 8-4 8 4\"/> <path d=\"M6 5v17\"/> <circle cx=\"12\" cy=\"9\" r=\"2\"/>", "UCC Children Section": "<path d=\"M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z\"/>", "Youth": "<path d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z\"/> <path d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\"/> <path d=\"M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5\"/> <path d=\"M8 10h8\"/> <path d=\"M8 18h8\"/>", "Literacy class": "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/> <path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>", "Counselling": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/> <path d=\"M15.8 9.2a2.5 2.5 0 0 0-3.5 0l-.3.4-.35-.3a2.42 2.42 0 1 0-3.2 3.6l3.6 3.5 3.6-3.5c1.2-1.2 1.1-2.7.2-3.7\"/>", "Sports": "<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/> <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/> <path d=\"M4 22h16\"/> <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/> <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/> <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>", "VET training": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>", "Canteen": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/> <path d=\"M7 2v20\"/> <path d=\"M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>", "Disability programme": "<path d=\"M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\"/> <path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/> <path d=\"m2 15 6 6\"/> <path d=\"M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z\"/>", "Social enterprises": "<path d=\"M7 20h10\"/> <path d=\"M10 20c5.5-2.5.8-6.4 3-10\"/> <path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\"/> <path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\"/>", "Administration": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>", "Human Resources": "<path d=\"M17 18a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2\"/> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/> <circle cx=\"12\" cy=\"10\" r=\"2\"/> <line x1=\"8\" x2=\"8\" y1=\"2\" y2=\"4\"/> <line x1=\"16\" x2=\"16\" y1=\"2\" y2=\"4\"/>", "Security guards": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>", "Transport": "<path d=\"M8 6v6\"/> <path d=\"M15 6v6\"/> <path d=\"M2 12h19.6\"/> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/> <circle cx=\"7\" cy=\"18\" r=\"2\"/> <path d=\"M9 18h5\"/> <circle cx=\"16\" cy=\"18\" r=\"2\"/>", "Mechanics workshop": "<path d=\"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z\"/> <path d=\"M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\"/> <path d=\"M12 2v2\"/> <path d=\"M12 22v-2\"/> <path d=\"m17 20.66-1-1.73\"/> <path d=\"M11 10.27 7 3.34\"/> <path d=\"m20.66 17-1.73-1\"/> <path d=\"m3.34 7 1.73 1\"/> <path d=\"M14 12h8\"/> <path d=\"M2 12h2\"/> <path d=\"m20.66 7-1.73 1\"/> <path d=\"m3.34 17 1.73-1\"/> <path d=\"m17 3.34-1 1.73\"/> <path d=\"m11 13.73-4 6.93\"/>", "Maintenance": "<path d=\"m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9\"/> <path d=\"m18 15 4-4\"/> <path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\"/>"};
 const DS_ICON = {"check": "<path d=\"M20 6 9 17l-5-5\"/>", "alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>", "down": "<path d=\"m6 9 6 6 6-6\"/>", "left": "<path d=\"m15 18-6-6 6-6\"/>", "right": "<path d=\"m9 18 6-6-6-6\"/>", "x": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>", "pin": "<path d=\"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z\"/> <circle cx=\"12\" cy=\"10\" r=\"3\"/>", "more": "<circle cx=\"12\" cy=\"12\" r=\"1\"/> <circle cx=\"19\" cy=\"12\" r=\"1\"/> <circle cx=\"5\" cy=\"12\" r=\"1\"/>", "comment": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>", "signout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/> <polyline points=\"16 17 21 12 16 7\"/> <line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>", "print": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "excel": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/> <polyline points=\"7 10 12 15 17 10\"/> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <polyline points=\"12 6 12 12 16 14\"/>", "go": "<path d=\"m9 18 6-6-6-6\"/>", "arrow": "<path d=\"M5 12h14\"/> <path d=\"m12 5 7 7-7 7\"/>"};
@@ -9029,6 +9253,15 @@ function tdWrites() {
   if (a.includes('Counseling')) out.push(tdRow(secDisc('Counselling'), 'Record a counselling session', S.sessions.filter(s => inRange(s.date, ma, mb)).length + ' sessions in ' + mon, '#/counseling'));
   return out;
 }
+/* beta 1.48 (comment of 10/12: "put the weekly plan on the Home of the phone too"): one line, the plan of the person's centre with the activities of today; it opens the plan on today.
+   A person of several centres gets one line that opens the list */
+function tdPlan() {
+  const own = WK_UNITS.filter(c => staffAreas(USER).includes(c)); if (!own.length) return [];
+  const row = (...a) => tdRow(...a).replace('tdrow"', 'tdrow tdplan"');
+  if (own.length > 1) return [row(pinDisc('blue', 1), 'Weekly plans', own.map(wkLabel).join(', '), '#/week')];
+  const c = own[0], mon = wpMon(), e = wpGet(c, mon), i = (new Date(today() + 'T12:00:00').getDay() + 6) % 7, n = e ? wpRows(e, i).length : 0;
+  return [row(wpDisc(c), 'Weekly plan', !e ? 'Not sent for this week' : n ? n + (n === 1 ? ' activity today' : ' activities today') : wpCount(e) ? 'No activity today' : e.file ? 'Sent as a file' : 'No activity written', '#/week/' + c)];
+}
 /* for the person: tasks still open, priority activities of the week not marked yet */
 function tdMine() {
   const out = [], tasks = taskOpenFor(USER), late = tasks.filter(taskLate).length, mon = wpMon();
@@ -9051,7 +9284,7 @@ function tdHead(title, total, shown, none) { return `<div class="ohead"><h2>${ti
 /* one screen (beta 1.15): six rows in all on the Home of a person, so the lines of the To do are what the registers and the records leave, three at most and one at least.
    A short screen (under 780 px, many Android phones) gets one row less. */
 function tdShort() { return window.innerHeight < 780; }
-function tdShown(used) { return Math.max(1, Math.min(3, (tdShort() ? 5 : 6) - used)); }
+function tdShown(used, cap) { const room = (tdShort() ? 5 : 6) - used; return Math.max(room < 0 && tdShort() ? 0 : 1, Math.min(cap || 3, room)); } /* beta 1.48: a short screen with five lines before the To do keeps its title and the way to all the lines */
 function tdOn(r) { return isPhone() && !!USER && !GUEST && S.children.length > 0 && r.path === 'home' && !['all', 'v', 'm', 'f'].some(k => r.q.get(k) != null); }
 /* the centres of today for the Education office on a phone (a comment of the Education office, 1/12: "they should see at once what the centres do"): one line each, with the activities
    of today from the weekly plan and who is present. A tap opens the weekly plan of the centre */
@@ -9090,17 +9323,18 @@ function vToday(r) {
 `; /* beta 1.17: "Give a task" is the first button of Tasks, one tap away on the tile "Tasks open"; its room on the Home goes to the centres of today */
   }
   const own = ['Family', 'School', 'Counseling', 'Sports'].includes(mainFlag(USER));
-  const R = tdRegs(), writes = tdWrites();
+  /* beta 1.48: the weekly plan is the last line of the registers for the people of a centre, a line of their work for the people of a section */
+  const R = tdRegs(), plan = tdPlan(), inReg = !own && R.rows.length > 0 && plan.length > 0, writes = tdWrites().concat(inReg ? [] : plan), fold = own && writes.length && R.rows.length > 1;
   /* beta 1.36: for the people of a section the registers of their centres are one line (a counsellor had six registers before her own To do); the centres keep one line for each register */
-  const regs = own && writes.length && R.rows.length > 1 ? [tdRow(catDisc(R.cat), 'Registers of today', R.rows.length + ' registers of ' + uniq(staffAreas(USER).filter(k => CENTRES.includes(k) || k === 'Minsundu')).map(k => k === 'Nkwazi' ? 'Nkwazi Centre' : k).join(', '), '#/attendance')] : R.rows, lines = tdMine().concat(tdUrgent().map(x => tdLine(x))), shown = tdShown(regs.length + writes.length + (tdShort() ? 1 : 0)); /* beta 1.45: on a short screen the button of the group activity takes the room of one line */
+  const regs = fold ? [tdRow(catDisc(R.cat), 'Registers of today', R.rows.length + ' registers of ' + uniq(staffAreas(USER).filter(k => CENTRES.includes(k) || k === 'Minsundu')).map(k => k === 'Nkwazi' ? 'Nkwazi Centre' : k).join(', '), '#/attendance')] : R.rows.concat(inReg ? plan : []), lines = tdMine().concat(tdUrgent().map(x => tdLine(x))), shown = tdShown(regs.length + writes.length + (tdShort() ? 1 : 0), plan.length && !inReg ? 2 : 3); /* beta 1.48: with the weekly plan among the lines of a section, two lines of the To do keep the page on one screen */ /* beta 1.45: on a short screen the button of the group activity takes the room of one line */
   /* the people of a section or of Sports start from their own record, the people of a centre from its registers */
-  const folded = regs !== R.rows, regBox = folded ? '' : regs.length ? `<section class="card ocard" id="tdregs"><h2>Registers of today${R.one ? ' · ' + esc(R.one) : ''}</h2><div class="cyp-rows">${regs.join('')}</div></section>` : '', writeBox = writes.length ? `<section class="card ocard" id="tdwrites"><h2>${regs.length && !own ? 'Also today' : 'Your work of today'}</h2><div class="cyp-rows">${writes.concat(folded ? regs : []).join('')}</div></section>` : '';
+  const folded = fold, regBox = folded ? '' : regs.length ? `<section class="card ocard" id="tdregs"><h2>Registers of today${R.one ? ' · ' + esc(R.one) : ''}</h2><div class="cyp-rows">${regs.join('')}</div></section>` : '', writeBox = writes.length ? `<section class="card ocard" id="tdwrites"><h2>${regs.length && !own ? 'Also today' : 'Your work of today'}</h2><div class="cyp-rows">${writes.concat(folded ? regs : []).join('')}</div></section>` : '';
   return `<div class="top tdtop"><div><p class="sec" style="margin:0 0 4px">${esc(tdDay())}</p><h1>Today</h1></div>${more('sm tdsee')}</div>
   ${own ? writeBox + regBox : regBox + writeBox}
   ${regs.length || writes.length ? tdAct() : ''}
   ${!regs.length && !writes.length ? `<section class="card ocard" id="tdnone"><h2>Your work of today</h2><p class="onone">No centre or section is set for you yet. The Education office sets it in Admin.</p></section>` : ''}
   <section class="card ocard" id="tdurgent">${tdHead('To do first', lines.length, shown, 'Nothing open')}
-    ${lines.length ? `<div class="cyp-rows oqlist">${lines.slice(0, shown).join('')}</div>` : '<p class="onone">Nothing is late in your sections.</p>'}</section>`;
+    ${lines.length ? (shown ? `<div class="cyp-rows oqlist">${lines.slice(0, shown).join('')}</div>` : '') : '<p class="onone">Nothing is late in your sections.</p>'}</section>`;
 }
 /* ---------- Interactive report: the InteractiveReport of the CYP design system ----------
    A cover on the blue ground, then one chapter on the screen at a time. Chapters in a row on blue (number and name on a computer, the number on a phone).
@@ -9889,6 +10123,7 @@ function mergeIncoming(inc, opt) {
   for (const [u, fid] of Object.entries(asg)) { const mine = byUid[u]; if (mine && String(mine.id) !== String(fid)) { const other = child(fid); if (other && other !== mine) moveAway(fid); renameChild(mine.id, fid); } }
   for (const ic of inc.children || []) {
     if (typeof joinGone === 'function' && joinGone(ic.id) && !rawChild(ic.id)) continue; /* this file was joined into another one */
+    if (typeof rmGone === 'function' && rmGone(ic.id, ic.uid)) continue; /* this file was removed */
     let target = ic.uid && asg[ic.uid] ? String(asg[ic.uid]) : String(ic.id);
     let mine = ic.uid ? byUid[ic.uid] : null;
     if (!mine) { const same = child(target);
