@@ -2104,6 +2104,9 @@ body.guest .lcount button,body.guest .lfin button{pointer-events:none}
 .kpeekbox dl{margin:0;display:grid;gap:var(--space-1)}.kpeekbox dl > div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:var(--space-2)}
 .kpeekbox dt{color:var(--ink-muted);font:var(--type-small) var(--font-text)}.kpeekbox dd{margin:0;font:var(--type-small-strong) var(--font-text);overflow-wrap:anywhere}
 
+/* beta 1.44: Edit and Cancel of a group activity, side by side */
+.grprow .grpbtns{display:flex;gap:var(--space-2);align-items:center;flex:none}
+
 
 </style>
 </head>
@@ -2118,7 +2121,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.43';
+const VERSION = 'beta 1.44';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -7341,7 +7344,7 @@ function grpSexLine(L) { const f = L.filter(c => c.sex === 'F').length, m = L.fi
 function vGroups(r) {
   const q = r.q, m = q.get('m') || thisMonth(), sec = q.get('s') || '', { a, b } = monthCtx(m), L = grpIn(a, b, sec);
   const row = e => { const ks = grpKids(e), ad = (Number(e.women) || 0) + (Number(e.men) || 0), ot = Number(e.others) || 0;
-    return `<div class="cyp-row grprow"><div class="cyp-row__text"><b>${esc(e.kind || 'Group activity')} · ${esc(e.topic || '')}</b><span>${esc(fmtDate(e.date))} · ${esc(grpSecLabel(e.section))} · ${ks.length + ot} children${ks.length ? ' (' + grpSexLine(ks) + ')' : ''}${ad ? ' · ' + ad + ' adults (women ' + (Number(e.women) || 0) + ', men ' + (Number(e.men) || 0) + ')' : ''} · by ${esc(staffName(e.by))}</span>${ks.length ? `<details class="grpnames"><summary>Names</summary><p class="sub">${ks.map(c => childLink(c)).join(', ')}</p></details>` : ''}${e.note ? `<p class="sub">${esc(e.note)}</p>` : ''}</div>${typeof cancelBtn === 'function' ? cancelBtn('event', e) : ''}</div>`; };
+    return `<div class="cyp-row grprow"><div class="cyp-row__text"><b>${esc(e.kind || 'Group activity')} · ${esc(e.topic || '')}</b><span>${esc(fmtDate(e.date))} · ${esc(grpSecLabel(e.section))} · ${ks.length + ot} children${ks.length ? ' (' + grpSexLine(ks) + ')' : ''}${ad ? ' · ' + ad + ' adults (women ' + (Number(e.women) || 0) + ', men ' + (Number(e.men) || 0) + ')' : ''} · by ${esc(staffName(e.by))}</span>${ks.length ? `<details class="grpnames"><summary>Names</summary><p class="sub">${ks.map(c => childLink(c)).join(', ')}</p></details>` : ''}${e.note ? `<p class="sub">${esc(e.note)}</p>` : ''}</div>${grpCanEdit(e) ? `<div class="grpbtns"><a class="btn sm" href="#/groups/new?edit=${esc(e.id)}">Edit</a>${cancelBtn('event', e)}</div>` : ''}</div>`; };
   /* a phone (beta 1.16): the title, the month, the button to record, the list. The sections open from "Change" */
   if (isPhone()) return `<div class="top attop"><div><h1>Group activities</h1></div>${attMoreBtn()}</div>
   <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another section</p><div class="seg segg" role="group" aria-label="Section"><a href="#" data-q="s=" class="${sec ? '' : 'on'}">All sections</a>${GRP_SECS.map(([k, l]) => `<a href="#" data-q="s=${k}" class="${sec === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div></div></div>
@@ -7352,21 +7355,27 @@ function vGroups(r) {
   <section class="card"><h2>${esc(fmtMonth(m))} · ${L.length} ${L.length === 1 ? 'activity' : 'activities'}</h2>${L.length ? L.map(row).join('') : '<p class="empty">No group activity recorded in this month.</p>'}</section>`;
 }
 
-/* the form */
+/* beta 1.44 (the owner, 10/12: "put edit activity when I record activities"): who recorded an activity, or an admin, changes it with the same form.
+   The records travel as new lines only, so the change is a new line and the old one is cancelled ("Record cancelled", read by every version) */
+function grpCanEdit(e) { return typeof recCanCancel === 'function' && recCanCancel('event', e); }
 function vGroupNew(r) {
-  const q = r.q, sec = GRP_SECS.some(x => x[0] === q.get('s')) ? q.get('s') : grpDefSec();
+  const q = r.q, e = q.get('edit') ? grpAll().find(x => x.id === q.get('edit')) : null;
+  if (q.get('edit') && !(e && grpCanEdit(e))) return '<div class="top"><div><h1>Edit the activity</h1></div><a class="btn" href="#/groups">Back</a></div><p class="empty">This activity cannot be changed here.</p>';
+  const sec = e ? e.section : GRP_SECS.some(x => x[0] === q.get('s')) ? q.get('s') : grpDefSec(), v = k => e && e[k] != null && e[k] !== 0 ? e[k] : '';
+  if (e && UI.grpEdit !== e.id) { UI.grpEdit = e.id; UI.grpKids = new Set((e.children || []).map(String)); }
+  if (!e && UI.grpEdit) { UI.grpEdit = null; UI.grpKids = null; }
   UI.grpKids = UI.grpKids || new Set();
-  return `<div class="top"><div><h1>Record a group activity</h1><p class="lead">Each line says the day, what the activity was about and who took part.</p></div><a class="btn" href="#/groups">Back</a></div>
-  <form class="card" data-form="group" style="max-width:860px"><div class="fs two">
+  return `<div class="top"><div><h1>${e ? 'Edit the activity' : 'Record a group activity'}</h1>${e ? '' : '<p class="lead">Each line says the day, what the activity was about and who took part.</p>'}</div><a class="btn" href="#/groups${e ? '?s=' + esc(e.section) + '&m=' + esc((e.date || '').slice(0, 7)) : ''}">Back</a></div>
+  <form class="card" data-form="group" style="max-width:860px">${e ? `<input type="hidden" name="edit" value="${esc(e.id)}">` : ''}<div class="fs two">
     ${field('Section', 'section', sec, 'select', { req: true, options: opt(GRP_SECS.map(([v, l]) => ({ v, l })), sec) })}
-    ${field('Kind of activity', 'kind', '', 'select', { req: true, options: opt(GRP_KINDS, q.get('k') || '', 'Choose') })}
-    ${field('Date', 'date', today(), 'date', { req: true })}
-    ${field('Topic, or what was given', 'topic', '', 'text', { req: true })}
+    ${field('Kind of activity', 'kind', '', 'select', { req: true, options: opt(GRP_KINDS, e ? e.kind : q.get('k') || '', 'Choose') })}
+    ${field('Date', 'date', e ? e.date : today(), 'date', { req: true })}
+    ${field('Topic, or what was given', 'topic', v('topic'), 'text', { req: true })}
     <div class="f" style="grid-column:1/-1" id="grpkids"></div>
-    ${field('Other children, not named', 'others', '', 'number', { attrs: ' min="0"' })}
-    ${field('Adults present: women', 'women', '', 'number', { attrs: ' min="0"' })}${field('Adults present: men', 'men', '', 'number', { attrs: ' min="0"' })}
-    ${field('Note', 'note', '', 'textarea', { wide: true, rows: 3 })}
-  </div><button class="btn pri" style="margin-top:12px">Save the activity</button></form>`;
+    ${field('Other children, not named', 'others', v('others'), 'number', { attrs: ' min="0"' })}
+    ${field('Adults present: women', 'women', v('women'), 'number', { attrs: ' min="0"' })}${field('Adults present: men', 'men', v('men'), 'number', { attrs: ' min="0"' })}
+    ${field('Note', 'note', v('note'), 'textarea', { wide: true, rows: 3 })}
+  </div><button class="btn pri" style="margin-top:12px">${e ? 'Save the changes' : 'Save the activity'}</button></form>`;
 }
 /* who took part: the children of the section first; filters, search and ticks as everywhere (pick.js) */
 const GRP_REG = { Luigi: 'Luigi', UCC: 'UCC', Youth: 'Youth', Nkwazi: 'Nkwazi' };
@@ -7380,14 +7389,19 @@ function grpKidsDraw() { const b = document.getElementById('grpkids'); if (!b) r
 PICK_ON.grp = { sel: () => (UI.grpKids = UI.grpKids || new Set()), draw: () => grpKidsDraw() };
 document.addEventListener('change', e => {
   const el = e.target, f = el.closest ? el.closest('form[data-form="group"]') : null; if (!f) return;
-  if (el.name === 'section') { pickReset('grp'); grpKidsDraw(); }
+  if (el.name === 'section' && !(f.elements.edit && f.elements.edit.value)) { pickReset('grp'); grpKidsDraw(); }
 });
 FORMS.group = function (o) {
   const kids = Array.from(UI.grpKids || []), n = v => Math.max(0, Number(v) || 0);
   if (!o.kind) return toast('Choose the kind of activity', 'no');
   if (!kids.length && !n(o.others) && !n(o.women) && !n(o.men)) return toast('Tick who took part, or write how many', 'no');
-  S.events.push({ id: uid('e'), childId: '', type: 'Group activity', section: o.section, kind: o.kind, date: o.date, topic: (o.topic || '').trim(), children: kids, others: n(o.others), women: n(o.women), men: n(o.men), note: (o.note || '').trim(), ts: Date.now(), by: USER.id });
-  UI.grpKids = null; pickReset('grp'); save(); toast('Activity saved', 'ok'); go('#/groups?s=' + o.section + '&m=' + o.date.slice(0, 7));
+  const old = o.edit ? grpAll().find(x => x.id === o.edit) : null; if (o.edit && !(old && grpCanEdit(old))) return toast('This activity cannot be changed', 'no');
+  if (old && typeof repLocked === 'function' && repLocked((old.date || '').slice(0, 7), old.section)) return repStop(old.date.slice(0, 7) + '|' + old.section); /* a report already sent keeps its activities */
+  if (o.date > today()) return toast('This day is in the future', 'no');
+  const t = Date.now();
+  S.events.push({ id: uid('e'), childId: '', type: 'Group activity', section: o.section, kind: o.kind, date: o.date, topic: (o.topic || '').trim(), children: kids, others: n(o.others), women: n(o.women), men: n(o.men), note: (o.note || '').trim(), ts: t, by: old ? old.by : USER.id, ...(old ? { changedBy: USER.id, was: old.id } : {}) });
+  if (old) { S.events.push({ id: uid('e'), childId: '', type: 'Record cancelled', ref: old.id, kind: 'event', date: today(), ts: t + 1, note: 'Changed with the form · by ' + staffName(USER.id), by: USER.id }); dropCancelled(); }
+  UI.grpKids = null; UI.grpEdit = null; pickReset('grp'); save(); toast(old ? 'Changes saved' : 'Activity saved', 'ok'); go('#/groups?s=' + o.section + '&m=' + o.date.slice(0, 7));
 };
 
 /* in the report of a section: one table with the activities of the period */
