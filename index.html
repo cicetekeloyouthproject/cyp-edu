@@ -2224,6 +2224,14 @@ a.rnum:hover{border-color:var(--blue)}.rfix{font-weight:700;border-color:var(--w
 .wkwho{margin:2px 0 0}
 .wkwho{margin:2px 0 0}
 
+/* beta 1.53: the week in evidence, the buttons of the file of a plan */
+.wkpager .cyp-pager__now{font:var(--type-heading-2) var(--font-display);color:var(--ink)}
+.wkspot{display:flex;flex-direction:column;gap:2px;margin:var(--space-3) 0;padding:var(--space-3) var(--space-4);background:var(--yellow);color:var(--ink);border-radius:var(--radius-control);border-left:6px solid var(--blue)}
+.wkspot b{font:var(--type-heading-2) var(--font-display)}
+.wkspot__k{font:var(--type-label-caps) var(--font-text);letter-spacing:var(--track-caps);text-transform:uppercase}
+.wkfbtns{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.wpundo{margin-top:var(--space-2)}
+
 
 </style>
 </head>
@@ -2238,7 +2246,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.52';
+const VERSION = 'beta 1.53';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -8473,7 +8481,10 @@ function wpPeopleCard(mon) {
 function wkOfficeCard() { const mon = wpMon(); return `<section class="card ocard" id="wkoffice"><div class="ohead"><h2>This week, sector by sector · ${esc(wpShort(mon))}</h2><a class="btn sm" href="#/week">Weekly plans and staff</a></div>${wpSectorGrid(mon)}</section>`; }
 
 /* ---------- pages ---------- */
-function wpPager(mon) { const next = addDays(mon, 7), max = addDays(wpMon(), 28); return `<div class="cyp-pager" role="group" aria-label="Week"><a class="cyp-btn" href="#" data-q="w=${addDays(mon, -7)}">${dsIcon('left')}Before</a><span class="cyp-pager__now">${esc(wpLabel(mon))}</span>${next <= max ? `<a class="cyp-btn" href="#" data-q="w=${next}">After${dsIcon('right')}</a>` : `<button class="cyp-btn" disabled>After${dsIcon('right')}</button>`}</div>`; }
+/* beta 1.53 (comment of 11/12: "week way more spotlighted"): the week is the largest thing of the bar, with the word that says which week it is */
+function wpWhich(mon) { const n = Math.round((new Date(mon + 'T12:00:00') - new Date(wpMon() + 'T12:00:00')) / 6048e5); return n === 0 ? 'This week' : n === 1 ? 'Next week' : n === -1 ? 'Last week' : n > 0 ? 'In ' + n + ' weeks' : -n + ' weeks ago'; }
+function wpSpot(mon) { const sun = addDays(mon, 6); return `<div class="wkspot" id="wkspot"><span class="wkspot__k">${esc(wpWhich(mon))}</span><b>${esc(wpDate(mon, { weekday: 'long', day: 'numeric', month: 'long' }))} to ${esc(wpDate(sun, { weekday: 'long', day: 'numeric', month: 'long' }))} ${sun.slice(0, 4)}</b></div>`; }
+function wpPager(mon) { const next = addDays(mon, 7), max = addDays(wpMon(), 28); return `<div class="cyp-pager wkpager" role="group" aria-label="Week"><a class="cyp-btn" href="#" data-q="w=${addDays(mon, -7)}">${dsIcon('left')}Before</a><span class="cyp-pager__now">${esc(wpLabel(mon))}</span>${next <= max ? `<a class="cyp-btn" href="#" data-q="w=${next}">After${dsIcon('right')}</a>` : `<button class="cyp-btn" disabled>After${dsIcon('right')}</button>`}</div>`; }
 function vWeek(r) {
   let w = r.q.get('w'); if (r.path === 'weekend' && /^\d{4}-\d{2}-\d{2}$/.test(w || '') && new Date(w + 'T12:00:00').getDay() === 6) w = addDays(w, -5); /* a link of beta 1.9 carries the Saturday */
   const sec = WP_SECTORS.some(x => x[0] === r.id) ? r.id : '', isC = WK_UNITS.includes(sec);
@@ -8617,10 +8628,11 @@ function vWeekEdit(centre, mon) {
     return pf('wke' + i, wpDayLong(addDays(mon, i)), `<section class="card wkday"><h2>${esc(wpDayLong(addDays(mon, i)))}</h2>${rows.length ? `<div class="wkrows"><div class="wkhead${centre === 'Sports' ? ' wk4' : ''}" aria-hidden="true">${wkCols(centre).map(([k, l]) => `<span>${l}</span>`).join('')}<span></span></div>${rows.map((r, x) => wpRowHtml(r, i, x, centre)).join('')}</div>` : ''}<div class="wpadd"><button type="button" class="btn" data-wact="add" data-day="${i}">Add an activity</button>${!rows.length && prev ? `<button type="button" class="btn" data-wact="same" data-day="${i}">Same as ${WP_DAYS[i - 1]}</button>` : ''}</div></section>`, rows.length ? rows.length + (rows.length === 1 ? ' activity' : ' activities') : 'Empty', none && i === 0); };
   return `<div class="top"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1><p class="lead">${esc(wpLabel(mon))}</p></div><a class="btn" href="#/week/${centre}?w=${mon}">Back</a></div>
   ${wpPager(mon)}
-  ${st.read ? `<div class="note" id="wfnote">${st.read.n ? st.read.n + (st.read.n === 1 ? ' activity' : ' activities') + ' read from ' + esc(st.read.name) + '. Check the days, then send the plan.' + (st.read.unsure ? ' ' + st.read.unsure + (st.read.unsure === 1 ? ' line holds' : ' lines hold') + ' several activities, because the times and the activities of the file are not side by side.' : '') + (st.read.left ? ' ' + st.read.left + (st.read.left === 1 ? ' line' : ' lines') + ' of the file with no day ' + (st.read.left === 1 ? 'was' : 'were') + ' left out.' : '') : 'No activity could be read from ' + esc(st.read.name) + '. Write the days here, or send the file as it is.'}</div>` : st.from ? `<div class="note wfcopy" id="wfnote"><span>This is the plan of the week of ${esc(wpShort(st.from))}. Change what is different, then send it.</span><button type="button" class="btn sm" data-wact="empty">Start from an empty plan</button></div>` : dr ? `<div class="note">Draft saved by ${esc(staffName(dr.by))}, ${esc(wpWhen(dr))}. Not sent yet.</div>` : ''}
+  ${wpSpot(mon)}
+  ${st.read ? `<div class="note" id="wfnote">${st.read.n ? st.read.n + (st.read.n === 1 ? ' activity' : ' activities') + ' read from ' + esc(st.read.name) + '. Check the days, then send the plan.' + (st.read.unsure ? ' ' + st.read.unsure + (st.read.unsure === 1 ? ' line holds' : ' lines hold') + ' several activities, because the times and the activities of the file are not side by side.' : '') + (st.read.left ? ' ' + st.read.left + (st.read.left === 1 ? ' line' : ' lines') + ' of the file with no day ' + (st.read.left === 1 ? 'was' : 'were') + ' left out.' : '') : 'No activity could be read from ' + esc(st.read.name) + '. Write the days here, or send the file as it is.'}${wpUndoHtml() ? '<div class="wpundo">' + wpUndoHtml() + '</div>' : ''}</div>` : st.from ? `<div class="note wfcopy" id="wfnote"><span>This is the plan of the week of ${esc(wpShort(st.from))}. Change what is different, then send it.</span><button type="button" class="btn sm" data-wact="empty">Start from an empty plan</button></div>` : dr ? `<div class="note">Draft saved by ${esc(staffName(dr.by))}, ${esc(wpWhen(dr))}. Not sent yet.</div>` : ''}
   ${!st.from && !was && wpBefore(centre, mon) ? `<div class="wpacts" id="wpdup">${wpDupBtn(centre, mon)}</div>` : ''}
   <form data-form="weekplan" class="wkform"><input type="hidden" name="centre" value="${centre}"><input type="hidden" name="mon" value="${mon}"><input type="hidden" name="rev" value="0">
-  <section class="card wkfile"><h2>The plan as a file</h2><label class="f wpf"><span>Word, PDF or photo, up to 3 MB</span><input class="in" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*" data-file="wk"><span class="hint" data-fileinfo="wk">${typeof FILE_PICK === 'object' && FILE_PICK.wk ? 'Ready: ' + esc(FILE_PICK.wk.name) + ' · ' + kb(FILE_PICK.wk.size) : st.fileName ? 'Now: ' + esc(st.fileName) + '. A new file takes its place.' : 'A Word file (.docx) fills the days below. A PDF or a photo is sent as it is.'}</span></label>${st.file && !(typeof FILE_PICK === 'object' && FILE_PICK.wk) && /\.docx$/i.test(st.fileName || '') && !st.days.some(d => d.length) ? `<div class="wpadd"><button type="button" class="btn" data-wact="fromfile">Fill the days from this file</button></div>` : ''}</section>
+  <section class="card wkfile"><h2>The plan as a file</h2><label class="f wpf"><span>Word, PDF or photo, up to 3 MB</span><input class="in" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*" data-file="wk"><span class="hint" data-fileinfo="wk">${typeof FILE_PICK === 'object' && FILE_PICK.wk ? 'Ready: ' + esc(FILE_PICK.wk.name) + ' · ' + kb(FILE_PICK.wk.size) : st.fileName ? 'Now: ' + esc(st.fileName) + '. A new file takes its place.' : 'A Word file fills the days below. A PDF or a photo is sent as it is.'}</span></label>${(() => { const pk = typeof FILE_PICK === 'object' && FILE_PICK.wk, has = pk || st.file, btns = (st.file && !pk && /\.docx?$/i.test(st.fileName || '') ? '<button type="button" class="btn" data-wact="fromfile">Fill the days from this file</button>' : '') + (has ? '<button type="button" class="btn" data-wact="rmfile">Take the file off</button>' : '') + (!st.read ? wpUndoHtml() : ''); return btns ? `<div class="wpadd wkfbtns">${btns}</div>` : ''; })()}</section>
   <section class="card"><h2>Objective of the week</h2><label class="f wpf"><span>One sentence</span><textarea class="in" rows="2" maxlength="240" data-g="goal">${esc(st.goal)}</textarea></label></section>
   ${pf('wketop', 'Priority activities', `<section class="card"><h2>Priority activities</h2>
     <div class="wptops">${st.top.map((t, n) => `<div class="wptop" data-n="${n}" data-rid="${esc(t.id)}"><label class="f wpw"><span>Priority activity ${n + 1}</span><input class="in" data-k="w" maxlength="140" value="${esc(t.w)}"></label><label class="f"><span>Person responsible</span><select class="in" data-k="who" aria-label="Person responsible for priority activity ${n + 1}">${wpStaffOpts(centre, t.who)}</select></label><label class="f"><span>By when</span><select class="in" data-k="wd" aria-label="Day of priority activity ${n + 1}">${WP_DAYS.map((x, i) => `<option value="${i}"${String(i) === String(t.wd) ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>`).join('')}</div></section>`, written + ' of 3 written')}
@@ -8690,7 +8702,7 @@ function wpSave(centre, mon, draft) {
   const e = { id: uid('e'), childId: '', type: 'Week plan', centre, ref: wpRef(centre, mon), date: mon, day: today(), goal, top, days: out, risk, ts: Date.now(), by: USER.id };
   if (rec) { e.file = rec.id; e.fileName = rec.name; } else if (had) { e.file = w.file; e.fileName = w.fileName || ''; }
   if (draft) e.draft = 1;
-  S.events.push(e); UI.wp = null; lsSet(WP_DRAFT, null); save(); toast(draft ? 'Draft saved' : 'Plan sent', 'ok'); go('#/week/' + centre + '?w=' + mon);
+  S.events.push(e); UI.wp = null; UI.wpUndo = null; lsSet(WP_DRAFT, null); save(); toast(draft ? 'Draft saved' : 'Plan sent', 'ok'); go('#/week/' + centre + '?w=' + mon);
 }
 FORMS.weekplan = function (o) { wpSave(o.centre, o.mon, false); };
 /* the Word file: the objective, the priority activities, then one table for each day with the columns of the Minsundu template */
@@ -8792,7 +8804,7 @@ function wfTimeCell(s) { const l = wfLines(s); return l.length > 0 && l.every(x 
 function wfStack(o, st) {
   const al = wfLines(o.a), tl = wfLines(o.t);
   if (tl.length > 1 && wfTimeCell(o.t)) {
-    if (al.length === tl.length) { const vl = wfLines(o.v), sl = wfLines(o.s), pick = (l, n) => l.length === tl.length ? l[n] : l.join(' '); return tl.map((t, n) => Object.assign({}, o, { t, a: al[n], v: pick(vl, n), s: pick(sl, n) })); }
+    if (al.length === tl.length) { const vl = wfLines(o.v), sl = wfLines(o.s), pick = (l, n) => l.length === tl.length ? l[n] : l.join(' '); const io = (x, n) => { const l = wfLines(x); return l.length === tl.length ? l[n] : l[0] || ''; }; return tl.map((t, n) => Object.assign({}, o, { t, a: al[n], v: pick(vl, n), s: pick(sl, n), i: io(o.i, n), o: io(o.o, n) })); }
     const all = tl.join(' ').match(WF_TIMES) || []; if (st) st.unsure++;
     return [Object.assign({}, o, { t: all.length > 1 ? all[0].trim() + ' - ' + all[all.length - 1].trim() : tl.join(' ') })];
   }
@@ -8835,7 +8847,8 @@ function wfTable(T, st) {
      Each time goes with the activity on its line. One time and several activities: the first has the time, the others follow it. A cell with no time is one activity:
      its first line, and the lines under it as the place. A column of remarks is left out */
   { const dayRow = r => G[r][0] && G[r][0].t.length <= 40 && wfDays(G[r][0].t, true).length > 0, firsts = r => G[r].map((c, i) => ({ c, i })).filter(x => x.i > 0 && x.c.first && x.c.t);
-    const paired = r => { const f = firsts(r), tc = f.filter(x => wfTimeCell(x.c.t)); return tc.length >= 2 || (!!cols && !cols.includes('t') && tc.length === 1 && f.length > 1 && wfLines(tc[0].c.t).length > 1); };
+    const one = k => !!cols && cols.filter(x => x === k).length === 1, named = one('a') && one('t'); /* beta 1.53: a table that names one Activity and one Time column is one line for each activity, and Time in and Time out are no times of activities */
+    const paired = r => { if (named) return false; const f = firsts(r), tc = f.filter(x => wfTimeCell(x.c.t) && !(cols && /^[io]$/.test(cols[x.i] || ''))); return tc.length >= 2 || (!!cols && !cols.includes('t') && tc.length === 1 && f.length > 1 && wfLines(tc[0].c.t).length > 1); };
     const dr = G.map((x, r) => r).filter(dayRow), pr = dr.filter(paired);
     if (pr.length >= 2 || (pr.length === 1 && dr.length === 1)) { const r0 = dr[0];
       const label = c => { for (let r = r0 - 1; r >= 0; r--) { const t = cell(r, c).t; if (t && !cell(r, c).cont) return t; } return ''; };
@@ -8918,7 +8931,7 @@ async function wfLoad(id) {
   let rec = await fileLocalGet(id);
   if (!rec) { if (!syncOn() || !navigator.onLine) return null; let r = null; try { r = await syncPost({ action: 'file_get', id }); } catch (e) {} if (!r || !r.ok) return null; rec = r; }
   const out = { name: rec.name || '', mime: rec.mime || '' };
-  if (wfIsDocx(rec)) { try { out.blocks = await wfBlocks(wfBuf(rec.data)); fileStore('readwrite', s => s.put(out, 'wfview:' + id)).catch(() => {}); } catch (e) { out.bad = 1; } }
+  if (wfIsDocx(rec) || wfIsDoc(rec)) { try { out.blocks = await wfAnyBlocks(rec); fileStore('readwrite', s => s.put(out, 'wfview:' + id)).catch(() => {}); } catch (e) { out.bad = 1; } }
   else if (/^image\//.test(out.mime)) out.img = 'data:' + out.mime + ';base64,' + rec.data;
   return (WF_CACHE[id] = out);
 }
@@ -8936,15 +8949,22 @@ function wkFileDraw() {
 function wfFill(r, name) {
   if (!UI.wp || !document.querySelector('form[data-form="weekplan"]')) return; wpRead(); const w = UI.wp;
   if (!r || (!r.n && !(r.loose || []).length)) { troubleNote('no', 'The days could not be read from the file of the plan'); w.read = { n: 0, name }; const y = window.scrollY; render(); window.scrollTo(0, y); return toast('No activity could be read from this file'); }
-  const put = () => { w.days = r.days; if (r.goal && !w.goal) w.goal = r.goal; if (r.risk && !w.risk) w.risk = r.risk; if (r.top.length && !w.top.some(t => t.w)) w.top = wpTop3(r.top); w.from = ''; w.read = { n: r.n, name, left: r.n && r.loose ? r.loose.length : 0, unsure: r.unsure || 0 }; wpDraftSave(); render(); const el = document.getElementById('wfnote'); if (el) el.scrollIntoView({ block: 'start' }); toast(r.n + (r.n === 1 ? ' activity' : ' activities') + ' read from the file', 'ok'); };
-  const typed = w.days.some(d => d.some(x => x.a)) && !w.from;
+  /* beta 1.53 (comment of 11/12: the weekend programme sent as a file left Saturday and Sunday empty): a file that fills only Saturday and Sunday
+     leaves the lines of Monday to Friday as they are (any other file takes the place of the whole week, as before); Undo puts the form back as it was */
+  const part = !!r.n && r.days.slice(0, 5).every(d => !d.length) && w.days.some((d, i) => i < 5 && d.some(x => x.a)), names = r.n ? WP_DAYS.filter((d, i) => r.days[i].length) : [];
+  const put = () => { wpUndoKeep('the days read from ' + name); w.days = part ? w.days.map((d, i) => r.days[i].length ? r.days[i] : d) : r.days; if (r.goal && !w.goal) w.goal = r.goal; if (r.risk && !w.risk) w.risk = r.risk; if (r.top.length && !w.top.some(t => t.w)) w.top = wpTop3(r.top); w.from = ''; w.read = { n: r.n, name, left: r.n && r.loose ? r.loose.length : 0, unsure: r.unsure || 0 }; wpDraftSave(); render(); const el = document.getElementById('wfnote'); if (el) el.scrollIntoView({ block: 'start' }); toast(r.n + (r.n === 1 ? ' activity' : ' activities') + ' read from the file', 'ok'); };
+  const typed = w.days.some((d, i) => d.some(x => x.a) && (!part || r.days[i].length)) && (!w.from || part), wkend = /week\s*-?\s*end/i.test(name || '');
   /* beta 1.48: the file names no day (the programme of a day): the person chooses the days, Monday to Friday to start with */
   if (!r.n) { const k = r.loose.length;
-    return askBox({ title: 'Which days?', body: k + (k === 1 ? ' activity' : ' activities') + ' read from ' + name + '. The file names no day.' + (typed ? '\nThey take the place of the lines written here.' : ''), html: `<div class="wfdays" role="group" aria-label="Days">${WP_DAYS.map((d, i) => `<button type="button" class="wfdb" data-wact="day" data-i="${i}" aria-pressed="${i < 5 ? 'true' : 'false'}" aria-label="${d}">${d.slice(0, 3)}</button>`).join('')}</div>`, ok: 'Fill these days', okCls: 'pri', keep: 'Back', read: d => [...d.querySelectorAll('.wfdb[aria-pressed="true"]')].map(b => Number(b.dataset.i)) })
-      .then(pick => { if (pick == null) return; if (!pick.length) return toast('Choose one day at least', 'no'); r = Object.assign({}, r, { days: WP_DAYS.map((d, i) => pick.includes(i) ? r.loose.map(x => Object.assign({}, x, { id: wpId() })) : []), n: k * pick.length, loose: [] }); put(); }); }
-  if (typed) return askBox({ title: 'Fill the days from the file?', body: r.n + (r.n === 1 ? ' activity' : ' activities') + ' read from ' + name + '.\nThey take the place of the lines written here.', ok: 'Fill the days', okCls: 'pri', keep: 'Keep my lines' }).then(ok => { if (ok != null) put(); });
+    return askBox({ title: 'Which days?', body: k + (k === 1 ? ' activity' : ' activities') + ' read from ' + name + '. The file names no day.' + (typed ? '\nThey take the place of the lines written here.' : ''), html: `<div class="wfdays" role="group" aria-label="Days">${WP_DAYS.map((d, i) => `<button type="button" class="wfdb" data-wact="day" data-i="${i}" aria-pressed="${(wkend ? i > 4 : i < 5) ? 'true' : 'false'}" aria-label="${d}">${d.slice(0, 3)}</button>`).join('')}</div>`, ok: 'Fill these days', okCls: 'pri', keep: 'Back', read: d => [...d.querySelectorAll('.wfdb[aria-pressed="true"]')].map(b => Number(b.dataset.i)) })
+      .then(pick => { if (pick == null) return; if (!pick.length) return toast('Choose one day at least', 'no'); r = Object.assign({}, r, { days: WP_DAYS.map((d, i) => pick.includes(i) ? r.loose.map(x => Object.assign({}, x, { id: wpId() })) : w.days[i]), n: k * pick.length, loose: [] }); put(); }); }
+  if (typed) return askBox({ title: 'Fill the days from the file?', body: r.n + (r.n === 1 ? ' activity' : ' activities') + ' read from ' + name + '.\nThey take the place of the lines written ' + (part ? 'on ' + wfAnd(names) : 'here') + '.', ok: 'Fill the days', okCls: 'pri', keep: 'Keep my lines' }).then(ok => { if (ok != null) put(); });
   put();
 }
+function wfAnd(l) { return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || ''; }
+/* Undo in the form of the plan (comment of 11/12: "give me the possibility to undo, and to delete the file attached"): the form as it was before the last filling from a file or before the file was taken off */
+function wpUndoKeep(what) { const w = UI.wp; if (!w) return; UI.wpUndo = { key: w.key, what, snap: JSON.stringify({ goal: w.goal, risk: w.risk, top: w.top, days: w.days, from: w.from, file: w.file, fileName: w.fileName, read: w.read || null }), pick: (typeof FILE_PICK === 'object' && FILE_PICK.wk) || null }; }
+function wpUndoHtml() { const u = UI.wpUndo; return u && UI.wp && u.key === UI.wp.key ? `<button type="button" class="btn sm" data-wact="undo" id="wpundo">Undo ${esc(u.what)}</button>` : ''; }
 /* the file the plan already has */
 function wfFromKept() {
   if (!UI.wp || !UI.wp.file) return; const name = UI.wp.fileName || 'the file';
@@ -8952,16 +8972,82 @@ function wfFromKept() {
 }
 document.addEventListener('change', e => {
   const inp = e.target; if (!inp.matches || !inp.matches('input[type="file"][data-file="wk"]')) return; const f = inp.files && inp.files[0]; if (!f) return;
-  if (/\.doc$/i.test(f.name)) return toast('An old Word file (.doc) is sent as it is. Saved as .docx, it fills the days.'); /* beta 1.48: the person knows why nothing was filled */
-  if (!wfIsDocx({ name: f.name, mime: f.type })) return;
-  fileRead(f).then(async x => { FILE_PICK.wk = x; let r = null; try { r = wfFromBlocks(await wfBlocks(wfBuf(x.data))); } catch (err) {} wfFill(r, x.name); }).catch(() => {});
+  /* beta 1.53: an old Word file (.doc) is read like a .docx (wkdoc.js) */
+  if (!wfIsDocx({ name: f.name, mime: f.type }) && !wfIsDoc({ name: f.name, mime: f.type })) return;
+  fileRead(f).then(async x => { FILE_PICK.wk = x; let r = null; try { r = wfFromBlocks(await wfAnyBlocks(x)); } catch (err) {} wfFill(r, x.name); }).catch(() => {});
 });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-wact]'); if (!b || !USER || GUEST) return; const act = b.dataset.wact;
   if (b.classList.contains('wfdb')) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
   if (act === 'fromfile') { e.preventDefault(); if (document.querySelector('form[data-form="weekplan"]')) return wfFromKept(); UI.wp = null; UI.wfWant = wpRef(b.dataset.c, b.dataset.w); return go('#/week/' + b.dataset.c + '/edit?w=' + b.dataset.w); }
+  if (act === 'undo') { e.preventDefault(); const u = UI.wpUndo; if (!u || !UI.wp || u.key !== UI.wp.key) return; Object.assign(UI.wp, JSON.parse(u.snap)); if (u.pick) FILE_PICK.wk = u.pick; else delete FILE_PICK.wk; UI.wpUndo = null; wpDraftSave(); const y = window.scrollY; render(); window.scrollTo(0, y); return toast('Back as it was', 'ok'); }
+  if (act === 'rmfile') { e.preventDefault(); if (!UI.wp) return; wpRead(); wpUndoKeep('the file taken off'); delete FILE_PICK.wk; Object.assign(UI.wp, { file: '', fileName: '', read: null }); wpDraftSave(); const y = window.scrollY; render(); window.scrollTo(0, y); return toast('File taken off the plan. The lines of the days stay.', 'ok'); }
   if (act === 'empty') { e.preventDefault(); if (!UI.wp) return; Object.assign(UI.wp, { goal: '', risk: '', top: wpTop3([]), days: WP_DAYS.map(() => []), from: '', file: '', fileName: '', read: null }); wpDraftSave(); render(); }
 });
+/* ====================================================================
+   An old Word file (.doc) read in the browser (beta 1.53; comment of 11/12: "I have put the weekend, why can I not see Saturday and Sunday
+   filled with activities?": the file was a .doc and the app only said to save it as .docx).
+   A .doc is a compound file: the streams WordDocument and 0Table or 1Table. The text is put together from the piece table (Clx);
+   the paragraphs that belong to a table and the ends of its rows come from the paragraph properties (PlcfBtePapx, sprmPFInTable, sprmPFTtp).
+   The result has the shape of wfBlocks: [{ p }, { table: [[{ t, span, cont }]] }]. A file that cannot be read throws, and the form says so.
+   ==================================================================== */
+function wfIsDoc(rec) { return !!rec && (/\.doc$/i.test(rec.name || '') || /^application\/msword$/.test(rec.mime || '')); }
+function wdStreams(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf); if (u.length < 1536 || dv.getUint32(0, true) !== 0xE011CFD0 || dv.getUint32(4, true) !== 0xE11AB1A1) throw new Error('nocfb');
+  const ss = 1 << dv.getUint16(30, true), mss = 1 << dv.getUint16(32, true), off = s => (s + 1) * ss, cut = dv.getUint32(56, true), END = 0xFFFFFFFE;
+  const difat = []; for (let i = 0; i < 109; i++) { const s = dv.getUint32(76 + i * 4, true); if (s < END - 1) difat.push(s); }
+  for (let s = dv.getUint32(68, true), g = 0; s < END - 1 && g < 2000; g++) { const o = off(s); for (let i = 0; i < ss / 4 - 1; i++) { const x = dv.getUint32(o + i * 4, true); if (x < END - 1) difat.push(x); } s = dv.getUint32(o + ss - 4, true); }
+  const fat = []; for (const s of difat) { const o = off(s); for (let i = 0; i < ss / 4; i++) fat.push(dv.getUint32(o + i * 4, true)); }
+  const chain = (s, tab) => { const out = []; for (let g = 0; s < END - 1 && g < 400000; g++) { out.push(s); s = tab[s]; if (s === undefined) break; } return out; };
+  const read = (start, size) => { const secs = chain(start, fat), out = new Uint8Array(size == null ? secs.length * ss : size); let p = 0; for (const s of secs) { if (p >= out.length) break; const part = u.subarray(off(s), Math.min(off(s) + ss, u.length)); out.set(part.subarray(0, Math.min(part.length, out.length - p)), p); p += ss; } return out; };
+  const dir = read(dv.getUint32(48, true)), dd = new DataView(dir.buffer), ent = {};
+  for (let o = 0; o + 128 <= dir.length; o += 128) { const n = dd.getUint16(o + 64, true); if (!n || !dir[o + 66]) continue; let name = ''; for (let i = 0; i < n - 2 && i < 62; i += 2) name += String.fromCharCode(dd.getUint16(o + i, true)); ent[name] = { type: dir[o + 66], start: dd.getUint32(o + 116, true), size: dd.getUint32(o + 120, true) }; }
+  const root = Object.values(ent).find(e => e.type === 5); let mini = null, mfat = null;
+  const get = name => { const e = ent[name]; if (!e) return null; if (e.size >= cut || !root) return read(e.start, e.size);
+    if (!mini) { mini = read(root.start, root.size); const m = read(dv.getUint32(60, true)), md = new DataView(m.buffer); mfat = []; for (let i = 0; i + 4 <= m.length; i += 4) mfat.push(md.getUint32(i, true)); }
+    const out = new Uint8Array(e.size); let p = 0; for (const s of chain(e.start, mfat)) { if (p >= e.size) break; out.set(mini.subarray(s * mss, Math.min(s * mss + mss, s * mss + e.size - p)), p); p += mss; } return out; };
+  return get;
+}
+function wfDocBlocks(buf) {
+  const get = wdStreams(buf), W = get('WordDocument'); if (!W || W.length < 0x200) throw new Error('nodoc');
+  const w = new DataView(W.buffer, W.byteOffset, W.byteLength), flags = w.getUint16(0x0A, true); if (w.getUint16(0, true) !== 0xA5EC || (flags & 0x0100)) throw new Error('nodoc'); /* not Word 97-2003, or a password */
+  const T = get(flags & 0x0200 ? '1Table' : '0Table'); if (!T) throw new Error('nodoc'); const t = new DataView(T.buffer, T.byteOffset, T.byteLength);
+  const ccp = w.getUint32(0x4C, true), fcClx = w.getUint32(0x1A2, true), lcbClx = w.getUint32(0x1A6, true);
+  /* the pieces of the text */
+  let p = fcClx; const end = fcClx + lcbClx; while (p < end && T[p] === 1) p += 3 + t.getUint16(p + 1, true); if (T[p] !== 2) throw new Error('nodoc');
+  const lcb = t.getUint32(p + 1, true), base = p + 5, n = (lcb - 4) / 12, pieces = [], d1252 = new TextDecoder('windows-1252'), d16 = new TextDecoder('utf-16le');
+  for (let i = 0; i < n; i++) { const a = t.getUint32(base + i * 4, true), b = t.getUint32(base + (i + 1) * 4, true), fc = t.getUint32(base + (n + 1) * 4 + i * 8 + 2, true), comp = !!(fc & 0x40000000), o = comp ? (fc & 0x3FFFFFFF) >> 1 : fc; pieces.push({ a, b, o, comp }); }
+  let text = ''; const fcAt = []; /* for each character, where it is in the file */
+  for (const x of pieces) { if (x.a >= ccp) break; const len = Math.min(x.b, ccp) - x.a, bytes = W.subarray(x.o, x.o + (x.comp ? len : len * 2)); text += x.comp ? d1252.decode(bytes) : d16.decode(bytes); for (let i = 0; i < len; i++) fcAt.push(x.o + (x.comp ? i : i * 2)); }
+  /* the paragraphs of a table and the ends of its rows */
+  const runs = [], fcP = w.getUint32(0x102, true), lcbP = w.getUint32(0x106, true), nb = (lcbP - 4) / 8;
+  for (let i = 0; i < nb; i++) { const pg = (t.getUint32(fcP + (nb + 1) * 4 + i * 4, true) & 0x3FFFFF) * 512; if (pg + 512 > W.length) continue; const cr = W[pg + 511];
+    for (let k = 0; k < cr; k++) { const a = w.getUint32(pg + k * 4, true), b = w.getUint32(pg + (k + 1) * 4, true), bo = W[pg + (cr + 1) * 4 + k * 13] * 2; let inT = false, ttp = false, bx = null;
+      if (bo) { let q = pg + bo, cb = W[q++] * 2 - 1; if (cb < 0) cb = W[q++] * 2; const e = Math.min(q + cb, pg + 511); q += 2;
+        while (q + 2 <= e) { const op = w.getUint16(q, true), spra = op >> 13; q += 2; let len = spra <= 1 ? 1 : spra === 2 || spra === 4 || spra === 5 ? 2 : spra === 3 ? 4 : spra === 7 ? 3 : -1;
+          if (len < 0) { if (op === 0xD608 || op === 0xD606) len = w.getUint16(q, true) + 1; else if (op === 0xC615 && W[q] === 255) { const del = W[q + 1]; len = 2 + del * 4 + 1 + W[q + 2 + del * 4] * 3; } else len = W[q] + 1; }
+          if (op === 0x2416) inT = W[q] !== 0; else if (op === 0x2417) ttp = W[q] !== 0; else if (op === 0xD608 && q + 3 <= e) { const k2 = W[q + 2]; bx = []; for (let z = 0; z <= k2 && q + 5 + z * 2 <= pg + 512; z++) bx.push(w.getInt16(q + 3 + z * 2, true)); } q += len; } }
+      runs.push({ a, b, inT, ttp, bx }); } }
+  runs.sort((x, y) => x.a - y.a);
+  const prop = fc => { let lo = 0, hi = runs.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (fc < runs[m].a) hi = m - 1; else if (fc >= runs[m].b) lo = m + 1; else return runs[m]; } return { inT: false, ttp: false }; };
+  const clean = s => s.replace(/\x13[^\x14\x15]*\x14/g, '').replace(/\x13[^\x15]*\x15/g, '').replace(/[\x15\x01\x02\x03\x04\x05\x08\x1f]/g, '').replace(/\x1e/g, '-').replace(/[\x0b\x0c]/g, '\n').replace(/[\t  ]+/g, ' ').replace(/ ?\n ?/g, '\n').trim();
+  const out = []; let rows = null, cells = [], paras = [], from = 0;
+  /* a cell that spans several columns: the edges of every row of the table say how many (sprmTDefTable) */
+  const flush = () => { if (rows && rows.length) { const all = []; for (const r of rows) for (const x of r.bx || []) if (!all.some(y => Math.abs(y - x) <= 30)) all.push(x);
+      for (const r of rows) if (r.bx && r.bx.length === r.length + 1) r.forEach((c, i) => { c.span = Math.max(1, all.filter(x => x > r.bx[i] + 30 && x <= r.bx[i + 1] + 30).length); });
+      out.push({ table: rows.map(r => r.slice()) }); } rows = null; cells = []; paras = []; };
+  for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); if (c !== 13 && c !== 7) continue;
+    const s = clean(text.slice(from, i)), pr = prop(fcAt[i]); from = i + 1;
+    if (!pr.inT && !pr.ttp && c === 13) { flush(); if (s) out.push({ p: s }); continue; }
+    rows = rows || [];
+    if (pr.ttp) { if (cells.length) { cells.bx = pr.bx; rows.push(cells); } cells = []; paras = []; continue; }
+    if (s) paras.push(s);
+    if (c === 7) { cells.push({ t: paras.join('\n'), span: 1, cont: false }); paras = []; } }
+  flush(); const tail = clean(text.slice(from)); if (tail) out.push({ p: tail });
+  return out;
+}
+/* a Word file of either kind, as blocks */
+async function wfAnyBlocks(rec) { const buf = wfBuf(rec.data); return wfIsDoc(rec) && !wfIsDocx(rec) ? wfDocBlocks(buf) : wfBlocks(buf); }
 /* ---------- Targets of the month (beta 1.13, comment of the owner of 30/11; beta 1.18, the owner, 2/12: "not too much ping pong, ownership to the sections") ----------
    The section sets its target for the month; it counts at once. The Education office sees it, in Monitoring and in People and settings, and does not set it.
    Events, so every device gets them: 'Target accepted' (ref 'homeVisits|2026-12', v; the name read by the versions before 1.18).
