@@ -2164,6 +2164,15 @@ body.guest .lcount button,body.guest .lfin button{pointer-events:none}
 .rind .rlf{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--ink-muted,#5B6470);letter-spacing:0}
 /* the references to the logframe and to the budget are for the office: not on paper */
 @media print{.rlf,.lfref,.budref{display:none!important}}
+/* Minsundu registers (minreg.js): a child, then its changes one under the other */
+.cyp-row.mrrow{display:flex;flex-direction:column;gap:6px;align-items:stretch;grid-template-columns:none}
+label.cyp-row.mrrow.mrhead{flex-direction:row}
+.mrhead{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.mrhead input,.mrch input{width:20px;height:20px;flex:none;margin-top:2px}
+.mrrow .mrchs{display:flex;flex-direction:column;gap:6px;padding-left:30px}
+.mrch{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.mrrow select{max-width:100%}
+.mrgo{position:sticky;bottom:12px;z-index:5}
 
 
 </style>
@@ -2179,7 +2188,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.49';
+const VERSION = 'beta 1.50';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2682,6 +2691,24 @@ function importRiccardo(rows) {
   let added = 0, updated = 0;
   for (const r of rows) {
     const id = String(r.id || '').trim(); if (!id) continue;
+    const { c, reintegrated, leaveDate } = riccardoChild(r);
+    const old = child(id);
+    if (old) {
+      // keep anything recorded in this app; fill only empty fields from the import
+      for (const k of Object.keys(c)) { if (old.nkzKey && /^(entryDate|referredBy|reintegrationDate)$/.test(k)) continue; if ((old[k] === '' || old[k] == null) && c[k] !== '') old[k] = c[k]; }
+      updated++;
+    } else {
+      S.children.push(c); added++;
+      if (reintegrated) addMove(id, 'reintegrated', leaveDate, { note: 'From the Minsundu tool: left to family' });
+    }
+  }
+  S.meta.imported = today();
+  save();
+  return { added, updated };
+}
+/* one row of the Minsundu tool (users.db, users_export.csv) as a file of this app; also used by minreg.js */
+function riccardoChild(r) {
+    const id = String(r.id || '').trim();
     const age = clean(r.age);
     const asOf = (clean(r.insert_date) || today()).slice(0, 10);
     const resRaw = clean(r.residential_status).toLowerCase();
@@ -2706,19 +2733,7 @@ function importRiccardo(rows) {
       programmes: [], support: [], medical: clean(r.medical), disabilities: clean(r.disabilities), objectives: clean(r.objectives), notes: clean(r.notes),
       importedFrom: 'Minsundu tool (Riccardo)', createdAt: asOf
     };
-    const old = child(id);
-    if (old) {
-      // keep anything recorded in this app; fill only empty fields from the import
-      for (const k of Object.keys(c)) { if (old.nkzKey && /^(entryDate|referredBy|reintegrationDate)$/.test(k)) continue; if ((old[k] === '' || old[k] == null) && c[k] !== '') old[k] = c[k]; }
-      updated++;
-    } else {
-      S.children.push(c); added++;
-      if (reintegrated) addMove(id, 'reintegrated', leaveDate, { note: 'From the Minsundu tool: left to family' });
-    }
-  }
-  S.meta.imported = today();
-  save();
-  return { added, updated };
+    return { c, reintegrated, leaveDate };
 }
 
 /* ---------- starter pack: everything at first start ---------- */
@@ -3772,6 +3787,8 @@ function vData() {
       <input type="file" accept=".json,application/json" id="starterfile" class="in" style="margin-top:10px" aria-label="Starter pack file"><div id="startermsg" style="margin-top:10px"></div></section>`)}
     ${IS_DEMO ? '' : fold('dt-mins', 'Import from the Minsundu tool', `<section class="card"><h2>Import from the Minsundu tool</h2><p class="sub">In Riccardo's tool, export the children to CSV (users_export.csv), then choose the file here. IDs stay the same (5000 and up). Running it again adds new children and fills empty fields; it never overwrites what was recorded here.</p>
       <input type="file" accept=".csv,text/csv" id="importfile" class="in" style="margin-top:10px" aria-label="File to import"><div id="importmsg" style="margin-top:10px"></div></section>`)}
+    ${IS_DEMO && !UI.mrDemo ? '' : fold('dt-minreg', 'Update Minsundu from its registers', `<section class="card"><h2>Update Minsundu from its registers</h2><p class="sub">The file made from the Excel registers of Minsundu and UCC and from the Minsundu tool. The next page shows each change before it is saved.</p>
+      <input type="file" accept=".json,application/json" id="minregfile" class="in" style="margin-top:10px" aria-label="File of the Minsundu registers"><div id="minregmsg" style="margin-top:10px"></div></section>`)}
     ${IS_DEMO ? '' : fold('dt-luigi', 'Import a Luigi list (Excel)', `<section class="card"><h2>Import a Luigi list (Excel)</h2><p class="sub">The monthly Luigi statistics file with the list of names (NAME, SEX, AGE, PLACE). Children already in the records under the same name and a similar age are not created twice: they are linked. The month is read from the title ("Luigi statistics for ..."). Use the most recent list.</p>
       <input type="file" accept=".xlsx" id="luigifile" class="in" style="margin-top:10px" aria-label="Luigi list file"><div id="luigimsg" style="margin-top:10px"></div></section>`)}
     ${fold('dt-photos', 'Add photos from files', `<section class="card"><h2>Add photos from files</h2><p class="sub">Choose the pictures. The file name must be the name of the child. Check, then save.</p>
@@ -3963,6 +3980,7 @@ function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location
       case 'monthly': body = vMonthly(r); active = 'children'; break;
       case 'review': body = vReview(); active = 'pending'; break;
       case 'paths': body = vPaths(r); active = 'children'; break;
+      case 'minreg': body = vMinReg(r); active = 'more'; break;
       default: body = vHome(r); active = 'home';
     }
   } catch (e) { console.error(e); body = `<div class="warn">Something went wrong on this page: ${esc(e.message)}</div>`; }
@@ -10233,6 +10251,173 @@ function triSportHtml(s, a, b) {
   const R = triSport(s, a, b), cell = (v, l) => `<td class="n" data-l="${l}">${v === '' ? '' : esc(String(v))}</td>`;
   return `<section class="card" id="spind"><h2>Indicators</h2><div class="tw"><table class="rstack"><thead><tr><th>Code</th><th>Indicator</th><th class="n">Total</th><th class="n">Boys</th><th class="n">Girls</th></tr></thead><tbody>${R.map(r => `<tr><td class="sub rcode">${esc(r[0])}</td><td class="rind">${esc(r[1])} <span class="rlf"${r[6] ? ` title="${esc(triBudgetNames(r[6]))}"` : ''}>Logframe ${esc(r[5])}${r[6] ? ' · budget ' + esc(r[6]) : ''}</span></td>${cell(r[2], 'Total')}${cell(r[3], 'Boys')}${cell(r[4], 'Girls')}</tr>`).join('')}</tbody></table></div><p class="sub" style="margin:8px 0 0">Counted from the sports register and from Matches. A player of two sports counts in each sport.</p></section>`;
 }
+/* ====================================================================
+   Minsundu registers (the owner, 11/12/2026: "look inside and update the Minsundu database accordingly").
+   The Education Office keeps Excel registers of Minsundu and UCC and the old Minsundu tool (users.db).
+   A pack made from them (format cyp-minsundu-registers: kids from the registers, tool rows not in the registers)
+   is chosen in Data by a site admin. The page #/minreg shows what would change, child by child, and nothing
+   is written before "Apply". A child is found by name (the same words in any order), then by a similar name,
+   which the admin confirms. Existing files: empty fields are filled; a different school, grade, residence,
+   parental status, guardian or date of birth is shown old and new, ticked, and can be unticked.
+   The status of a file (active, closed) is never changed: what the register says is listed for the office.
+   ==================================================================== */
+const MR_FIELDS = [
+  ['sex', 'Sex', 'fill'], ['dob', 'Date of birth', 'both'], ['schoolType', 'School type', 'both'], ['schoolName', 'School', 'both'], ['grade', 'Grade', 'both'],
+  ['parentalStatus', 'Parents', 'both'], ['guardianName', 'Guardian', 'both'], ['guardianRelation', 'Relation of the guardian', 'both'],
+  ['residence', 'Residence', 'both'], ['compound', 'Area', 'fill'], ['contact', 'Phone', 'fill'], ['referredBy', 'Referred by', 'fill'], ['entryDate', 'Date of entry', 'fill'], ['entryYear', 'Year of entry', 'fill']
+];
+function mrNorm(t) { return String(t || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length > 1).sort().join(' '); }
+function mrSound(t) { return mrNorm(t).split(' ').map(soundKey).sort().join(' '); }
+function mrNear(c, full) {
+  const a = mrNorm(fullName(c)), b = mrNorm(full); if (!a || !b) return false;
+  if (mrSound(fullName(c)) === mrSound(full)) return true;
+  const wa = a.split(' '), wb = b.split(' '); if (wa.length !== wb.length || wa.length < 2) return false;
+  return wb.every(w => wa.some(x => x === w || (w.length >= 4 && wordsHit(x, w) >= 1)));
+}
+function mrSchoolKey(t) { return String(t || '').toLowerCase().replace(/\b(school|secondary|sec|primary|pri|combined|comb|com|basic|day)\b/g, ' ').replace(/[^a-z]/g, ''); }
+const MR_REL = { 'g/mother': 'grandmother', 'g/father': 'grandfather', 's/mother': 'stepmother', 's/father': 'stepfather', aunty: 'aunt', auntie: 'aunt' };
+function mrRel(t) { t = String(t || '').trim().toLowerCase(); return MR_REL[t] || t; }
+function mrSame(f, a, b) {
+  a = String(a == null ? '' : a).trim(); b = String(b == null ? '' : b).trim();
+  if (f === 'grade') return gradeNorm(a) === gradeNorm(b);
+  if (f === 'guardianName') return mrNorm(a) === mrNorm(b);
+  if (f === 'guardianRelation') return mrRel(a) === mrRel(b);
+  if (f === 'schoolName') { const x = mrSchoolKey(a), y = mrSchoolKey(b); return !!x && !!y && (x.includes(y) || y.includes(x)); }
+  return a.toLowerCase().replace(/\s+/g, ' ') === b.toLowerCase().replace(/\s+/g, ' ');
+}
+function mrWant(k) {
+  const o = {}; for (const [f] of MR_FIELDS) if (k[f]) o[f] = String(k[f]);
+  if (o.grade) o.grade = gradeNorm(o.grade);
+  return o;
+}
+function mrChanges(c, k) {
+  const w = mrWant(k), out = [];
+  if (centreOf(c) !== 'Minsundu') delete w.residence;
+  if (c.entryDate) delete w.entryYear;
+  for (const [f, label, how] of MR_FIELDS) {
+    if (!w[f]) continue; const now = c[f] == null ? '' : String(c[f]);
+    if (!now.trim()) out.push({ f, label, from: '', to: w[f] });
+    else if (how === 'both' && !mrSame(f, now, w[f])) out.push({ f, label, from: now, to: w[f] });
+  }
+  if (!c.dob && !w.dob && k.age && (c.age === '' || c.age == null)) out.push({ f: 'age', label: 'Age', from: '', to: String(k.age) });
+  return out;
+}
+function mrKids() { return S.children.filter(c => !(typeof rmGone === 'function' && rmGone(c.id, c.uid))); }
+function mrPlan(pack) {
+  const kids = mrKids(), byNorm = {};
+  for (const c of kids) (byNorm[mrNorm(fullName(c))] = byNorm[mrNorm(fullName(c))] || []).push(c);
+  const plan = { same: [], check: [], fresh: [], tool: [], says: [], asOf: pack.asOf || '' };
+  (pack.kids || []).forEach((k, i) => {
+    const full = k.full || [k.name, k.surname].join(' ');
+    let hit = byNorm[mrNorm(full)] || [];
+    if (!hit.length && k.toolId) { const t = child(k.toolId); if (t && mrNear(t, full)) hit = [t]; }
+    if (k.active === 'not active' || k.registerNote) plan.says.push({ k, text: [k.active === 'not active' ? 'Not active' : '', k.registerNote || ''].filter(Boolean).join(', ') });
+    if (hit.length === 1) { plan.same.push({ i, k, c: hit[0], ch: mrChanges(hit[0], k) }); return; }
+    const near = hit.length ? hit : kids.filter(c => mrNear(c, full));
+    if (near.length) plan.check.push({ i, k, cands: near.slice(0, 4) });
+    else plan.fresh.push({ i, k });
+  });
+  (pack.tool || []).forEach((r, i) => {
+    const full = [r.name, r.surname].join(' ');
+    if ((byNorm[mrNorm(full)] || []).length || kids.some(c => mrNear(c, full))) return;
+    if (child(r.id) && mrNear(child(r.id), full)) return;
+    plan.tool.push({ i, r });
+  });
+  return plan;
+}
+/* a new file from a line of the registers */
+function mrNewChild(k, asOf) {
+  const w = mrWant(k), age = Number(k.age), c = {
+    id: nextChildId(), status: 'Active', createdAt: today(), createdBy: USER.id,
+    name: titleCase(k.name || ''), surname: titleCase(k.surname || ''), nickname: '', sex: w.sex || 'M',
+    dob: w.dob || '', age: !w.dob && age > 0 ? age : '', ageAsOf: asOf || today(),
+    residence: w.residence || 'Non-resident', entryDate: w.entryDate || '', entryYear: w.entryDate ? '' : (w.entryYear || ''),
+    referredBy: w.referredBy || '', responsible: '', programmes: [], support: [],
+    compound: w.compound || '', contact: w.contact || '', guardianName: w.guardianName || '', guardianRelation: w.guardianRelation || '', parentalStatus: w.parentalStatus || '',
+    schoolType: w.schoolType || '', schoolName: w.schoolName || '', grade: w.grade || '',
+    importedFrom: 'Minsundu registers of ' + fmtDate(asOf || today()), sectionToCheck: true
+  };
+  const a = c.dob ? yearsBetween(c.dob, today()) : c.age;
+  c.section = k.section === 'UCC' || (a !== '' && !isNaN(a) && a < 18) ? 'UCC' : 'Youth';
+  return c;
+}
+function mrApply(plan, pick) {
+  const out = { changed: 0, added: 0, tool: 0 }, t = today();
+  const put = (c, ch) => {
+    for (const x of ch) {
+      if (x.f === 'residence') { if (c.residence && c.residence !== x.to) addMove(c.id, 'residence', t, { from: c.residence, to: x.to, note: 'Minsundu register' }); c.residence = x.to; }
+      else if (x.f === 'age') { c.age = Number(x.to); c.ageAsOf = plan.asOf || t; }
+      else if (x.f === 'dob') { c.dob = x.to; c.age = ''; }
+      else c[x.f] = x.to;
+      if (x.f === 'schoolType') { c.schoolTypeToCheck = false; c.alsoAt = ''; }
+    }
+    c.updatedAt = t; c.updatedBy = USER.id; out.changed++;
+  };
+  for (const s of plan.same) if (s.ch.length && pick['s' + s.i] !== false) put(s.c, s.ch.filter(x => pick['f' + s.i + x.f] !== false));
+  for (const s of plan.check) {
+    const v = pick['c' + s.i] == null ? 'c0' : pick['c' + s.i];
+    if (v === 'new') { S.children.push(mrNewChild(s.k, plan.asOf)); out.added++; }
+    else if (/^c\d$/.test(v)) { const c = s.cands[Number(v.slice(1))]; if (c) { const ch = mrChanges(c, s.k); if (ch.length) put(c, ch); } }
+  }
+  for (const s of plan.fresh) if (pick['n' + s.i] !== false) { S.children.push(mrNewChild(s.k, plan.asOf)); out.added++; }
+  for (const s of plan.tool) if (pick['t' + s.i] !== false) {
+    const r = Object.assign({}, s.r); if (child(r.id)) r.id = nextChildId();
+    const { c, reintegrated, leaveDate } = riccardoChild(r); c.createdBy = USER.id;
+    S.children.push(c); if (reintegrated) addMove(c.id, 'reintegrated', leaveDate, { note: 'From the Minsundu tool: left to family' }); out.tool++;
+  }
+  save();
+  return out;
+}
+function mrN(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+function mrLine(k) { return [k.age ? k.age + ' years' : k.dob ? 'born ' + fmtDate(k.dob) : '', k.schoolName || k.schoolType || '', k.grade ? 'grade ' + k.grade : '', k.residence || '', (k.srcs || []).join(', ')].filter(Boolean).join(' · '); }
+function vMinReg() {
+  if (!isSite()) return `<div class="warn">Only a site admin can update the records from the registers.</div>`;
+  const done = UI.minregDone;
+  if (!UI.minreg) return `<div class="top"><div><h1>Minsundu registers</h1></div><a class="btn" href="#/staff/data">Data</a></div>${done ? `<section class="card ok" id="mrdone"><h2>Updated</h2><p>${mrN(done.changed, 'file changed', 'files changed')}, ${mrN(done.added, 'new file', 'new files')} from the registers, ${mrN(done.tool, 'new file', 'new files')} from the Minsundu tool. They go to the shared database at the next sync.</p></section>` : `<p class="empty">Choose the file of the registers in Data.</p>`}`;
+  const P = UI.minregPlan = UI.minregPlan || mrPlan(UI.minreg), pk = UI.minregPick = UI.minregPick || {};
+  const withCh = P.same.filter(s => s.ch.length), box = (key, on, label) => `<input type="checkbox" data-mr="${key}" ${on !== false ? 'checked' : ''} aria-label="${esc(label)}">`;
+  const chLine = (s, x) => `<label class="mrch">${box('f' + s.i + x.f, pk['f' + s.i + x.f], x.label)}<span><b>${esc(x.label)}</b> ${x.from ? `${esc(x.from)} → ` : ''}${esc(x.to)}${x.from ? '' : ' <span class="sub">(empty now)</span>'}</span></label>`;
+  const sameRow = s => `<div class="cyp-row mrrow"><label class="mrhead">${box('s' + s.i, pk['s' + s.i], fullName(s.c))}<span><b>${esc(fullName(s.c))}</b> <span class="sub">ID ${esc(s.c.id)} · ${esc((SECTIONS[s.c.section] || {}).label || s.c.section)}</span></span></label><div class="mrchs">${s.ch.map(x => chLine(s, x)).join('')}</div></div>`;
+  const checkRow = s => { const v = pk['c' + s.i] == null ? 'c0' : pk['c' + s.i];
+    return `<div class="cyp-row mrrow"><span><b>${esc(s.k.full)}</b> <span class="sub">in the register · ${esc(mrLine(s.k))}</span></span><label class="f">This is<select class="in" data-mr="c${s.i}">${s.cands.map((c, j) => `<option value="c${j}" ${v === 'c' + j ? 'selected' : ''}>the same child as ${esc(fullName(c))}, ID ${esc(c.id)}, ${esc((SECTIONS[c.section] || {}).label || c.section)}</option>`).join('')}<option value="new" ${v === 'new' ? 'selected' : ''}>another child: make a new file</option><option value="skip" ${v === 'skip' ? 'selected' : ''}>leave it out</option></select></label></div>`; };
+  const freshRow = s => `<label class="cyp-row mrrow mrhead">${box('n' + s.i, pk['n' + s.i], s.k.full)}<span><b>${esc(s.k.full)}</b> <span class="sub">${esc(mrLine(s.k))}</span></span></label>`;
+  const toolRow = s => `<label class="cyp-row mrrow mrhead">${box('t' + s.i, pk['t' + s.i], s.r.name + ' ' + s.r.surname)}<span><b>${esc([s.r.name, s.r.surname].join(' '))}</b> <span class="sub">ID ${esc(s.r.id)} in the tool · ${esc([s.r.age ? s.r.age + ' years' : '', s.r.residential_status, s.r.leaving_status === 'Family' ? 'left to family' : '', s.r.insert_date ? 'entered ' + fmtDate(String(s.r.insert_date).slice(0, 10)) : ''].filter(Boolean).join(' · '))}</span></span></label>`;
+  const card = (id, title, note, rows) => rows.length ? `<section class="card" id="${id}"><h2>${title}</h2>${note ? `<p class="sub">${note}</p>` : ''}<div class="cyp-rows">${rows.join('')}</div></section>` : '';
+  return `<div class="top"><div><p class="kick">Data</p><h1>Minsundu registers</h1><p class="lead">${(UI.minreg.kids || []).length} children in the registers of ${esc(fmtDate(P.asOf))}. Nothing is saved before Apply.</p></div><a class="btn" href="#/staff/data" data-mract="drop">Back</a></div>
+  <div class="grid g4 mrtiles"><div class="tile"><b>${withCh.length}</b><span>Files to update</span></div><div class="tile"><b>${P.check.length}</b><span>Similar name, to check</span></div><div class="tile"><b>${P.fresh.length}</b><span>Not in the app</span></div><div class="tile"><b>${P.tool.length}</b><span>Only in the Minsundu tool</span></div></div>
+  ${card('mrsame', 'Files to update · ' + withCh.length, 'Ticked lines are written. An empty field is filled; a different value is replaced.' + (P.same.length > withCh.length ? ' ' + mrN(P.same.length - withCh.length, 'more child of the registers already matches', 'more children of the registers already match') + ' the file.' : ''), withCh.map(sameRow))}
+  ${card('mrcheck', 'Similar name · ' + P.check.length, 'The name is written differently in the register and in the app. Choose for each.', P.check.map(checkRow))}
+  ${card('mrfresh', 'Not in the app · ' + P.fresh.length, 'A new file for each ticked child, in UCC under 18 and in Youth from 18. Check the section on the file.', P.fresh.map(freshRow))}
+  ${card('mrtool', 'Only in the Minsundu tool · ' + P.tool.length, 'In the old tool and in no register and no file of the app.', P.tool.map(toolRow))}
+  ${card('mrsays', 'What the register says · ' + P.says.length, 'Nothing is changed for these: change the status of the file by hand if the register is right.', P.says.map(s => `<div class="cyp-row mrrow"><span><b>${esc(s.k.full)}</b> <span class="sub">${esc(s.text)}</span></span></div>`))}
+  <section class="card mrgo"><button type="button" class="btn pri" data-mract="apply">Apply the ticked changes</button></section>`;
+}
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'minregfile' && el.files[0]) {
+    const rd = new FileReader();
+    rd.onload = () => {
+      try { const p = JSON.parse(rd.result); if (!p || p.format !== 'cyp-minsundu-registers') throw new Error('this is not the file of the Minsundu registers');
+        UI.minreg = p; UI.minregPlan = null; UI.minregPick = {}; UI.minregDone = null; go('#/minreg'); }
+      catch (err) { const m = $('#minregmsg'); if (m) m.innerHTML = '<div class="warn">Could not read the file: ' + esc(err.message) + '</div>'; }
+    };
+    rd.readAsText(el.files[0]); return;
+  }
+  if (el.dataset && el.dataset.mr && UI.minregPick) UI.minregPick[el.dataset.mr] = el.type === 'checkbox' ? el.checked : el.value;
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-mract]'); if (!b) return;
+  if (b.dataset.mract === 'drop') { UI.minreg = null; UI.minregPlan = null; return; }
+  e.preventDefault(); if (!isSite() || !UI.minregPlan) return;
+  const P = UI.minregPlan, pk = UI.minregPick || {};
+  const nCh = P.same.filter(s => s.ch.length && pk['s' + s.i] !== false).length + P.check.filter(s => /^c\d$/.test(pk['c' + s.i] == null ? 'c0' : pk['c' + s.i])).length;
+  const nNew = P.fresh.filter(s => pk['n' + s.i] !== false).length + P.check.filter(s => pk['c' + s.i] === 'new').length + P.tool.filter(s => pk['t' + s.i] !== false).length;
+  askBox({ title: 'Update the records of Minsundu', body: `${mrN(nCh, 'file changed', 'files changed')} and ${mrN(nNew, 'new file', 'new files')}. They go to the shared database at the next sync.`, ok: 'Apply', okCls: 'pri', keep: 'Back' }).then(v => {
+    if (v == null) return;
+    UI.minregDone = mrApply(P, pk); UI.minreg = null; UI.minregPlan = null; UI.minregPick = null;
+    toast('Records of Minsundu updated', 'ok'); render(); window.scrollTo(0, 0);
+  });
+});
 
 /* ====================================================================
    PIN for the staff
