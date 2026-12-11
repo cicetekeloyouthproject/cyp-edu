@@ -2231,6 +2231,11 @@ a.rnum:hover{border-color:var(--blue)}.rfix{font-weight:700;border-color:var(--w
 .wkspot__k{font:var(--type-label-caps) var(--font-text);letter-spacing:var(--track-caps);text-transform:uppercase}
 .wkfbtns{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .wpundo{margin-top:var(--space-2)}
+/* beta 1.54: the parts of the child form that follow the centre keep their place in the grid; the centre of a file that exists is read, with the way to change it */
+.kidwhen{display:contents}
+.kidwhen[hidden],[data-cwhen][hidden]{display:none}
+.kidnow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0}
+.kidnow>span{flex-basis:100%;font-weight:600}
 
 
 </style>
@@ -2246,7 +2251,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.53';
+const VERSION = 'beta 1.54';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3319,11 +3324,17 @@ function checks(name, list, vals) { return `<div class="checks">${list.map(o => 
 
 function vChildForm(c) {
   const isNew = !c;
-  c = c || Object.assign({ section: 'UCC', residence: 'Resident', status: 'Active', entryDate: today(), responsible: USER.id, programmes: [], support: [] }, UI.prefill || {});
+  /* beta 1.54 (the owner, 11/12: "a person of Minsundu was asked fields that belong to Luigi: be smarter"): the form follows the centre.
+     A new file starts in the centre of the person (nothing chosen when the person works in several centres or in none) and offers the centres the person works in;
+     the street situation is asked for Luigi, where the child sleeps for Minsundu, the support for Nkwazi (`kidWhen`). In a file that exists the centre and
+     where the child sleeps are read here and changed in Change status, which asks the questions of the move */
+  const secs = SECTION_KEYS.filter(k => centreOpen(SECTIONS[k].centre)), mc = myCentres(), sec0 = mc.length === 1 && !seesOverview() ? (mc[0] === 'Minsundu' ? 'UCC' : mc[0]) : '';
+  c = c || Object.assign({ section: secs.includes(sec0) ? sec0 : secs.length === 1 ? secs[0] : '', residence: '', status: 'Active', entryDate: today(), responsible: USER.id, programmes: [], support: [] }, UI.prefill || {});
+  const cw = k => ` data-cwhen="${k}"`, kc = c.section ? centreOf(c) : '';
   UI.prefill = null; UI.photoPending = null;
   /* beta 1.51 (the owner, 11/12): the street situation is asked to the people of Luigi and the support received to the people of Nkwazi;
      the Education office sees both. For the others the two parts are not in the form and what the file holds is kept */
-  const streetOn = hasFlag('Luigi') || seesOverview(), supportOn = hasFlag('Nkwazi') || seesOverview();
+  const streetOn = true, supportOn = true;
   const srcs = NKZ_SOURCES.concat(['District Social Welfare Office']), refOther = !!c.referredBy && !srcs.includes(c.referredBy);
   return `<div class="top"><div><h1>${isNew ? 'Add a child' : 'Edit ' + esc(fullName(c))}</h1><p class="lead">${isNew ? 'Fields with * are needed. Everything else can be added later.' : 'ID ' + esc(c.id)}</p></div></div>
   <form data-form="child" class="card" style="display:flex;flex-direction:column;gap:18px">
@@ -3335,22 +3346,23 @@ function vChildForm(c) {
       ${field('Languages', 'languages', c.languages)}
       <label class="f"><span>Photo</span><span style="display:flex;gap:10px;align-items:center"><span id="photoprev">${c.id && photoOf(c) ? `<img src="${photoOf(c)}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">` : ''}</span><input type="file" accept="image/*" id="photofile" class="in"></span><span class="sub" style="font-weight:400"></span></label>
     </fieldset>${isNew ? `<div id="dupbox" style="margin-top:10px">${c.name ? knownHtml([c.name, c.surname].join(' '), 'form') : ''}</div>` : ''}</div>
-    ${streetOn ? '' : '<input type="hidden" name="hideStreet" value="1">'}${supportOn ? '' : '<input type="hidden" name="hideSupport" value="1">'}
-    <div${streetOn ? '' : ' hidden'}><p class="sec">Street situation (Luigi)</p><fieldset class="fs"${streetOn ? '' : ' disabled'}>
-      ${field('Situation', 'streetCat', '', 'select', { options: opt([{ v: 'A', l: STREET_CATS.A }, { v: 'B', l: STREET_CATS.B }], c.streetCat, 'Not a street child / not known') })}
-      ${field('Where he or she stays now', 'streetPlace', c.streetPlace, 'text', { hint: 'Street spot, market, facility…' })}${field('Connected (from A to B) on', 'connectionDate', c.connectionDate, 'date')}
-      ${field('Relatives on the street', 'relStreet', '', 'select', { options: opt(['Yes', 'No'], c.relStreet, 'Not known') })}${field('Which relatives', 'relStreetWho', c.relStreetWho, 'text', { hint: 'Mother, older brother…' })}<span></span>
-      ${field('Back on the street after a service', 'backStreet', '', 'select', { options: opt(BACK_OPTS.map(([k, l]) => ({ v: k, l })), c.backStreet, 'No / not known'), hint: '' })}${field('Found on the street again on', 'backStreetDate', c.backStreetDate, 'date')}
-    </fieldset></div>
+    <input type="hidden" name="hideStreet" value=""><input type="hidden" name="hideSupport" value="">
     <div><p class="sec">In the programme</p><fieldset class="fs">
-      ${field('Centre', 'section', '', 'select', { req: true, options: opt(SECTION_KEYS.map(k => ({ v: k, l: SECTIONS[k].label })), c.section), hint: '' })}
-      ${field('Where the child sleeps', 'residence', '', 'select', { options: opt([{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }], c.residence) })}
+      ${isNew ? field('Centre', 'section', '', 'select', { req: true, options: opt(secs.map(k => ({ v: k, l: SECTIONS[k].label })), c.section, secs.length > 1 && !c.section ? 'Choose' : null), hint: '' })
+        : `<input type="hidden" name="section" value="${esc(c.section)}"><input type="hidden" name="residence" value="${esc(c.residence || '')}"><p class="f wide kidnow"><span>Centre</span><b>${esc((SECTIONS[c.section] || {}).label || '')}${kc === 'Minsundu' && c.residence ? ' · ' + esc(c.residence) : ''}</b> <a class="btn sm" href="#/child/${esc(c.id)}/status">Change status or centre</a></p>`}
+      ${isNew ? `<span${cw('Minsundu')} class="kidwhen">${field('Where the child sleeps', 'residence', '', 'select', { req: true, options: opt([{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }], c.residence, 'Choose') })}</span>` : ''}
       ${field('Date of entry', 'entryDate', c.entryDate, 'date', { req: isNew })}${isNew ? '' : field('Year of entry, if the date is not known', 'entryYear', c.entryYear, 'text', { attrs: ' inputmode="numeric" pattern="[0-9]{4}" maxlength="4"' })}
       ${field('Came from (referred by)', 'referredSel', '', 'select', { options: opt(srcs.map(x => ({ v: x, l: x })).concat([{ v: '__other', l: 'Somebody else (write who)' }]), refOther ? '__other' : c.referredBy, 'Not written') })}
       <label class="f" id="refother"${refOther ? '' : ' hidden'}><span>Who referred the child</span><input class="in" type="text" name="referredBy" value="${esc(refOther ? c.referredBy : '')}"></label>
       ${field('Followed by', 'responsible', '', 'select', { options: opt(activeStaff().map(s => ({ v: s.id, l: s.name })), c.responsible, '') })}
       <label class="f wide"><span>Programmes (ABA = distance adoption)</span>${checks('programmes', PROGRAMMES, c.programmes)}</label>
-      ${supportOn ? `<label class="f wide"><span>Support received (Nkwazi)</span>${checks('support', SUPPORT, c.support)}</label>` : ''}
+      <span${cw('Nkwazi')} class="kidwhen wide"><label class="f wide"><span>Support received</span>${checks('support', SUPPORT, c.support)}</label></span>
+    </fieldset></div>
+    <div${cw('Luigi')}><p class="sec">Street situation</p><fieldset class="fs">
+      ${field('Situation', 'streetCat', '', 'select', { options: opt([{ v: 'A', l: STREET_CATS.A }, { v: 'B', l: STREET_CATS.B }], c.streetCat, 'Not a street child / not known') })}
+      ${field('Where he or she stays now', 'streetPlace', c.streetPlace, 'text', { hint: 'Street spot, market, facility…' })}${field('Connected (from A to B) on', 'connectionDate', c.connectionDate, 'date')}
+      ${field('Relatives on the street', 'relStreet', '', 'select', { options: opt(['Yes', 'No'], c.relStreet, 'Not known') })}${field('Which relatives', 'relStreetWho', c.relStreetWho, 'text', { hint: 'Mother, older brother…' })}<span></span>
+      ${field('Back on the street after a service', 'backStreet', '', 'select', { options: opt(BACK_OPTS.map(([k, l]) => ({ v: k, l })), c.backStreet, 'No / not known'), hint: '' })}${field('Found on the street again on', 'backStreetDate', c.backStreetDate, 'date')}
     </fieldset></div>
     <div><p class="sec">Family</p><fieldset class="fs">
       ${field('Compound or address', 'compound', c.compound)}${field('Family address', 'familyAddress', c.familyAddress)}${field('Contact phone', 'contact', c.contact)}
@@ -3527,7 +3539,7 @@ function vStatus(c, q) {
   const F = {
     reopen: ['Reopen the file', () => `<form class="card stform" data-form="reopen">${hid}<div class="fs two">${field('Date', 'date', today(), 'date', { req: true })}${field('Section', 'section', '', 'select', { options: opt(SECTION_KEYS.map(k => ({ v: k, l: SECTIONS[k].label })), c.section) })}${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn pri">Reopen</button></form>${rm ? `<p><a class="btn" href="#/child/${id}/status?do=remove">Remove this file</a></p>` : ''}`],
     remove: ['Remove this file', () => rmBox(c)],
-    move: ['Move to another centre', () => `<form class="card stform" data-form="move">${hid}<div class="fs two">${field('New centre', 'to', '', 'select', { req: true, options: opt(SECTION_KEYS.filter(k => k !== c.section).map(k => ({ v: k, l: SECTIONS[k].label })), '', 'Choose') })}${field('Date', 'date', today(), 'date', { req: true })}</div>
+    move: ['Move to another centre', () => `<form class="card stform" data-form="move">${hid}<div class="fs two">${field('New centre', 'to', '', 'select', { req: true, options: opt(kidTake(c).map(k => ({ v: k, l: SECTIONS[k].label })), kidTake(c).length === 1 ? kidTake(c)[0] : '', 'Choose') })}${field('Date', 'date', today(), 'date', { req: true })}</div>
       <div class="fs two" data-when="Minsundu" hidden>${field('Where the child sleeps', 'residence', '', 'select', { req: true, options: opt(RESID_OPTS, centreOf(c) === 'Minsundu' ? c.residence : '', 'Choose') })}${field('By day goes to', 'schoolType', '', 'select', { options: opt(dayOpts(), dayType(c), 'Not written') })}</div>
       <div class="fs two" data-when="Luigi" hidden>${field('Street situation', 'cat', '', 'select', { req: true, wide: true, options: opt([{ v: 'A', l: STREET_CATS.A }, { v: 'B', l: STREET_CATS.B }], c.streetCat || '', 'Choose') })}</div>
       <div class="fs two" data-when="Nkwazi" hidden>${field('By day goes to', 'schoolType', '', 'select', { wide: true, options: opt(dayOpts(), dayType(c), 'Not written') })}</div>
@@ -3538,12 +3550,19 @@ function vStatus(c, q) {
     reintegrate: ['Reintegrated with the family', () => `<form class="card stform" data-form="reintegrate">${hid}<div class="fs two">${field('Date', 'date', today(), 'date', { req: true })}${field('Note', 'note', '')}</div><button class="btn pri">Record reintegration</button></form>`],
     close: ['Close the file', () => `<form class="card stform" data-form="close">${hid}<p class="sub">The file can be opened again later.</p><div class="fs two">${field('Reason', 'reason', '', 'select', { req: true, options: opt(CLOSE_REASONS.map(v => ({ v, l: reasonLabel(v) })), c.status === 'Follow-up' ? CLOSE_REASONS[0] : '', '') })}${field('Date', 'date', today(), 'date', { req: true })}${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn danger">Close the file</button></form>`]
   };
-  const list = closed ? [] : [['move', 'Now at ' + SECTIONS[c.section].label], centreOf(c) === 'Minsundu' ? ['resid', 'Now: ' + (c.residence || 'not written')] : null, c.section === 'Luigi' || c.streetCat ? ['street', 'Now: ' + (c.streetCat ? STREET_CATS[c.streetCat] : 'not on the street, or not known')] : null, ['activity', 'Now: ' + (c.status === 'Semi-active' ? 'Semi-active' : c.status === 'Follow-up' ? STATUS_LABEL[c.status] : 'Active')], c.status !== 'Follow-up' ? ['reintegrate', ''] : null, ['close', '']].filter(Boolean);
+  const mine = kidMine(c), take = kidTake(c);
+  if (!mine && !rm && (closed || !take.length)) return top('Change status or centre') + `<section class="card"><p style="margin:0">The people of ${esc(CENTRE_LABEL[centreOf(c)] || 'the centre')}, the Family, School and Counselling Sections and the Education office change the status of this file.</p></section>`;
+  const list = closed ? [] : !mine ? [['move', 'Now at ' + SECTIONS[c.section].label + '. You can move the child to your centre']] : [['move', 'Now at ' + SECTIONS[c.section].label], centreOf(c) === 'Minsundu' ? ['resid', 'Now: ' + (c.residence || 'not written')] : null, c.section === 'Luigi' || c.streetCat ? ['street', 'Now: ' + (c.streetCat ? STREET_CATS[c.streetCat] : 'not on the street, or not known')] : null, ['activity', 'Now: ' + (c.status === 'Semi-active' ? 'Semi-active' : c.status === 'Follow-up' ? STATUS_LABEL[c.status] : 'Active')], c.status !== 'Follow-up' ? ['reintegrate', ''] : null, ['close', '']].filter(Boolean);
   if (F[act] && (act === 'remove' ? rm : closed || list.some(x => x[0] === act))) return top(F[act][0], !closed || act === 'remove') + F[act][1]();
   const go = dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go'), row = (href, t, n) => `<a class="cyp-row cyp-row--link strow" href="${href}"><span class="cyp-row__text"><b>${esc(t)}</b>${n ? `<span>${esc(n)}</span>` : ''}</span>${go}</a>`;
   return top('Change status or centre') + `<section class="card stlist"><div class="cyp-rows">${list.map(([k, n]) => row(`#/child/${id}/status?do=${k}`, F[k][0], n)).join('')}${typeof joinCan === 'function' && joinCan() ? row(`#/child/${id}/join`, 'Two files, one child', 'Join with the other file') : ''}${rm ? row(`#/child/${id}/status?do=remove`, 'Remove this file', 'Made by mistake or for practice') : ''}</div></section>`;
 }
 /* the move form shows what its centre asks */
+/* the parts of the child form that belong to one centre: in sight for that centre only; what is out of sight is not sent, and the file keeps what it holds */
+function kidWhen(f) { const sec = f.elements.section.value, k = sec && SECTIONS[sec] ? SECTIONS[sec].centre : '';
+  for (const d of f.querySelectorAll('[data-cwhen]')) { const on = d.dataset.cwhen === k; d.hidden = !on; for (const el of d.querySelectorAll('select, input, textarea')) el.disabled = !on; }
+  f.elements.hideStreet.value = k === 'Luigi' ? '' : '1'; f.elements.hideSupport.value = k === 'Nkwazi' ? '' : '1'; }
+document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('form[data-form="child"]'); if (f && e.target.name === 'section') kidWhen(f); });
 function moveWhen(f) { const to = f.elements.to.value, k = to && SECTIONS[to] ? SECTIONS[to].centre : ''; for (const d of f.querySelectorAll('[data-when]')) { const on = d.dataset.when === k; d.hidden = !on; for (const el of d.querySelectorAll('select, input')) el.disabled = !on; } }
 document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('form[data-form="move"]'); if (f && e.target.name === 'to') moveWhen(f); });
 
@@ -3552,7 +3571,7 @@ function schoolSpot() { const P = S.children.filter(c => isPupil(c) && outsideSc
 function vVisitForm(r) {
   const cid = r.q.get('child'); const c = cid ? child(cid) : null;
   const opts = S.children.filter(x => x.status !== 'Closed').sort((a, b) => fullName(a).localeCompare(fullName(b))).map(x => ({ v: x.id, l: fullName(x) + (x.nickname ? ' "' + x.nickname + '"' : '') + ' · ' + centreOf(x) + ' · ' + x.id }));
-  const tq = r.q.get('t'), team = TEAM_KEYS.includes(tq) ? tq : (myTeam() || (c ? teamFor(c) : '')), school = team === 'School';
+  const tq = r.q.get('t'), team = TEAM_KEYS.includes(tq) ? tq : (myTeam() || (c ? teamNew(c) : seesOverview() ? '' : 'Other')), school = team === 'School';
   const ed = r.q.get('edit') ? S.visits.find(x => x.id === r.q.get('edit') && visitCanEdit(x)) : null;
   return `<div class="top"><div><h1>${ed ? 'Change the visit' : school ? 'School Monitoring Form' : 'Record a visit'}</h1><p class="lead">${school ? 'One form for each pupil seen in the school visit.' : ''}</p></div>${school && !ed ? '<a class="btn" href="#/schoolvisit' + (c && schoolNorm(c.schoolName) ? '?sn=' + encodeURIComponent(schoolOf(c)) + (r.q.get('d') ? '&d=' + esc(r.q.get('d')) : '') : '') + '">The pupils of the school</a>' : ''}</div>
   <form class="card" data-form="visit" style="display:flex;flex-direction:column;gap:14px;max-width:820px">${['sv', 'pu'].includes(r.q.get('back')) ? '<input type="hidden" name="back" value="' + r.q.get('back') + '">' : ''}${ed ? `<input type="hidden" name="edit" value="${esc(ed.id)}">` : ''}
@@ -3695,6 +3714,8 @@ function attClosed(centre) { const own = defCentre();
   <div class="card" style="max-width:640px"><p style="margin:0 0 12px">This register is taken by the people of ${esc(CENTRE_LABEL[CENTRE_OF_REG[centre] || centre] || centre)}.</p><a class="btn pri" href="#/attendance?c=${esc(own)}">Open the register of ${esc(CENTRE_LABEL[own] || own)}</a></div>`; }
 function vAttendance(r) {
   const q = r.q, centre = q.get('c') || defCentre();
+  /* beta 1.54: Attendance of a person who works for Sports alone is the attendance of the trainings */
+  if (!q.get('c') && USER && hasFlag('Sports') && !myCentres().length && !seesOverview()) { setTimeout(() => { if (location.hash.split('?')[0] === '#/attendance') location.replace('#/activities'); }, 0); return '<p class="sub">Attendance of the trainings</p>'; }
   if (!centreOpen(centre)) return attClosed(centre);
   if (centre === 'Luigi') return vLuigiAtt(r);
   if (ownReg(centre) && q.get('names') === '1' && !GUEST) return vRegNames(centre);
@@ -4058,7 +4079,7 @@ function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location
   app.innerHTML = zm(shell(active, body));
   const s = $('#search'); if (s && UI.focusSearch) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); UI.focusSearch = false; }
   if (IS_DEMO && typeof tourDraw === 'function') setTimeout(tourDraw, 0);
-  fbDraw(); editFill(); draftRestore(); { const mf = document.querySelector('form[data-form="move"]'); if (mf) moveWhen(mf); } luigiGridToday(); linkKeep(); sessGroupDraw(); if (typeof grpKidsDraw === 'function') grpKidsDraw(); if (typeof wkFileDraw === 'function') wkFileDraw(); if (typeof dsAfter === 'function') dsAfter();
+  fbDraw(); editFill(); draftRestore(); { const mf = document.querySelector('form[data-form="move"]'); if (mf) moveWhen(mf); const kf = document.querySelector('form[data-form="child"]'); if (kf) kidWhen(kf); } luigiGridToday(); linkKeep(); sessGroupDraw(); if (typeof grpKidsDraw === 'function') grpKidsDraw(); if (typeof wkFileDraw === 'function') wkFileDraw(); if (typeof dsAfter === 'function') dsAfter();
 }
 
 /* ---------- actions ---------- */
@@ -4077,7 +4098,12 @@ const FORMS = {
     if (isNew && !o.dupOk) { const n = x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' '), same = S.children.filter(x => n(x.name) && n(x.name) === n(o.name) && (n(o.surname) ? n(x.surname) === n(o.surname) : n(o.nickname) && n(x.nickname) === n(o.nickname)));
       if (same.length) { const x = same[0]; return askBox({ title: 'This child may have a file already', body: `${fullName(x)}${x.nickname ? ' "' + x.nickname + '"' : ''}, ID ${x.id}, ${(SECTIONS[x.section] || {}).label || ''}${x.status === 'Closed' ? ', file closed' : ''}.\nOpen that file, or save a new file for another child with the same name.`, ok: 'Save a new file', okCls: 'pri', keep: 'Open that file' }).then(v => { if (v == null) go('#/child/' + x.id); else FORMS.child(Object.assign({}, o, { dupOk: 1 })); }); } }
 
+    if (!o.section || !SECTIONS[o.section]) return toast('Choose the centre', 'no');
+    if (isNew && !centreOpen(SECTIONS[o.section].centre)) return toast('Choose one of your centres', 'no');
+    if (isNew && SECTIONS[o.section].centre === 'Minsundu' && !o.residence) return toast('Choose where the child sleeps', 'no');
+    if (isNew && SECTIONS[o.section].centre !== 'Minsundu') o.residence = 'Non-resident';
     let c = isNew ? { id: nextChildId(), status: 'Active', createdAt: today(), createdBy: USER.id } : child(o.id);
+    if (!isNew) { o.section = c.section; o.residence = c.residence; } /* the centre and where the child sleeps change in Change status only */
     const oldSection = c.section, oldRes = c.residence, ageBefore = isNew ? '' : curAge(c), hadDob = !isNew && !!c.dob;
     const keys = ['name', 'surname', 'nickname', 'sex', 'dob', 'languages', 'section', 'residence', 'entryDate', 'entryYear', 'referredBy', 'responsible', 'stream', 'programmes', 'support', 'compound', 'familyAddress', 'contact', 'guardianName', 'guardianRelation', 'father', 'mother', 'otherRelatives', 'familyBackground', 'schoolType', 'schoolName', 'grade', 'skill', 'educationAtEntry', 'medical', 'disabilities', 'objectives', 'notes', 'streetCat', 'streetPlace', 'connectionDate', 'relStreet', 'relStreetWho', 'backStreet', 'backStreetDate'];
     if (o.referredSel != null && o.referredSel !== '__other') o.referredBy = o.referredSel;
@@ -4114,6 +4140,7 @@ const FORMS = {
   move(o) {
     if (!o.to || !SECTIONS[o.to]) return toast('Choose the new centre', 'no');
     const c = child(o.id), toC = SECTIONS[o.to].centre;
+    if (!kidTake(c).includes(o.to)) return toast('You can move this child to your own centre only', 'no');
     /* beta 1.48: Minsundu asks where the child sleeps, Luigi the street situation */
     if (toC === 'Minsundu' && !o.residence) return toast('Choose resident, in transit or non-resident', 'no');
     if (toC === 'Luigi' && !['A', 'B'].includes(o.cat)) return toast('Choose the street situation, A or B', 'no');
@@ -4179,6 +4206,7 @@ document.addEventListener('submit', e => {
   if (sig && sig === _LASTSUB.sig && Date.now() - _LASTSUB.at < 2500) return;
   if (!free && clockBad()) return toast('Set the date of this ' + (isPhone() ? 'phone' : 'computer') + ' first', 'no');
   if (!free && typeof o.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.date) && o.date > today()) { toast('This date is in the future', 'no'); const d = f.querySelector('[name="date"]'); if (d) d.focus(); return; }
+  if (['resid', 'street', 'activity', 'reintegrate', 'close', 'reopen'].includes(f.dataset.form) && !kidMine(child(o.id))) return toast('The people of the centre of this child change its status', 'no');
   _LASTSUB = { sig, at: Date.now() }; draftClear(); h(o, f);
 });
 /* a wrong clock (phones go back to 2015 or 1970 when the battery was empty) would date the records wrongly */
@@ -5041,7 +5069,10 @@ const CENTRE_LABEL = { Luigi: 'Luigi', Minsundu: 'Minsundu', Nkwazi: 'Nkwazi Cen
 function teamLabel(k) { const t = VISIT_TEAMS.find(x => x[0] === k); return t ? t[1] : (k || ''); }
 function myTeam() { const a = USER ? staffAreas(USER) : []; return ['Family', 'School', 'Counseling', 'Luigi'].find(k => a.includes(k)) || ''; }
 function myCentre() { const a = USER ? staffAreas(USER) : [], c = CENTRES.filter(k => a.includes(k)); return c.length === 1 && !a.includes('Admin') && !a.includes('Sports') ? c[0] : ''; }
+/* beta 1.54: a visit recorded by somebody outside the Family and School Sections starts as Others, so it does not count as a visit of the Family Section and does not wait for its validation;
+   the plans and the lists of the office (no team of their own) keep the Family Section for the children outside Luigi */
 function teamFor(c) { return myTeam() || (c && c.section === 'Luigi' ? 'Luigi' : 'Family'); }
+function teamNew(c) { return myTeam() || (c && c.section === 'Luigi' ? 'Luigi' : seesOverview() ? 'Family' : 'Other'); }
 function visitTeam(v) { if (TEAM_KEYS.includes(v.team)) return v.team; if (v.purpose === 'School visit') return 'School'; const c = child(v.childId); return c && c.section === 'Luigi' ? 'Luigi' : 'Family'; }
 function planTeam(p) { if (TEAM_KEYS.includes(p.team)) return p.team; const c = child(p.childId); return c && c.section === 'Luigi' ? 'Luigi' : 'Family'; }
 const CENTRE_INK = { Luigi: SECTIONS.Luigi.ink, Minsundu: SECTIONS.UCC.ink, Nkwazi: SECTIONS.Nkwazi.ink };
@@ -5226,8 +5257,11 @@ function planReminder() {
 
 /* ---------- where to go, by centre ---------- */
 function myBoxes() { const a = staffAreas(USER); if (a.includes('Admin')) return ['Luigi', 'Minsundu', 'Nkwazi', 'All']; if (a.includes('Sports')) return a.every(k => k === 'Sports') ? ['Sports'] : ['Luigi', 'Minsundu', 'Nkwazi'].filter(k => a.includes(k)).concat(['Sports']); const out = []; for (const k of ['Luigi', 'Minsundu', 'Nkwazi']) if (a.includes(k)) out.push(k); if (['Family', 'School', 'Counseling'].some(k => a.includes(k))) out.unshift('All'); return out; }
-function defCentre() { return ['Minsundu', 'Nkwazi', 'Luigi'].find(k => hasFlag(k)) || 'Minsundu'; }
-function defReport() { const m = mainFlag(USER); return ['Family', 'School', 'Counseling', 'Luigi', 'Nkwazi', 'Sports'].includes(m) ? m : m === 'Minsundu' ? 'UCC' : 'Family'; }
+/* beta 1.54: who has no centre and keeps a register of their own (skills training, computer class) opens Attendance on that register, not on the first register of Minsundu */
+function defCentre() { const c = ['Minsundu', 'Nkwazi', 'Luigi'].find(k => hasFlag(k)); if (c) return c; if (typeof OWN_REGS === 'object' && USER) { const k = Object.keys(OWN_REGS).find(x => OWN_REGS[x].keeper === USER.id); if (k) return k; } return 'Minsundu'; }
+function defReport() { const m = mainFlag(USER); if (['Family', 'School', 'Counseling', 'Luigi', 'Nkwazi', 'Sports'].includes(m)) return m; const c = myCentres()[0]; return m === 'Minsundu' || c === 'Minsundu' ? 'UCC' : c || 'Family'; }
+/* beta 1.54: the report of a section is sent by its own people (the centre for Luigi, Nkwazi, UCC and Youth; the section box for Family, School, Counselling). Before, any person could send the report of any section and close its month */
+function repMine(k, s) { s = s || USER; if (!s || GUEST) return false; const a = staffAreas(s), need = k === 'UCC' || k === 'Youth' ? 'Minsundu' : k; return a.includes(need); }
 function centreGuide(full) {
   const lm = planMonth();
   const G = [
@@ -5357,6 +5391,11 @@ function centreOpen(k, s) { s = s || USER; if (!s) return false; if (seesOvervie
 function secOpen(k, s) { s = s || USER; if (!s) return false; const c = CENTRE_OF_REG[k] || k; if (['Minsundu', 'Luigi', 'Nkwazi'].includes(c)) return centreOpen(c, s); return seesOverview(s) || !myCentres(s).length || hasFlag(k, s); }
 /* a person a task can go to: the same centre, a section that works across the centres, the Education office */
 function staffOpen(t, s) { s = s || USER; if (!s || !t) return false; if (seesOverview(s)) return true; const m = myCentres(s), th = myCentres(t); return !m.length || !th.length || th.some(k => m.includes(k)) || ['Family', 'School', 'Counseling', 'Sports', 'Admin'].some(k => hasFlag(k, t)); }
+/* beta 1.54 (the general rehearsal of 11/12): who changes the status of a file. The people of the centre of the child, the sections that follow the children
+   across the centres (Family, School, Counselling) and who sees the overview. The people of another centre can only move the child into their own centre
+   (a child found in Children who now comes to them); a person of Sports alone, or with no centre and no section, reads the file */
+function kidMine(c, s) { s = s || USER; if (!s || !c || GUEST) return false; if (seesOverview(s)) return true; const a = staffAreas(s); return a.includes(centreOf(c)) || ['Family', 'School', 'Counseling'].some(k => a.includes(k)); }
+function kidTake(c, s) { s = s || USER; if (!s || !c || GUEST) return []; if (kidMine(c, s)) return SECTION_KEYS.filter(k => k !== c.section); const m = myCentres(s); return SECTION_KEYS.filter(k => k !== c.section && m.includes(SECTIONS[k].centre)); }
 /* sees the whole programme: Education office, Administration, site admins */
 function seesOverview(s) { s = s || USER; return !!s && !GUEST && (!!s.admin || isSite(s) || isMgmt(s)); }
 /* the Admin page: site admins and the Education office (who works where, targets); PIN, data and the shared database only for site admins */
@@ -7688,7 +7727,7 @@ function repCard(k, m) {
   let tag, line, acts = '';
   /* the Education office can approve a report as it is, sent or not, and take back its last step with Undo (comment of 25/11) */
   const approve = btn('check', R.state === 'sent' ? 'Approve' : 'Approve as it is', true), undo = adm && R.last && R.last.by && (R.last.type === 'Report checked' || R.last.type === 'Report sent back') ? btn('undo', 'Undo') : '';
-  if (R.state === 'open') { tag = '<span class="cyp-tag">Not sent</span>'; line = adm ? 'The section has not sent it yet. Approving it as it is closes the records of the month.' : 'When the report is ready, send it. After that the records of the month cannot be changed.'; acts = adm ? approve : btn('send', 'Send to the Education office', true); }
+  if (R.state === 'open') { tag = '<span class="cyp-tag">Not sent</span>'; line = adm ? 'The section has not sent it yet. Approving it as it is closes the records of the month.' : 'When the report is ready, send it. After that the records of the month cannot be changed.'; acts = adm ? approve : repMine(k) ? btn('send', 'Send to the Education office', true) : ''; if (!adm && !repMine(k)) line = 'The people of ' + repLabel(k) + ' send this report when it is ready.'; }
   else if (R.state === 'sent') { tag = '<span class="cyp-tag cyp-tag--warn">Sent</span>'; line = 'Sent by ' + who(R.sent) + '. The records of the month are closed.' + (adm ? '' : ' Waiting for the Education office.'); if (adm) acts = approve + btn('back', 'Send back'); }
   else if (R.state === 'checked') { tag = `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Approved</span>`; line = (R.sent ? 'Sent by ' + who(R.sent) + '. ' : 'Not sent by the section. ') + 'Approved by ' + who(R.last) + '. The records of the month are closed.'; if (adm) acts = undo + btn('back', 'Send back'); }
   else { tag = `<span class="cyp-tag cyp-tag--danger">${dsIcon('alert')}Sent back</span>`; line = 'Sent back by ' + who(R.last) + ': <b>' + esc(R.last.note || '') + '</b><br>The records of the month can be changed. Then send the report again.'; acts = adm ? approve + undo : btn('send', 'Send again to the Education office', true); }
@@ -7699,6 +7738,7 @@ async function repAct(b) {
   const push = (type, note) => { S.events.push({ id: uid('e'), childId: '', type, ref: m + '|' + k, date: today(), ts: Date.now(), note: note || '', by: USER.id }); save(); render(); };
   if (v === 'send') {
     if (R.state === 'sent' || R.state === 'checked') return render();
+    if (!repMine(k)) return toast('The people of ' + repLabel(k) + ' send this report', 'no');
     const ok = await askBox({ title: 'Send the ' + repLabel(k) + ' report of ' + fmtMonth(m) + '?', body: (repFile(m, k) && repFile(m, k).type === 'Report file' ? 'The Word file you brought back (' + (repFile(m, k).fileName || 'Word file') + ') goes with the report.' : 'The app writes the Word file from this page and sends it with the report.') + '\nAfter this the records of ' + fmtMonth(m) + ' for ' + repLabel(k) + ' cannot be changed. If something must be changed, the Education office sends the report back.', keep: 'Not now', ok: 'Send the report', okCls: 'pri' });
     if (ok === null) return; const wf = await repSendFile(k, m);
     S.events.push(Object.assign({ id: uid('e'), childId: '', type: 'Report sent', ref: m + '|' + k, date: today(), ts: Date.now(), note: '', by: USER.id }, wf ? { file: wf.file, fileName: wf.fileName } : {})); save(); render(); toast(wf ? 'Sent to the Education office with the Word file' : 'Sent to the Education office', 'ok');
@@ -7764,7 +7804,8 @@ function grpSecLabel(k) { return (GRP_SECS.find(x => x[0] === k) || [k, k])[1]; 
 function grpAll() { return (S.events || []).filter(e => e.type === 'Group activity'); }
 function grpIn(a, b, sec) { return grpAll().filter(e => inRange(e.date, a, b) && (!sec || e.section === sec)).sort((x, y) => (y.date || '').localeCompare(x.date || '') || (y.ts || 0) - (x.ts || 0)); }
 function grpKids(e) { return distinctChildren((e.children || []).map(String)); }
-function grpDefSec() { if (!USER) return 'Luigi'; const a = staffAreas(USER); for (const k of ['Luigi', 'Minsundu', 'Nkwazi', 'Family', 'School', 'Counseling', 'Sports']) if (a.includes(k)) return GRP_AREA[k]; return 'Luigi'; }
+function grpDefSec() { if (!USER) return 'Luigi'; const a = staffAreas(USER); /* beta 1.54: a person of several centres and of no section chooses; a person of no centre and no section too, unless they keep a register of Minsundu */
+  if (myCentres().length > 1 && !a.some(k => ['Family', 'School', 'Sports'].includes(k))) return a.includes('Counseling') ? GRP_AREA.Counseling : ''; for (const k of ['Luigi', 'Minsundu', 'Nkwazi', 'Family', 'School', 'Counseling', 'Sports']) if (a.includes(k)) return GRP_AREA[k]; if (typeof OWN_REGS === 'object' && Object.keys(OWN_REGS).some(x => OWN_REGS[x].keeper === USER.id)) return GRP_AREA.Minsundu; return ''; }
 function grpSexLine(L) { const f = L.filter(c => c.sex === 'F').length, m = L.filter(c => c.sex === 'M').length; return `F ${f} · M ${m}`; }
 
 /* the list of the month */
@@ -7794,7 +7835,7 @@ function vGroupNew(r) {
   UI.grpKids = UI.grpKids || new Set();
   return `<div class="top"><div><h1>${e ? 'Edit the activity' : 'Record a group activity'}</h1>${e ? '' : '<p class="lead">Each line says the day, what the activity was about and who took part.</p>'}</div><a class="btn" href="#/groups${e ? '?s=' + esc(e.section) + '&m=' + esc((e.date || '').slice(0, 7)) : ''}">Back</a></div>
   <form class="card" data-form="group" style="max-width:860px">${e ? `<input type="hidden" name="edit" value="${esc(e.id)}">` : ''}<div class="fs two">
-    ${field('Section', 'section', sec, 'select', { req: true, options: opt(GRP_SECS.filter(x => secOpen(x[0]) || x[0] === sec).map(([v, l]) => ({ v, l })), sec) })}
+    ${field('Section', 'section', sec, 'select', { req: true, options: opt(GRP_SECS.filter(x => secOpen(x[0]) || x[0] === sec).map(([v, l]) => ({ v, l })), sec, sec ? null : 'Choose') })}
     ${field('Kind of activity', 'kind', '', 'select', { req: true, options: opt(GRP_KINDS, e ? e.kind : q.get('k') || '', 'Choose') })}
     ${field('Date', 'date', e ? e.date : today(), 'date', { req: true })}
     ${field('Topic, or what was given', 'topic', v('topic'), 'text', { req: true })}
@@ -8801,10 +8842,20 @@ function wfTimeFix(t) {
 }
 function wfLines(s) { return String(s || '').split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean); }
 function wfTimeCell(s) { const l = wfLines(s); return l.length > 0 && l.every(x => x.length <= 30 && WF_TIME.test(x)); }
+/* beta 1.54 (the owner, 11/12: "find a smart way, with no correction by hand, that holds for similar cases"): a cell with several activities and their times,
+   beside a cell of venues or staff with another number of lines. Fewer lines: a venue holds for the activities under it until the next venue (the last one goes down),
+   the names of the staff are the people of the whole block. More lines: the person pressed Enter to stay level with an activity that takes two lines in its narrow column,
+   so the lines are shared in order and the longer activities take the lines left over (about 30 letters for a line of the column) */
+function wfShare(lines, acts) {
+  const N = acts.length, size = acts.map(() => 1), want = acts.map(a => Math.max(1, Math.ceil(String(a).length / 30)));
+  for (let extra = lines.length - N; extra > 0; extra--) { let b = 0; for (let i = 1; i < N; i++) if (want[i] - size[i] > want[b] - size[b]) b = i; size[b]++; }
+  const out = []; let k = 0; for (const n of size) { out.push(lines.slice(k, k + n)); k += n; } return out;
+}
 function wfStack(o, st) {
   const al = wfLines(o.a), tl = wfLines(o.t);
   if (tl.length > 1 && wfTimeCell(o.t)) {
-    if (al.length === tl.length) { const vl = wfLines(o.v), sl = wfLines(o.s), pick = (l, n) => l.length === tl.length ? l[n] : l.join(' '); const io = (x, n) => { const l = wfLines(x); return l.length === tl.length ? l[n] : l[0] || ''; }; return tl.map((t, n) => Object.assign({}, o, { t, a: al[n], v: pick(vl, n), s: pick(sl, n), i: io(o.i, n), o: io(o.o, n) })); }
+    if (al.length === tl.length) { const vl = wfLines(o.v), sl = wfLines(o.s), N = tl.length, vg = vl.length > N ? wfShare(vl, al) : null, sg = sl.length > N ? wfShare(sl, al) : null; if ((vg || sg) && st) st.unsure++;
+      const pick = (l, n, g, down) => l.length === N ? l[n] : g ? g[n].join(', ') : down ? l[Math.min(n, l.length - 1)] || '' : l.join(', '); const io = (x, n) => { const l = wfLines(x); return l.length === tl.length ? l[n] : l[0] || ''; }; return tl.map((t, n) => Object.assign({}, o, { t, a: al[n], v: pick(vl, n, vg, true), s: pick(sl, n, sg, false), i: io(o.i, n), o: io(o.o, n) })); }
     const all = tl.join(' ').match(WF_TIMES) || []; if (st) st.unsure++;
     return [Object.assign({}, o, { t: all.length > 1 ? all[0].trim() + ' - ' + all[all.length - 1].trim() : tl.join(' ') })];
   }
@@ -10158,7 +10209,7 @@ function counselForm(r) {
   const staffOpt = sel => opt(activeStaff().map(s => ({ v: s.id, l: s.name })), sel);
   const big = (label, name, rows) => field(label, name, '', 'textarea', { wide: true, rows });
   const head = `<input type="hidden" name="type" value="${type}">
-      ${field('Date', 'date', today(), 'date', { req: true })}${field('Centre', 'centre', c0 && COUNSEL_CENTRES.includes(centreOf(c0)) ? centreOf(c0) : '', 'select', { options: opt(CENTRES) })}
+      ${field('Date', 'date', today(), 'date', { req: true })}${field('Centre', 'centre', '', 'select', { req: true, options: opt(CENTRES, c0 && COUNSEL_CENTRES.includes(centreOf(c0)) ? centreOf(c0) : myCentres().length === 1 ? myCentres()[0] : '', 'Choose') })}
       ${field('Name of counsellor', 'by', '', 'select', { options: staffOpt(USER.id) })}${field('Name of co-counsellor', 'co', '', 'select', { options: '<option value="">Nobody</option>' + staffOpt('') })}`;
   const tail = `${big('Conclusion, suggestions, recommendations, way forward', 'conclusion', 4)}
       ${field('Follow-up action (stays in "Actions still open" until it is done)', 'action', '', 'text', { wide: true })}
@@ -10922,6 +10973,8 @@ function dmyUp(src) {
     if (e.key === 'Backspace' && !el.value) { const pv = k === 'y' ? B.m : k === 'm' ? B.d : null; if (pv) { e.preventDefault(); pv.focus(); } }
     if (e.key === 'Enter') { read(); tell(); }
   });
+  /* beta 1.54: a year written with two digits is completed when the person leaves the box: 26 is 2026, and 98 is 1998 because 2098 is too far */
+  B.y.addEventListener('blur', () => { if (/^\d{2}$/.test(B.y.value)) { const n = Number(B.y.value), now = Number(today().slice(0, 4)); B.y.value = String(2000 + n > now + 1 ? 1900 + n : 2000 + n); read(); } });
   w.addEventListener('focusout', e => { if (!w.contains(e.relatedTarget)) { read(); if (!get() && (B.d.value || B.m.value || B.y.value) && !msg.textContent) say('Write the day, the month and the year'); tell(); } });
   /* the field itself: a value put by the app (a draft that comes back, a test) is shown in the boxes; a focus sent to it goes to the day */
   Object.defineProperty(src, 'value', { configurable: true, get, set(v) { put(v); was = get(); show(); } });
