@@ -2157,6 +2157,13 @@ body.guest .lcount button,body.guest .lfin button{pointer-events:none}
 @media (min-width:900px){.main table.rstack td.rcode:empty{display:table-cell}}
 @media (max-width:899.98px){table.rtst td.rind{font-weight:700}table.rtst td.rind:empty{display:none}table.rtst td.rtx{flex:0 0 100%;font-size:var(--text-md,15px);line-height:1.4;padding-bottom:var(--space-1)}table.rtst td.rtx:empty{display:none}
   table.rtst.ltmain td.rtx{font-weight:700}table.rtst:not(.ltmain) td.rtx::before{content:attr(data-l);display:block;font:var(--type-label-caps) var(--font-display);text-transform:uppercase;letter-spacing:var(--track-caps);color:var(--ink-muted)}}
+/* beta 1.49: the indicators of Luigi on a phone, one line each */
+.luind .luir{padding:10px 0;border-bottom:1px solid var(--line,#E0DAD9)}.luind .luir:last-child{border-bottom:0}.luind .luit{margin:0;line-height:1.35}.luind .luiv{margin:4px 0 0;font-variant-numeric:tabular-nums}table.luind td:nth-child(2){min-width:420px}
+
+/* beta 1.49: under a row of a report, the output of the logframe it feeds and the budget line that pays for it */
+.rind .rlf{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--ink-muted,#5B6470);letter-spacing:0}
+/* the references to the logframe and to the budget are for the office: not on paper */
+@media print{.rlf,.lfref,.budref{display:none!important}}
 
 
 </style>
@@ -2172,7 +2179,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.48';
+const VERSION = 'beta 1.49';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3670,7 +3677,7 @@ function reportTable(def, m) {
   if (!def.rows) return '';
   const rows = def.rows(m), code = rows.some(r => r[0]); /* beta 1.45: a report with no codes has no Code column (the empty cell was not drawn and the head stood one column to the left); four columns or more are two tiles on a line on a phone, so their heads are whole */
   return `<div class="tw"><table id="rtable" class="rstack${def.cols.length >= 4 ? ' r4' : ''}"><thead><tr>${code ? '<th>Code</th>' : ''}<th>Indicator</th>${def.cols.map(c => `<th class="n">${esc(c)}</th>`).join('')}<th class="nx"></th></tr></thead><tbody>
-  ${rows.map((r, i) => `<tr>${code ? `<td class="sub rcode">${esc(r[0])}</td>` : ''}<td class="rind">${esc(r[1])}</td>${r[2].map((v, j) => `<td class="n" data-l="${esc(def.cols[j] || '')}">${v == null ? '' : esc(v)}</td>`).join('')}<td class="nx">${r[3] && r[3].length ? `<button class="btn link sub" data-act="names" data-i="${i}">Names</button>` : ''}</td></tr><tr class="hide" id="names${i}"><td${code ? '' : ' hidden'}></td><td colspan="${def.cols.length + 2}" class="sub">${r[3] ? r[3].map(c => esc(fullName(c)) + ' (' + esc(c.id) + ')').join(', ') : ''}</td></tr>`).join('')}
+  ${rows.map((r, i) => `<tr>${code ? `<td class="sub rcode">${esc(r[0])}</td>` : ''}<td class="rind">${esc(r[1])}${typeof triHtml === 'function' ? triHtml(def.by, r[0], r[1]) : ''}</td>${r[2].map((v, j) => `<td class="n" data-l="${esc(def.cols[j] || '')}">${v == null ? '' : esc(v)}</td>`).join('')}<td class="nx">${r[3] && r[3].length ? `<button class="btn link sub" data-act="names" data-i="${i}">Names</button>` : ''}</td></tr><tr class="hide" id="names${i}"><td${code ? '' : ' hidden'}></td><td colspan="${def.cols.length + 2}" class="sub">${r[3] ? r[3].map(c => esc(fullName(c)) + ' (' + esc(c.id) + ')').join(', ') : ''}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 /* Reports on a phone (beta 1.21, comment of 2/12): the section is the first thing on the page, then the period, then the month */
@@ -4425,7 +4432,69 @@ function luigiTables(a, b) {
   const extra = [['Children met in the period', 'Boys', 'Girls', 'Total'], ['With relatives on the street'].concat(bg(c => c.relStreet === 'Yes')), ['Back on the street after a service'].concat(bg(c => !!c.backStreet))]
     .concat(BACK_OPTS.filter(([k]) => all.some(c => c.backStreet === k)).map(([k, lab]) => ['   ' + lab].concat(bg(c => c.backStreet === k))));
   const findings = [['Date', 'Sheet', 'Done by', 'Places and facts', 'Findings: assessment']].concat(ss.filter(s => s.findings || s.notes).sort((x, y) => x.date.localeCompare(y.date)).map(s => [fmtDate(s.date), (L_SHEETS.find(o => o.type === s.type) || {}).label || s.type, sessStaff(s), s.notes || '', s.findings || '']));
-  return { D, main, origin, ages, cat, visits, all, staffT, extra, findings };
+  const ind = luigiInd(a, b, D, lv);
+  return { D, main, origin, ages, cat, visits, all, staffT, extra, findings, ind };
+}
+/* ---------- Indicators of Luigi (the owner, 10/12: RACER indicators that are almost automatic to follow; the logframe keeps only outputs and outcomes
+   of the project, so the activity rows LUI 1-8 of the proposal of 24/11 stay here, under the output OP1.1, and two rows go to the logframe: OP1.1.2 and SO1.3).
+   Each row is counted from what the team already records: the three daily sheets, the moves, the visits, the group activities, the street situation. ---------- */
+const LUI_REGULAR = 4; /* days on a Luigi sheet in one month that make a regular contact: the proposal of 24/11, to confirm with the head of Luigi */
+function luigiRegular(a, b) {
+  const per = {};
+  for (const s of S.outreach) { if (!inRange(s.date, a, b) || !L_SHEETS.some(o => o.type === s.type)) continue; for (const id of s.children || []) { const k = String(id) + '|' + s.date.slice(0, 7); (per[k] = per[k] || new Set()).add(s.date); } }
+  const ids = new Set(); for (const [k, d] of Object.entries(per)) if (d.size >= LUI_REGULAR) ids.add(k.split('|')[0]);
+  return uniq([...ids].map(child).filter(Boolean));
+}
+/* off the street: taken to Minsundu, Nkwazi or another partner, reintegrated with the family, or the street situation moved from A or B to none */
+function luigiOffStreet(a, b, D) {
+  const ids = new Set([...D.sets.mins, ...D.sets.nkw, ...D.sets.other].filter(id => !D.back.some(c => String(c.id) === id && c.whereNow !== 'Family'))); /* a child of the Luigi tool whose place now is not known is not counted */
+  for (const x of movesIn('reintegrated', a, b)) { const c = child(x.childId); if (c && (c.section === 'Luigi' || c.luigiId != null || S.moves.some(m => m.type === 'section' && m.from === 'Luigi' && String(m.childId) === String(c.id)))) ids.add(String(c.id)); }
+  for (const x of movesIn('street', a, b, x => x.from && !x.to)) ids.add(String(x.childId));
+  return uniq([...ids].map(child).filter(Boolean));
+}
+/* a computer: one table, the indicator on the left; a phone: one line for each indicator with its figures under it, nothing slides sideways */
+function luigiIndHtml(R) {
+  const n = v => v === '' ? '' : esc(String(v));
+  if (isPhone()) return `<div class="luind">${R.slice(1).map(r => `<div class="luir"><p class="luit"><b>${esc(r[0])}</b> ${esc(r[1].trim())}</p><p class="luiv">${r[2] === '' && r[3] === '' ? `<b>${n(r[4])}</b>` : `${r[2] === '' ? '' : `Boys <b>${n(r[2])}</b> · `}Girls <b>${n(r[3])}</b> · Total <b>${n(r[4])}</b>`}<span class="sub lfref"> · ${esc(r[5])}</span>${r[6] ? `<span class="sub budref"> · budget ${esc(r[6])}</span>` : ''}</p></div>`).join('')}</div>`;
+  return `<div class="tw"><table class="rt luind"><thead><tr><th>Code</th><th>Indicator</th><th class="n">Boys</th><th class="n">Girls</th><th class="n">Total</th><th class="lfref">Feeds</th><th class="budref">Budget line</th></tr></thead><tbody>${R.slice(1).map(r => `<tr><td>${esc(r[0])}</td><td${/^\s/.test(r[1]) ? ' style="padding-left:28px"' : ''}>${esc(r[1].trim())}</td><td class="n">${n(r[2])}</td><td class="n">${n(r[3])}</td><td class="n"><b>${n(r[4])}</b></td><td class="lfref">${esc(r[5])}</td><td class="budref"${r[6] ? ` title="${esc(luiBudgetNames(r[6]))}"` : ''}>${esc(r[6])}</td></tr>`).join('')}</tbody></table></div>`;
+}
+/* "LUI-04 to 06" or "LUI-08, 09" to the names of the lines */
+function luiBudgetNames(t) {
+  const m = /^LUI-(\d+)(?: to (\d+)|, (\d+))?$/.exec(t); if (!m) return '';
+  const lo = Number(m[1]), hi = Number(m[2] || m[3] || m[1]), L = [];
+  for (let i = lo; i <= hi; i++) { if (m[3] && i > lo && i < hi) continue; const k = 'LUI-' + String(i).padStart(2, '0'); if (LUI_BUDGET[k]) L.push(k + ' ' + LUI_BUDGET[k]); }
+  return L.join('; ');
+}
+/* budget lines of Luigi in the CYP FIN budget (2027): codes and names only, the amounts stay in CYP FIN and in the logframe document.
+   The other lines of Luigi (papers, internet, medicals, emergencies, tools, TV) are running costs with no activity to count */
+const LUI_BUDGET = { 'LUI-12': 'Medicals', 'LUI-01': 'Street Outreach - Day', 'LUI-02': 'Street Outreach - Night', 'LUI-03': 'Family Tracing / Follow-Ups', 'LUI-04': 'Psychosocial W/Shops - Food', 'LUI-05': 'Psychosocial W/Shops - Facilitation', 'LUI-06': 'Psychosocial W/Shops - Transport', 'LUI-07': 'Parents Meeting - Food', 'LUI-08': 'Sports - Football Games Outings', 'LUI-09': 'Sports - Transport', 'LUI-16': 'Girl Child Program' };
+const LUI_GRP = { 'LUI 10': ['Workshop'], 'LUI 11': ['Parents meeting'], 'LUI 12': ['Team outing', 'Tournament'] };
+function luigiInd(a, b, D, lv) {
+  const sx = L => [L.filter(c => c.sex !== 'F').length, L.filter(c => c.sex === 'F').length, L.length];
+  const sess = t => uniq(S.outreach.filter(s => s.type === t && inRange(s.date, a, b) && (s.children || []).length).map(s => s.date)).length;
+  const street = uniq(D.kids('day').concat(D.kids('night'))), newSt = street.filter(D.isNew), G = grpIn(a, b, 'Luigi');
+  const gcp = G.filter(e => e.kind === 'Girl Child Program'), girls = uniq(gcp.flatMap(e => (e.children || []).map(child)).filter(c => c && c.sex === 'F'));
+  /* the visits of the Luigi team only: a visit of the Family Section to a Luigi child is counted by FML 8 and paid by its lines (no double counting) */
+  const fam = uniq(lv.filter(v => visitTeam(v) === 'Luigi' && ['Family tracing', 'Assessment', 'Follow-up'].includes(v.purpose)).map(v => child(v.childId)).filter(Boolean));
+  const moved = uniq(D.kids('mins').concat(D.kids('nkw'))), reg = luigiRegular(a, b), off = luigiOffStreet(a, b, D);
+  const ns = n => n + (n === 1 ? ' session' : ' sessions'), grp = k => G.filter(e => LUI_GRP[k].includes(e.kind)), kidsIn = L => uniq(L.flatMap(e => (e.children || []).map(child)).filter(Boolean));
+  const sick = uniq(eventsIn('Sick, medical attention', a, b).map(e => child(e.childId)).filter(c => c && c.section === 'Luigi'));
+  const ws = grp('LUI 10'), pm = grp('LUI 11'), so = grp('LUI 12'), adults = pm.reduce((t, e) => t + (Number(e.women) || 0) + (Number(e.men) || 0), 0);
+  return [['Code', 'Indicator', 'Boys', 'Girls', 'Total', 'Feeds', 'Budget line'],
+    ['LUI 1', 'Day outreach sessions held (days with at least one child on the sheet)', '', '', sess('Day outreach'), 'OP1.1', 'LUI-01'],
+    ['LUI 2', 'Night outreach sessions held (nights with at least one child on the sheet)', '', '', sess('Night outreach'), 'OP1.1', 'LUI-02'],
+    ['LUI 3', 'Children met in street outreach, day or night', ...sx(street), 'OP1.1.1', ''],
+    ['LUI 3', '   of them met for the first time', ...sx(newSt), 'OP1.1.1', ''],
+    ['LUI 4', 'Children who came to the drop-in centre', ...sx(D.kids('dropin')), 'OP1.1.1', ''],
+    ['LUI 5', 'Children in regular contact (on a Luigi sheet ' + LUI_REGULAR + ' days or more in a month)', ...sx(reg), 'OP1.1.2', ''],
+    ['LUI 6', 'Girls in Girl Child Program sessions (' + ns(gcp.length) + ')', '', girls.length, girls.length, 'OP1.1', 'LUI-16'],
+    ['LUI 7', 'Children taken from Luigi to Minsundu or Nkwazi', ...sx(moved), 'OP1.2.1', ''],
+    ['LUI 8', 'Children whose family was traced or visited by the Luigi team', ...sx(fam), 'OP1.3', 'LUI-03'],
+    ['LUI 9', 'Children off the street: to a centre, a partner or the family, or no longer on the street', ...sx(off), 'SO1.3', ''],
+    ['LUI 10', 'Children in psychosocial workshops (' + ns(ws.length) + ')', ...sx(kidsIn(ws)), 'OP1.1', 'LUI-04 to 06'],
+    ['LUI 11', 'Parents meetings held (' + adults + (adults === 1 ? ' adult' : ' adults') + ' present)', '', '', pm.length, 'OP1.3', 'LUI-07'],
+    ['LUI 12', 'Children in sports outings (' + ns(so.length) + ')', ...sx(kidsIn(so)), 'OP1.1', 'LUI-08, 09'],
+    ['LUI 13', 'Children sick and receiving medical attention', ...sx(sick), 'OP1.5.1', 'LUI-12']];
 }
 /* a table with one column for each place or age runs off the page: on the screen and in Word the places and the ages are the rows (beta 1.9.1). The Excel keeps the wide table */
 function tFlip(rows) { return rows[0].map((h, i) => rows.map(r => r[i])); }
@@ -4438,7 +4507,8 @@ function tHtml(rows, cls, id) {
 function luigiReportHtml(a, b, label) {
   const T = luigiTables(a, b), D = T.D;
   const names = L_COLS.map(([k, l]) => { const ks = D.kids(k).sort((x, y) => fullName(x).localeCompare(fullName(y))); return ks.length ? `<p style="margin:6px 0"><b>${esc(l)} (${ks.length})</b>: ${ks.map(c => `<a href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>${D.isNew(c) ? ' (new)' : ''}`).join(', ')}</p>` : ''; }).join('');
-  return `${tHtml(T.main, 'ltmain', 'rtable')}
+  return `<h3 style="margin-top:4px">Indicators of the period</h3>${luigiIndHtml(T.ind)}<p class="sub" style="margin:6px 0 18px">Counted from the daily sheets, the moves, the visits and the group activities. A child counts once in each row; the rows are not added up. <span class="lfref">Feeds names the output or outcome of the logframe. </span><span class="budref">Budget line is the line of the CYP FIN budget that pays for the activity.</span></p>
+    <h3>Children worked with</h3>${tHtml(T.main, 'ltmain', 'rtable')}
     <p class="sub" style="margin:8px 0 0">A child counts in each column and once in the total.</p>
     <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Names behind each column</summary>${names || '<p class="empty">Nobody in this period.</p>'}</details>
     <h3 style="margin-top:22px">Places the children come from</h3>${tHtml(tFlip(T.origin), 'tnarrow')}
@@ -4822,7 +4892,7 @@ document.addEventListener('click', e => {
     downloadXlsx('luigi-' + mode + '-' + m, [{ name: fmtMonth(m), rows }]);
   } else if (act === 'xlreport') {
     const q = route().q, m = q.get('m') || thisMonth(), rg = periodRange(m, q.get('p') || 'M'), T = luigiTables(rg.a, rg.b);
-    downloadXlsx('luigi-report-' + rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7), [{ name: 'Statistics', rows: T.main }, { name: 'Places of origin', rows: T.origin }, { name: 'Ages', rows: T.ages }, { name: 'Street situation', rows: T.cat }, { name: 'Home visits', rows: T.visits }, { name: 'Staff by activity', rows: T.staffT }, { name: 'Relatives, back on street', rows: T.extra }, { name: 'Findings', rows: T.findings }]);
+    downloadXlsx('luigi-report-' + rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7), [{ name: 'Indicators', rows: T.ind }, { name: 'Statistics', rows: T.main }, { name: 'Places of origin', rows: T.origin }, { name: 'Ages', rows: T.ages }, { name: 'Street situation', rows: T.cat }, { name: 'Home visits', rows: T.visits }, { name: 'Staff by activity', rows: T.staffT }, { name: 'Relatives, back on street', rows: T.extra }, { name: 'Findings', rows: T.findings }]);
   } else if (act === 'xlreportn') {
     const q = route().q, m = q.get('m') || thisMonth(), rg = periodRange(m, q.get('p') || 'M'), T = luigiTables(rg.a, rg.b);
     const cnt = { 'Drop-in': {}, 'Day outreach': {}, 'Night outreach': {} };
@@ -6456,7 +6526,7 @@ document.addEventListener('input', e => { if (e.target.id === 'actsearch') { UI.
 document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.actteam && !GUEST) { const c = child(t.dataset.c); if (c) { actTeamSet(c, t.dataset.actteam, t.value); save(); toast('Group saved', 'ok'); } } });
 document.addEventListener('change', e => { if (e.target.id === 'actdate' && e.target.value) location.hash = '#/activities?a=' + encodeURIComponent(actNow(route().q)) + '&d=' + e.target.value; });
 
-/* ---------- Logframe v0.6 of 23 Nov 2026 (Drive: "Cicetekelo - Logframe v0.6"): what the app can already count (draft, supervisors only).
+/* ---------- Logframe v0.7 of 10 Dec 2026 (v0.6 of 23 Nov on Drive, "Cicetekelo - Logframe v0.6", plus OP1.1.2, SO1.3 and the activities of the sections with their budget lines): what the app can already count (draft, supervisors only).
    28 indicators in three components. A figure that another app or a register holds says where it comes from. ---------- */
 function vLogframe(r) {
   if (!seesOverview()) return '<h1>Logframe</h1><p class="lead">Supervisors only.</p>';
@@ -6467,7 +6537,7 @@ function vLogframe(r) {
   for (const v of S.visits) if (inRange(v.date, a, b)) ids.add(String(v.childId));
   for (const s of S.sessions) if (inRange(s.date, a, b)) for (const id of s.children || []) ids.add(String(id));
   const kidsOf = set => uniq(Array.from(set).map(id => child(id)).filter(Boolean));
-  const reach = kidsOf(ids), LD = luigiTables(a, b).D, lu = LD.kids('all');
+  const reach = kidsOf(ids), LT = luigiTables(a, b), LD = LT.D, lu = LD.kids('all');
   const res = S.children.filter(c => centreOf(c) === 'Minsundu' && c.residence === 'Resident' && inCareOn(c, me));
   const rein = S.children.filter(c => inRange(c.reintegrationDate, a, b)), r24 = S.children.filter(c => c.reintegrationDate && c.reintegrationDate >= addDays(today(), -730));
   const pupils = S.children.filter(c => isCurrent(c) && dayType(c) && dayType(c) !== 'Not in school'), byType = {}; pupils.forEach(c => { const t = dayLabel(dayType(c)); byType[t] = (byType[t] || 0) + 1; });
@@ -6485,7 +6555,9 @@ function vLogframe(r) {
     ['Component 1 - Rehabilitation and inclusion', [
       ['SO1.1', 'Reintegrated children still at home (%)', 'Last 24 months', NY + ` <span class="sub">· ${r24.length} reintegrated</span>`],
       ['SO1.2', 'Supported pupils promoted to the next grade (%)', String(Y12), PR.all.length ? `<b>${Math.round(PR.ok.length / PR.all.length * 100)}%</b> <span class="sub">${PR.ok.length} of ${PR.all.length} pupils with an end-of-year result written</span>` : NY + ' <span class="sub">· write "End of the year" in the term result</span>'],
+      ['SO1.3', 'Street-connected children off the street: to a centre, a partner or the family, or no longer on the street', Q.label, val(luigiOffStreet(a, b, LD))],
       ['OP1.1.1', 'Children reached by Luigi', Q.label, val(lu) + ` <span class="sub">· new ${lu.filter(c => LD.isNew(c)).length}</span>`],
+      ['OP1.1.2', 'Children in regular contact with Luigi (on a sheet ' + LUI_REGULAR + ' days or more in a month)', Q.label, val(luigiRegular(a, b))],
       ['OP1.2.1', 'Residents at Minsundu', fmtDate(me), val(res) + ` <span class="sub">· in transit ${S.children.filter(c => centreOf(c) === 'Minsundu' && c.residence === 'In transit' && inCareOn(c, me)).length}</span>`],
       ['OP1.3.1', 'Children reintegrated', Q.label, val(rein)],
       ['OP1.4.1', 'Pupils supported in school', 'Today', val(pupils) + `<div class="sub">${Object.entries(byType).map(([t, n]) => esc(t) + ' ' + n).join(' · ')}</div><div class="sub">Holy Family pupils are not in the app.</div>`],
@@ -6506,12 +6578,15 @@ function vLogframe(r) {
       ['OP3.3.1', 'Spending recorded in CYP FIN (% of value paid)', 'Month', FIN], ['OP3.3.2', 'Paid requests with a receipt (%)', 'Month', FIN],
       ['OP3.4.1', 'Lunch services counted (% of service days)', 'Month', EAT], ['OP3.4.2', 'Weekly stock counts done (% of weeks)', 'Month', EAT]]],
     ['Impact', [
-      ['OO.1', 'Youth NEET rate, Copperbelt (%)', 'Year', PS], ['OO.2', 'Secondary completion rate, Copperbelt (%)', 'Year', PS]]]
+      ['OO.1', 'Youth NEET rate, Copperbelt (%)', 'Year', PS], ['OO.2', 'Secondary completion rate, Copperbelt (%)', 'Year', PS]]],
+    /* v0.7 (the owner, 10/12: "we can also add the activities, link them to the budget"; "for all the sections"): the activities that a budget line pays for, outside the count of the indicators */
+    ['Activities and their budget lines', triActivities(a, b).map(x => [esc(x[1]), x[0] + ' · ' + x[2].trim() + ' · ' + x[3] + ' · budget ' + x[4], Q.label, `<b>${esc(String(x[5]))}</b>${x[6] ? ` <span class="sub">${esc(x[6])}</span>` : ''}`])]
   ];
-  const nAll = G.reduce((t, g) => t + g[1].length, 0);
+  const nAll = G.slice(0, -1).reduce((t, g) => t + g[1].length, 0);
   return `<div class="top"><div><h1>Logframe <span class="chip c-orange">Draft</span></h1><p class="lead">${esc(Q.label)}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(m)}<button class="btn sm" data-act="csvtable" data-name="logframe-${esc(Q.label.replace(/\s+/g, '-'))}">Export in Excel</button></div></div>
-  <div class="note">Draft. Logframe v0.6 of 23 Nov 2026: ${nAll} indicators. Where a figure is not counted here, the line says where it comes from. Check the figures with the sections. Targets not set.</div>
-  <div class="card"><div class="tw"><table id="rtable" class="lftab"><thead><tr><th class="lfc">Component</th><th>Code</th><th>Indicator</th><th>Period</th><th>Value</th></tr></thead><tbody>${G.map(g => `<tr class="lfgroup nx"><th colspan="4" scope="colgroup">${esc(g[0])}</th></tr>` + g[1].map(x => `<tr><td class="lfc">${esc(g[0])}</td><td>${x[0]}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${x[3]}</td></tr>`).join('')).join('')}</tbody></table></div></div>`;
+  <div class="note">Draft. Logframe v0.7 of 10 Dec 2026: ${nAll} indicators, then the activities of the sections with the budget line that pays for each. Where a figure is not counted here, the line says where it comes from. Check the figures with the sections. Targets not set.</div>
+  <div class="card"><div class="tw"><table id="rtable" class="lftab"><thead><tr><th class="lfc">Component</th><th>Code</th><th>Indicator</th><th>Period</th><th>Value</th></tr></thead><tbody>${G.map(g => `<tr class="lfgroup nx"><th colspan="4" scope="colgroup">${esc(g[0])}</th></tr>` + g[1].map(x => `<tr><td class="lfc">${esc(g[0])}</td><td>${x[0]}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${x[3]}</td></tr>`).join('')).join('')}</tbody></table></div></div>
+  <section class="card"><h2>Double counting</h2>${triDupesHtml(a, b)}<p class="sub" style="margin:8px 0 0">Each row counts a child once. The rows are not added up: a child can be in a workshop and on an outing. A budget line is named once, beside the section that spends it.</p></section>`;
 }
 
 /* ---------- Counselling, group session: the children present that day in the centre, tick who took part ---------- */
@@ -7469,7 +7544,7 @@ function repWaiting() { const out = []; const ms = new Set((S.events || []).filt
    Stored as an event: type "Group activity", childId '', children = the names ticked. Cancelled with "Record cancelled". */
 const GRP_SECS = [['Luigi', 'Luigi Drop-in'], ['UCC', 'Minsundu · UCC'], ['Youth', 'Minsundu · Youth'], ['Nkwazi', 'Nkwazi Centre'], ['Family', 'Family Section'], ['School', 'School Section'], ['Counseling', 'Counselling'], ['Sports', 'Sports']];
 /* beta 1.8 (comment of 24/11): health talks, team outings, tournaments, the youth camp of the ZBF and activities outside the project */
-const GRP_KINDS = ['Workshop', 'Parents meeting', 'Girl Child Program', 'Cookery session', 'School materials given', 'Health talk', 'Team outing', 'Tournament', 'Youth camp (ZBF)', 'Activity outside the project', 'Other'];
+const GRP_KINDS = ['Workshop', 'Parents meeting', 'Girl Child Program', 'Cookery session', 'School materials given', 'Health talk', 'Team outing', 'Tournament', 'Youth camp (ZBF)', 'Activity outside the project', 'Celebration', 'Education tour', 'Extra lessons', 'Other'];
 const GRP_AREA = { Luigi: 'Luigi', Minsundu: 'UCC', Nkwazi: 'Nkwazi', Family: 'Family', School: 'School', Counseling: 'Counseling', Sports: 'Sports' };
 function grpSecLabel(k) { return (GRP_SECS.find(x => x[0] === k) || [k, k])[1]; }
 function grpAll() { return (S.events || []).filter(e => e.type === 'Group activity'); }
@@ -7886,6 +7961,7 @@ function spMonthView(s, m) {
   return `<section class="card spcard"><div class="sphead"><div><h2>${esc(s)} monthly report · ${esc(fmtMonth(m))}</h2>${spBy(e)}</div><span class="sptags">${spTag(e)}</span></div>
     <div class="wpacts">${can ? `<a class="btn${e ? '' : ' pri'}" href="#/sport/month?a=${encodeURIComponent(s)}&m=${m}">${e ? 'Change the report' : 'Write the report'}</a>${e && !e.sent ? `<button class="btn pri" data-sp="send" data-k="month" data-a="${esc(s)}" data-m="${m}">Send to the Education office</button>` : ''}` : ''}<button class="btn" data-sp="word" data-k="month" data-a="${esc(s)}" data-m="${m}">Download in Word</button></div></section>
   ${only ? spFiledHtml(F) + `<p class="sub">The sports register has no day in ${esc(fmtMonth(m))}: the figures above are the ones of the coach's report.</p>` : ''}${only ? '' : `<div class="otiles">${spTile('Academy players', C.all[0], C.all[1] + ' boys, ' + C.all[2] + ' girls')}${spTile('Sessions of training', C.sessions, C.days + (C.days === 1 ? ' day' : ' days') + ' with the register')}${spTile('Matches', L.length ? won + ' won of ' + L.length : '0', L.length ? 'Recorded in Matches' : 'None recorded')}${spTile('New players', C.fresh[0], 'First training in ' + fmtMonth(m).split(' ')[0])}</div>`}
+  ${only ? '' : triSportHtml(s, m + '-01', monthEnd(m))}
   ${only ? '' : `<section class="card"><h2>Coaches and players</h2>${spTable([['', 'Total', 'Boys', 'Girls'], ['Academy coaches', x.coaches || '', '', ''], ['New coaches', x.newCoaches || '', '', ''], ['Coach : player ratio', coach, '', ''], ['Academy players', ...C.all], ['New players engaged', ...C.fresh]])}</section>`}
   <section class="card"><h2>Players of the month</h2>${awards.length ? spTable([['Award', 'Boys', 'Girls']].concat(awards.map(([k, l]) => [l, spAwardName((x.awards[k] || [])[0]), spAwardName((x.awards[k] || [])[1])])), 'spaw') : '<p class="empty">Not written yet.</p>'}</section>
   ${only ? '' : `<section class="card"><h2>Players by category</h2>${spTable([['Category', 'Total', 'Boys', 'Girls']].concat(C.rows.map(r => [r.g, ...r.n])))}<p class="sub" style="margin:8px 0 0">From the groups in Activities. A player is counted in one category.</p></section>
@@ -7905,6 +7981,7 @@ function spQuarterView(s, m) {
   return `<section class="card spcard"><div class="sphead"><div><h2>${esc(s)} quarterly report · ${esc(q.label)}</h2><p class="sub" style="margin:0">${esc(fmtDate(a))} to ${esc(fmtDate(b))}</p>${spBy(e)}</div><span class="sptags">${spTag(e)}</span></div>
     <div class="wpacts">${can ? `<a class="btn${e ? '' : ' pri'}" href="#/sport/quarter?a=${encodeURIComponent(s)}&m=${a.slice(0, 7)}">${e ? 'Change the report' : 'Write the report'}</a>${e && !e.sent ? `<button class="btn pri" data-sp="send" data-k="quarter" data-a="${esc(s)}" data-m="${a.slice(0, 7)}">Send to the Education office</button>` : ''}` : ''}<button class="btn" data-sp="word" data-k="quarter" data-a="${esc(s)}" data-m="${a.slice(0, 7)}">Download in Word</button></div></section>
   <div class="otiles">${spTile('Academy players', C.all[0], C.all[1] + ' boys, ' + C.all[2] + ' girls')}${spTile('Sessions of training', C.sessions, 'In the three months')}${spTile('Matches', L.length ? won + ' won of ' + L.length : '0', L.length ? L.filter(z => z.kind === 'League').length + ' league, ' + L.filter(z => z.kind === 'Tournament').length + ' tournament' : 'None recorded')}${spTile('New players', C.fresh[0], 'First training in the quarter')}</div>
+  ${triSportHtml(s, a, b)}
   <section class="card"><h2>Monthly reports of the quarter</h2><div class="cyp-rows">${M.map(([mm, r]) => `<a class="cyp-row cyp-row--link" href="#/reports?s=Sports&sv=month&a=${encodeURIComponent(s)}&m=${mm}"><span class="cyp-row__text"><b>${esc(fmtMonth(mm))}</b></span>${spTag(r)}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`).join('')}</div></section>
   <section class="card"><h2>Players by category</h2>${spTable([['Category', 'Players', 'Boys', 'Girls', 'Sessions', 'Players per session']].concat(C.rows.map(r => [r.g, ...r.n, r.sess, r.avg[0]])))}</section>
   ${L.length ? `<section class="card"><h2>Matches</h2>${spTable(spMatchRows(L, s))}</section>` : ''}
@@ -9909,7 +9986,7 @@ function counselPeriod(r, cv) {
   return `<div class="top"><div><h1>Reports</h1><p class="lead">Counselling · ${esc(P.kind)} · ${esc(P.label)}.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${monthPicker(P.m)}<button class="btn pri" data-cact="periodword" data-cv="${cv}">Download the report in Word</button></div></div>
   ${counselTabs(cv)}
   ${cv === 'month' && typeof repCard === 'function' ? repCard('Counseling', P.m) : ''}
-  <section class="card"><h2>Statistics · ${esc(P.label)}</h2><div class="tw"><table class="rt rstack" id="rtable"><thead><tr><th>Code</th><th>Indicator</th><th class="n">Female</th><th class="n">Male</th><th class="n">N/A</th><th class="n">Total</th></tr></thead><tbody>${rows.map(x => x[0] === '' && x[2][3] == null ? `<tr class="rhead"><td colspan="6"><b>${esc(x[1])}</b></td></tr>` : `<tr><td class="sub rcode">${esc(x[0])}</td><td class="rind">${esc(x[1])}</td>${x[2].map((v, j) => `<td class="n" data-l="${['Female', 'Male', 'N/A', 'Total'][j]}">${v == null ? '' : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <section class="card"><h2>Statistics · ${esc(P.label)}</h2><div class="tw"><table class="rt rstack" id="rtable"><thead><tr><th>Code</th><th>Indicator</th><th class="n">Female</th><th class="n">Male</th><th class="n">N/A</th><th class="n">Total</th></tr></thead><tbody>${rows.map(x => x[0] === '' && x[2][3] == null ? `<tr class="rhead"><td colspan="6"><b>${esc(x[1])}</b></td></tr>` : `<tr><td class="sub rcode">${esc(x[0])}</td><td class="rind">${esc(x[1])}${triHtml('Counseling', x[0], x[1])}</td>${x[2].map((v, j) => `<td class="n" data-l="${['Female', 'Male', 'N/A', 'Total'][j]}">${v == null ? '' : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="sub" style="margin:8px 0 0">${esc(REPORTS.Counseling.note)}</p></section>
   <section class="card"><h2>Double counting</h2><p style="margin:6px 0 0">${T.all.all.length + T.all.others} children were worked with in ${esc(P.label)}. Added centre by centre they would be ${T.sum + T.all.others}: ${T.moreCentres} ${T.moreCentres === 1 ? 'child was' : 'children were'} seen in more than one centre. Added by kind of session (individual, group, family) they would be ${T.all.added + T.all.others}: ${T.moreKinds} ${T.moreKinds === 1 ? 'child was' : 'children were'} in more than one kind.${T.all.others ? ' ' + T.all.others + ' group participants have no name written and cannot be checked.' : ''}</p></section>
   <section class="card"><h2>By centre</h2>${tHtml(stat)}</section>
@@ -9957,6 +10034,7 @@ function wordReport(b) {
   if (title === 'Counselling') { const r = route(), p = r.q.get('p') || 'M'; if (p === 'M' || p === 'Q') return counselPeriodDocx(r, p === 'Q' ? 'quarter' : 'month'); }
   const src = card.lastElementChild.cloneNode(true);
   src.querySelectorAll('button, .btn, input, select, svg, script, .noprint, .hide, [hidden], tr[id^="names"]').forEach(x => x.remove());
+  triWordStrip(src);
   src.querySelectorAll('details').forEach(d => { const div = document.createElement('div'); const s = d.querySelector('summary'); if (s) { const h = document.createElement('p'); h.innerHTML = '<b>' + s.textContent + '</b>'; div.appendChild(h); s.remove(); } while (d.firstChild) div.appendChild(d.firstChild); d.replaceWith(div); });
   src.querySelectorAll('table').forEach(t => { for (let g = 0; g < 3; g++) { const rows = Array.from(t.rows).filter(r => r.cells.length > 1); if (!rows.length) break; const w = Math.max.apply(null, rows.map(r => r.cells.length)); const last = rows.filter(r => r.cells.length === w); if (last.length !== rows.length || !last.every(r => !r.cells[w - 1].textContent.trim())) break; last.forEach(r => r.deleteCell(w - 1)); } });
   const blocks = docxReportHead(title, period, 'Report');
@@ -9967,6 +10045,193 @@ function wordReport(b) {
   blocks.push({ h: 2, t: '5. CHALLENGES, ACTION TAKEN AND PROPOSED ACTION' }, { table: { head: 1, widths: [34, 33, 33], rows: [['Challenges', 'Action taken', 'Proposed action'], [{ t: '', h: 4 }, '', '']] } });
   blocks.push({ h: 2, t: '6. RECOMMENDATIONS' }, { p: '' }, { p: '' }, { h: 2, t: '7. CONCLUSION' }, { p: '' }, { p: '' });
   docxDownload(b.dataset.name || 'report', blocks);
+}
+/* ---------- beta 1.49 (the owner, 10/12): one meeting point of the logframe, the budget, what the app counts and the reports the sections send.
+   The reports keep their rows; under a row goes the output of the logframe it feeds and the line of the CYP FIN budget (2027) that pays for it,
+   and a few rows the app counts by itself are added among them. Codes and names of the budget lines only: the amounts stay in CYP FIN and in the logframe document.
+   A budget line is named once, beside the section that spends it (the families traced and reintegrated by Minsundu are paid by the Family Section).
+   The lines of administration, groceries, salaries and running costs feed every section and get no row. ---------- */
+const TRI = {
+  UCC: [
+    [/^Visited their families/, 'OP1.3'], [/^Families traced/, 'OP1.3'], [/^Bonding with their families/, 'OP1.3'],
+    [/^Sick and receiving medical attention/, 'OP1.5.1', 'UCC-07'], [/^Reintegrated$/, 'OP1.3.1'],
+    [/^Attending (Nkwazi community school|GRZ school|the literacy class)/, 'OP1.4.1'], [/^Present at the end of the month/, 'OP1.2.1'],
+    [/^Children in workshops/, 'OP1.2', 'MIN-06, 31, 33, UCC-20'], [/^Parents meetings held/, 'OP1.3', 'UCC-02, 19'], [/^Children on outings/, 'OP1.2', 'UCC-01, 03, 15'],
+    [/^Children in celebrations/, 'OP1.2', 'UCC-09, 12, 14, 17, 18'], [/^Children on education tours/, 'OP1.2', 'UCC-04, 13'],
+    [/^Counselled at Minsundu/, 'SO1']],
+  Nkwazi: [['NKZ 4', 'OP1.4.1', 'CSC-01 to 29'], ['NKZ 5', 'OP1.4'], ['NKZ 7', 'OP1.4.1'], ['NKZ 8', 'OP1.4.1'], ['NKZ 9', 'OP1.5'], ['NKZ 11', 'OP1.2.1'],
+    ['NKZ 17', 'OP1.4', 'NKW-09'], ['NKZ 18', 'OP1.4', 'NKW-08, 15'], ['NKZ 19', 'OP1.4', 'NKW-11'], ['NKZ 20', 'OP1.5.1', 'NKW-05'], ['NKZ 21', 'OP1.4', 'NKW-07']],
+  Family: [['FML 1', 'OP1.3'], ['FML 6', 'OP1.3.1', 'FAM-04'], ['FML 8', 'OP1.3', 'FAM-01, 02'], ['FML 9', 'OP1.3', 'FAM-03'], ['FML 10', 'OP1.3'], [/^Home follow-ups/, 'SO1.1'],
+    ['FML 11', 'OP1.3'], ['FML 13', 'OP1.3'], ['LF 1', 'SO1.1']],
+  School: [['SCH 1', 'OP1.4.1'], ['SCH 2', 'OP1.4.1'], ['SCH 4', 'OP1.4.1'], ['SCH 5', 'OP1.4.1'], ['SCH 6', 'OP1.4.1'], ['SCH 7', 'OP1.4.1'],
+    ['SCH 15', 'OP1.4', 'SCH-11'], ['SCH 20', 'OP1.4.1', 'SCH-17, 19, 26, 32'], ['SCH 21', 'OP1.4', 'SCH-14'], ['SCH 22', 'OP1.4', 'SCH-01'], ['SCH 23', 'OP1.4.1', 'SCH-04 to 09, 36']],
+  Counseling: [['PSC 1', 'SO1'], ['PSC 5', 'SO1'], ['PSC 6', 'SO1'], ['PSC 7', 'SO1'], ['PSC 8', 'SO1'], ['PSC 9', 'SO1'], ['PSC 10', 'SO1'], ['PSC 13', 'OP1.3', 'MIN-05'], ['PSC 14', 'SO1']]
+};
+TRI.Youth = TRI.UCC;
+/* the names of the budget lines named in the rows (CYP FIN codes: the prefix of the block, then the order of the line in the budget 2027) */
+const TRI_BUDGET = { 'UCC-04': 'Education Tour (Airport)', 'UCC-09': 'Easter Activities', 'UCC-12': 'Youth Day Match Past', 'UCC-13': 'Educational Tour (Ndola Museum)', 'UCC-14': 'Day Of An African Child', 'UCC-17': 'Independence Celebration', 'UCC-18': 'Christmas Celebration',
+  'NKW-05': "Children's Medical Support", 'NKW-07': 'Variety Show', 'SCH-01': 'Extra Lessons', 'SCH-04 to 09': 'Boarding schools: groceries, transport, fees, visits', 'SCH-36': 'Midterm Boarding School Groceries',
+  'TEN': 'Tennis', 'FOO': 'Football Academy and coaches camp', 'BAS': 'Basketball', 'GOL': 'Golf', 'MIN-11': 'Golf Saturday Training', 'MIN-12 to 15': 'CYP football team: affiliation, officiating, insurance, away games', 'MIN-16': 'Golf Tournament',
+  'UCC-01': 'Social Outing', 'UCC-02': 'Parents Meetings', 'UCC-03': 'Sports Outing', 'UCC-07': 'Medical', 'UCC-15': 'Outing At Mindolo Dam', 'UCC-19': 'Parents Meeting - Family Strengthening', 'UCC-20': 'Mental Health Workshop',
+  'MIN-05': 'Family Counselling', 'MIN-06': 'Awareness Workshop', 'MIN-31': 'Behaviour Change Workshop For Youth', 'MIN-33': 'DEC Workshop For Children And Youth',
+  'NKW-08': 'Girl child cookery', 'NKW-09': 'Behaviour change workshop', 'NKW-11': 'Outing', 'NKW-15': 'Boy child Cookery', 'CSC-01 to 29': 'Community school: books, pens, chalk, uniforms, tests, tour',
+  'FAM-01': 'Family Tracing', 'FAM-02': 'Assessment', 'FAM-03': 'Home Follow Ups', 'FAM-04': 'Reintegration',
+  'SCH-11': 'School Monitoring', 'SCH-14': 'Parents Meeting', 'SCH-17': 'School Shoes', 'SCH-19': 'Hardcover Books', 'SCH-26': 'Uniforms (Private Schools)', 'SCH-32': 'School Bags' };
+function triTag(sec, code, label) {
+  for (const [k, lf, bud] of TRI[sec] || []) if (typeof k === 'string' ? k === code : k.test(String(label || '').trim())) return { lf, bud: bud || '' };
+  return null;
+}
+/* "MIN-06, 31, 33, UCC-20" to the names of the lines */
+function triBudgetNames(t) {
+  const out = []; let pre = '';
+  for (const p of String(t || '').split(/,\s*/)) { const m = /^([A-Z]+)-/.exec(p); if (m) pre = m[1]; const k = m || TRI_BUDGET[p] ? p : pre + '-' + p; if (TRI_BUDGET[k]) out.push(k + ' ' + TRI_BUDGET[k]); }
+  return out.join('; ');
+}
+function triHtml(sec, code, label) {
+  const t = triTag(sec, code, label); if (!t) return '';
+  /* .rlf is a reference for the office: the Word file and the print leave it out (the owner, 10/12: the logframe is not official yet, "also the budget lines") */
+  return ` <span class="rlf"${t.bud ? ` title="${esc(triBudgetNames(t.bud))}"` : ''}>Logframe ${esc(t.lf)}${t.bud ? ' · budget ' + esc(t.bud) : ''}</span>`;
+}
+/* the group activities of a section in the period: sessions, children (each once), adults present */
+function triGrp(a, b, secs, kinds, keep) {
+  const L = grpAll().filter(e => inRange(e.date, a, b) && secs.includes(e.section) && kinds.includes(e.kind));
+  const ok = c => c && (!keep || keep(c)), kids = distinctChildren(L.flatMap(e => (e.children || []).map(String))).filter(ok);
+  const n = keep ? L.filter(e => (e.children || []).some(id => ok(child(id)))).length : L.length;
+  return { n, kids, adults: L.reduce((t, e) => t + (Number(e.women) || 0) + (Number(e.men) || 0), 0) };
+}
+const TRI_OUT = ['Team outing', 'Tournament', 'Activity outside the project'];
+const triN = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+
+/* the rows added among the rows of each report */
+(function () {
+  const wrap = (sec, f) => { const old = REPORTS[sec].rows; REPORTS[sec].rows = m => f(old(m), m, monthCtx(m)); };
+  for (const sec of ['UCC', 'Youth']) wrap(sec, (rows, m, { a, b }) => {
+    const mine = c => c.section === sec, MS = ['UCC', 'Youth'], W = triGrp(a, b, MS, ['Workshop', 'Health talk'], mine), O = triGrp(a, b, MS, TRI_OUT, mine), P = triGrp(a, b, [sec], ['Parents meeting']);
+    const Ce = triGrp(a, b, MS, ['Celebration'], mine), T = triGrp(a, b, MS, ['Education tour'], mine);
+    const at = rows.findIndex(r => /^Bonding with their families/.test(r[1])) + 1 || rows.length;
+    rows.splice(at, 0, ['', 'Children in workshops (' + triN(W.n, 'session') + ')', resCols(W.kids), W.kids], ['', 'Children on outings (' + triN(O.n, 'outing') + ')', resCols(O.kids), O.kids],
+      ['', 'Children in celebrations (' + triN(Ce.n, 'event') + ')', resCols(Ce.kids), Ce.kids], ['', 'Children on education tours (' + triN(T.n, 'tour') + ')', resCols(T.kids), T.kids],
+      ['', 'Parents meetings held (' + triN(P.adults, 'adult') + ' present)', [null, null, null, P.n], null]);
+    return rows;
+  });
+  wrap('Nkwazi', (rows, m, { a, b }) => {
+    const W = triGrp(a, b, ['Nkwazi'], ['Workshop', 'Health talk']), C = triGrp(a, b, ['Nkwazi'], ['Cookery session']), O = triGrp(a, b, ['Nkwazi'], TRI_OUT), Ce = triGrp(a, b, ['Nkwazi'], ['Celebration']);
+    const sick = distinctChildren(eventsIn('Sick, medical attention', a, b).map(e => e.childId)).filter(c => c.section === 'Nkwazi');
+    const at = rows.findIndex(r => r[0] === 'NKZ 9') + 1 || rows.length;
+    rows.splice(at, 0, ['NKZ 17', 'Children in behaviour change workshops (' + triN(W.n, 'session') + ')', sexCols(W.kids), W.kids], ['NKZ 18', 'Children in cookery sessions, girls and boys (' + triN(C.n, 'session') + ')', sexCols(C.kids), C.kids], ['NKZ 19', 'Children on outings (' + triN(O.n, 'outing') + ')', sexCols(O.kids), O.kids],
+      ['NKZ 20', 'Children sick and receiving medical attention', sexCols(sick), sick], ['NKZ 21', 'Children in celebrations and the variety show (' + triN(Ce.n, 'event') + ')', sexCols(Ce.kids), Ce.kids]);
+    return rows;
+  });
+  wrap('Family', (rows, m, { a, b }) => {
+    for (const r of rows) { if (/^Visits made/.test(r[1])) r[0] = 'FML 9'; if (/^Successful \/ unsuccessful/.test(r[1])) r[0] = 'FML 10'; }
+    /* FML 11: non-residents with an open file at the end of the period and a Family visit counted in the last three months */
+    const from = addDays(b, -91), nr = S.children.filter(c => c.status !== 'Closed' && c.residence === 'Non-resident' && inCareOn(c, b));
+    const seen = new Set(S.visits.filter(v => inRange(v.date, from, b) && visitTeam(v) === 'Family' && visitCounts(v)).map(v => String(v.childId))), hit = nr.filter(c => seen.has(String(c.id)));
+    const P = triGrp(a, b, ['Family'], ['Parents meeting']);
+    const at = rows.findIndex(r => r[0] === 'LF 1'); const add = [['FML 11', 'Non-resident children with a home visit in the last 3 months', [null, null, hit.length + ' of ' + nr.length], hit], ['FML 13', 'Parents meetings held (' + triN(P.adults, 'adult') + ' present)', [null, null, P.n], null]];
+    rows.splice(at < 0 ? rows.length : at, 0, ...add);
+    return rows;
+  });
+  wrap('School', (rows, m, { a, b }) => {
+    for (const r of rows) if (/^School Monitoring Forms filled/.test(r[1])) r[0] = 'SCH 15';
+    const sx = l => { const F = l.filter(c => c.sex === 'F').length, M = l.filter(c => c.sex === 'M').length; return [F, M, l.length - F - M, l.length]; };
+    const G = triGrp(a, b, ['School'], ['School materials given']), P = triGrp(a, b, ['School'], ['Parents meeting']);
+    const X = triGrp(a, b, ['School', 'UCC', 'Youth', 'Nkwazi'], ['Extra lessons']), board = S.children.filter(c => c.status !== 'Closed' && inCareOn(c, b) && /boarding/i.test(schoolNorm(c.schoolName) || ''));
+    const at = rows.findIndex(r => r[0] === 'SCH 15') + 1 || rows.length;
+    rows.splice(at, 0, ['SCH 20', 'Pupils who received school materials (' + triN(G.n, 'distribution') + ')', sx(G.kids), G.kids], ['SCH 21', 'Parents meetings held (' + triN(P.adults, 'adult') + ' present)', [null, null, null, P.n], null],
+      ['SCH 22', 'Pupils in extra lessons (' + triN(X.n, 'session') + ')', sx(X.kids), X.kids], ['SCH 23', 'Pupils in boarding school', sx(board), board]);
+    return rows;
+  });
+  wrap('Counseling', (rows, m, { a, b }) => {
+    /* PSC 14: children with two individual sessions or more in the period */
+    const cnt = {}; for (const s of S.sessions) if (s.type === 'Individual' && inRange(s.date, a, b)) for (const id of s.children || []) cnt[id] = (cnt[id] || 0) + 1;
+    const two = distinctChildren(Object.keys(cnt).filter(k => cnt[k] >= 2)), one = Object.keys(cnt).length;
+    const F = two.filter(c => c.sex === 'F').length, M = two.filter(c => c.sex === 'M').length;
+    const at = rows.findIndex(r => r[0] === 'PSC 13') + 1 || rows.length;
+    rows.splice(at, 0, ['PSC 14', 'Children with 2 individual sessions or more in the period (of ' + one + ' with one at least)', [F, M, two.length - F - M, two.length], two]);
+    return rows;
+  });
+})();
+
+/* the activities of every section that a budget line pays for, counted for a period: the last part of the logframe page */
+function triActivities(a, b) {
+  const rng = a.slice(0, 7) + '~' + b.slice(0, 7), out = [];
+  const L = luigiTables(a, b).ind.slice(1).filter(x => x[6]);
+  for (const x of L) out.push(['Luigi', x[0], x[1].trim(), x[5], x[6], x[4], x[2] === '' && x[3] === '' ? '' : 'F ' + x[3] + ' · M ' + (x[2] === '' ? 0 : x[2])]);
+  /* Minsundu: UCC and Youth share the budget lines, so the logframe takes the two together */
+  const sx = L => 'F ' + L.filter(c => c.sex === 'F').length + ' · M ' + L.filter(c => c.sex === 'M').length, MS = ['UCC', 'Youth'];
+  const sick = distinctChildren(eventsIn('Sick, medical attention', a, b).map(e => e.childId)).filter(c => MS.includes(c.section));
+  const W = triGrp(a, b, MS, ['Workshop', 'Health talk']), O = triGrp(a, b, MS, TRI_OUT), P = triGrp(a, b, MS, ['Parents meeting']), Ce = triGrp(a, b, MS, ['Celebration']), T = triGrp(a, b, MS, ['Education tour']);
+  out.push(['Minsundu', '', 'Children sick and receiving medical attention', 'OP1.5.1', 'UCC-07', sick.length, sx(sick)],
+    ['Minsundu', '', 'Children in workshops (' + triN(W.n, 'session') + ')', 'OP1.2', 'MIN-06, 31, 33, UCC-20', W.kids.length, sx(W.kids)],
+    ['Minsundu', '', 'Children on outings (' + triN(O.n, 'outing') + ')', 'OP1.2', 'UCC-01, 03, 15', O.kids.length, sx(O.kids)],
+    ['Minsundu', '', 'Children in celebrations (' + triN(Ce.n, 'event') + ')', 'OP1.2', 'UCC-09, 12, 14, 17, 18', Ce.kids.length, sx(Ce.kids)],
+    ['Minsundu', '', 'Children on education tours (' + triN(T.n, 'tour') + ')', 'OP1.2', 'UCC-04, 13', T.kids.length, sx(T.kids)],
+    ['Minsundu', '', 'Parents meetings held (' + triN(P.adults, 'adult') + ' present)', 'OP1.3', 'UCC-02, 19', P.n, '']);
+  for (const sec of ['Nkwazi', 'Family', 'School', 'Counseling']) {
+    const def = REPORTS[sec]; if (!def || !def.rows) continue;
+    if (sec === 'Nkwazi') { /* the community school lines pay for every pupil of the school, the children of Minsundu too: NKZ 4 counts only those of Nkwazi */
+      const cs = S.children.filter(c => c.status !== 'Closed' && inCareOn(c, b) && c.schoolType === 'Nkwazi community school');
+      out.push([def.short || def.label, '', 'Pupils of the Nkwazi community school, every centre (at the end of the period)', 'OP1.4.1', 'CSC-01 to 29', cs.length, sx(cs)]); }
+    for (const r of def.rows(rng)) { const t = triTag(sec, r[0], r[1]); if (!t || !t.bud || (sec === 'Nkwazi' && r[0] === 'NKZ 4')) continue;
+      out.push([def.short || def.label, r[0], r[1], t.lf, t.bud, r[2][r[2].length - 1], def.cols[0] === 'Female' && r[2][0] != null ? 'F ' + r[2][0] + ' · M ' + r[2][1] : '']); }
+  }
+  for (const sp of sportsList()) { if (!SP_BUD[sp]) continue; const R = triSport(sp, a, b)[0]; out.push(['Sports', R[0], sp + ' · ' + R[1], R[5], R[6], R[2], 'F ' + R[4] + ' · M ' + R[3]]); }
+  return out;
+}
+
+/* the Word file of a report (the owner, 10/12: "don't put references to the logframe in the exports in Word, it is not official for now", "also the budget lines") */
+function triWordStrip(src) {
+  src.querySelectorAll('.rlf, .lfref, .budref').forEach(x => x.remove());
+  src.querySelectorAll('td').forEach(td => { if (td.textContent.trim() === 'LF 1') td.textContent = ''; else if (/\(logframe [^)]*\)/i.test(td.textContent)) td.textContent = td.textContent.replace(/\s*\(logframe [^)]*\)/i, ''); });
+  return src;
+}
+
+/* records that may be the same thing written twice (the owner, 10/12: "make sure to assess double counting"). Each row of a report counts a child once;
+   what the app cannot tell apart is the same activity or visit written by two people. No name of a child is shown */
+function triDupes(a, b) {
+  const out = [], G = grpAll().filter(e => inRange(e.date, a, b)), key = e => e.date + '|' + e.kind;
+  const by = {}; for (const e of G) (by[key(e)] = by[key(e)] || []).push(e);
+  for (const L of Object.values(by)) for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const x = L[i], y = L[j], cx = new Set((x.children || []).map(String)), shared = (y.children || []).filter(id => cx.has(String(id))).length, none = !(x.children || []).length && !(y.children || []).length;
+    if (shared || none) out.push({ kind: 'group', date: x.date, what: x.kind, where: uniq([x.section, y.section]).map(k => (GRP_SECS.find(s => s[0] === k) || [k, k])[1]).join(' and '), shared });
+  }
+  const vk = {}; for (const v of S.visits) if (inRange(v.date, a, b) && v.purpose !== 'School visit') (vk[v.date + '|' + v.childId] = vk[v.date + '|' + v.childId] || []).push(v);
+  for (const L of Object.values(vk)) { const teams = uniq(L.map(visitTeam)); if (L.length > 1) out.push({ kind: 'visit', date: L[0].date, what: 'Home visit', where: teams.join(' and '), shared: 1 }); }
+  for (const s of S.sessions) if (s.type === 'Family' && inRange(s.date, a, b)) for (const id of s.children || []) if (S.visits.some(v => v.date === s.date && String(v.childId) === String(id) && visitTeam(v) === 'Family')) out.push({ kind: 'family', date: s.date, what: 'Family counselling session and home visit', where: 'Counselling and Family Section', shared: 1 });
+  return out.sort((x, y) => x.date.localeCompare(y.date));
+}
+/* two open files with the same name and sex: when it is one child, every count has the child twice (Children joins two files) */
+function triTwins() {
+  const by = {}; for (const c of S.children) if (c.status !== 'Closed') { const n = joinNorm(c); if (n) { const k = n + '|' + (c.sex || ''); (by[k] = by[k] || []).push(c); } }
+  return Object.values(by).filter(L => L.length > 1);
+}
+function triDupesHtml(a, b) {
+  const L = triDupes(a, b), T = triTwins();
+  const tw = T.length ? `<div class="note" id="lftwin"><b>${T.length} ${T.length === 1 ? 'name is' : 'names are'} on two open files.</b> When it is one child, every count has the child twice.<ul style="margin:6px 0 0">${T.map(G => `<li>${G.map(c => `<a href="#/child/${esc(c.id)}">${esc(fullName(c))} (${esc(c.id)})</a>`).join(' and ')} · <a href="#/child/${esc(G[0].id)}/join?o=${esc(G[1].id)}">Two files, one child</a></li>`).join('')}</ul></div>` : '<p class="sub" id="lftwin">No name is on two open files.</p>';
+  return tw + triDupesBody(L);
+}
+function triDupesBody(L) {
+  if (!L.length) return '<p class="sub" id="lfdup">No record of the period looks written twice: the same activity on the same day in two sections, a child visited by two sections on the same day, a family session and a home visit of the same child on the same day.</p>';
+  return `<div class="note" id="lfdup"><b>${L.length} ${L.length === 1 ? 'record looks' : 'records look'} written twice.</b> Check them with the sections before using the figures; when it is the same thing, cancel one.<ul style="margin:6px 0 0">${L.map(x => `<li>${esc(fmtDate(x.date))} · ${esc(x.what)} · ${esc(x.where)}${x.kind === 'group' ? (x.shared ? ` · ${x.shared} ${x.shared === 1 ? 'child' : 'children'} in both` : ' · no names in both') : ''}</li>`).join('')}</ul></div>`;
+}
+
+/* Sports (the owner, 10/12: "do this work for all the sections"): what the sports register and Matches already hold, as indicators. A player of two sports counts in each sport;
+   OP1.6.1 of the logframe counts a child once. The budget of a sport is its block in CYP FIN (the codes of the lines inside the blocks were not checked) */
+const SP_BUD = { Tennis: 'TEN', Football: 'FOO, MIN-12 to 15', Basketball: 'BAS', Golf: 'GOL, MIN-11, MIN-16' };
+function triSport(s, a, b) {
+  const suf = '@act:' + s, by = {}; for (const d of Object.keys(S.attendance || {})) if (inRange(d, a, b)) for (const k of Object.keys(S.attendance[d] || {})) if (k.endsWith(suf)) (by[d] = by[d] || []).push(k.slice(0, -suf.length));
+  const days = Object.keys(by), pres = [].concat(...Object.values(by)), trained = distinctChildren(pres), enr = S.children.filter(c => c.status !== 'Closed' && actOf(c).includes(s));
+  const base = uniq(enr.concat(trained)), rate = days.length && base.length ? Math.round(100 * pres.length / (base.length * days.length)) + '%' : '', L = spMatches(s, a, b), kn = k => L.filter(e => e.kind === k).length;
+  const sx = l => [l.length, l.filter(c => c.sex !== 'F').length, l.filter(c => c.sex === 'F').length];
+  return [['SPO 1', 'Players who trained at least once', ...sx(trained), 'OP1.6.1', SP_BUD[s] || ''],
+    ['SPO 2', 'Training sessions held (days with the sports register)', days.length, '', '', 'OP1.6', ''],
+    ['SPO 3', 'Attendance per session (presences of ' + base.length + ' players in ' + days.length + ' sessions)', rate, '', '', 'OP1.6', ''],
+    ['SPO 5', 'Matches played (' + kn('League') + ' league, ' + kn('Friendly') + ' friendly, ' + kn('Tournament') + ' tournament)', L.filter(e => e.result !== 'Postponed').length, '', '', 'OP1.6', '']];
+}
+function triSportHtml(s, a, b) {
+  const R = triSport(s, a, b), cell = (v, l) => `<td class="n" data-l="${l}">${v === '' ? '' : esc(String(v))}</td>`;
+  return `<section class="card" id="spind"><h2>Indicators</h2><div class="tw"><table class="rstack"><thead><tr><th>Code</th><th>Indicator</th><th class="n">Total</th><th class="n">Boys</th><th class="n">Girls</th></tr></thead><tbody>${R.map(r => `<tr><td class="sub rcode">${esc(r[0])}</td><td class="rind">${esc(r[1])} <span class="rlf"${r[6] ? ` title="${esc(triBudgetNames(r[6]))}"` : ''}>Logframe ${esc(r[5])}${r[6] ? ' · budget ' + esc(r[6]) : ''}</span></td>${cell(r[2], 'Total')}${cell(r[3], 'Boys')}${cell(r[4], 'Girls')}</tr>`).join('')}</tbody></table></div><p class="sub" style="margin:8px 0 0">Counted from the sports register and from Matches. A player of two sports counts in each sport.</p></section>`;
 }
 
 /* ====================================================================
