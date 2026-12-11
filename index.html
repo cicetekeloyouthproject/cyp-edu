@@ -2221,6 +2221,8 @@ a.rnum:hover{border-color:var(--blue)}.rfix{font-weight:700;border-color:var(--w
 .repreadbox{margin-top:var(--space-2);padding:var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface-soft)}
 .rdiff{display:flex;gap:var(--space-2);align-items:flex-start;padding:var(--space-2) 0;border-top:1px solid var(--line)}.rdiff span{display:grid}.rdiff small{color:var(--ink-muted)}
 @media print{.rfix{background:none!important;border:0!important}a.rnum{border:0;padding:0}}
+.wkwho{margin:2px 0 0}
+.wkwho{margin:2px 0 0}
 
 
 </style>
@@ -2236,7 +2238,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.51';
+const VERSION = 'beta 1.52';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -8361,6 +8363,11 @@ function wpGet(centre, mon) { const all = wpOf(centre, mon), base = all.filter(e
 function wpBefore(centre, mon) { return wpAll().filter(e => e.centre === centre && !e.draft && e.date < mon).sort((a, b) => (a.date || '').localeCompare(b.date || '') || wpByTs(a, b)).pop() || null; }
 /* who writes it: the centre supervisor and the co-centre supervisor of the centre; the Education office and the site admins can always correct it */
 function wkWriter(s, centre) { return !!s && staffAreas(s).includes(centre) && (centre === 'Sports' || isSup(s) || !!s.prog); }
+/* beta 1.52 (the owner, 11/12: "all the Minsundu centres share the same weekly plan, written by the supervisor and the co-supervisor"): the plan of a centre is also
+   the plan of who keeps one of its registers (skills training, computer class), with no box of the centre; reading only, the writers stay those of wkWriter */
+function wkAreas(s) { const a = staffAreas(s).slice(); if (s && typeof OWN_REGS !== 'undefined') for (const k of Object.keys(OWN_REGS)) if (OWN_REGS[k].keeper === s.id && CENTRE_OF_REG[k] && !a.includes(CENTRE_OF_REG[k])) a.push(CENTRE_OF_REG[k]); return a; }
+function wkWriters(centre) { return (S.staff || []).filter(s => s.active !== false && wkWriter(s, centre)); }
+function wkWho(centre) { const W = wkWriters(centre).map(s => staffBase(s)), t = W.length > 1 ? W.slice(0, -1).join(', ') + ' and ' + W[W.length - 1] : W[0] || ''; return `<p class="sub wkwho">${centre === 'Minsundu' ? 'One plan for all of Minsundu. ' : ''}${t ? 'Written by ' + esc(t) + '.' : ''}</p>`; }
 function wpCan(centre) { return !!USER && !GUEST && WK_UNITS.includes(centre) && (!!USER.admin || isSite() || wkWriter(USER, centre)); }
 function wpRows(e, i) { return ((e && e.days && e.days[i] && e.days[i].rows) || []); }
 function wpCount(e) { let n = 0; for (let i = 0; i < 7; i++) n += wpRows(e, i).length; return n; }
@@ -8472,10 +8479,10 @@ function vWeek(r) {
   const sec = WP_SECTORS.some(x => x[0] === r.id) ? r.id : '', isC = WK_UNITS.includes(sec);
   const mon = w ? wpOkMon(w) : r.sub === 'edit' && isC ? wpTarget(sec) : wpMon();
   if (isC) return r.sub === 'edit' ? vWeekEdit(sec, mon) : vWeekOne(sec, mon, r.q.get('d'));
-  if (sec && (seesOverview() || (USER && !GUEST && staffAreas(USER).includes(sec)))) return vWeekSector(sec, mon);
+  if (sec && (seesOverview() || (USER && !GUEST && wkAreas(USER).includes(sec)))) return vWeekSector(sec, mon);
   const mine = USER && !GUEST ? WK_UNITS.filter(c => wkWriter(USER, c)) : [], adm = seesOverview();
   /* beta 1.48 (comments of 10/12: "nothing is clear on the phone"): on a phone the person of one centre opens the plan of that centre at once; the other plans are under Change */
-  if (isPhone() && !sec && !adm && USER && !GUEST) { const own = WK_UNITS.filter(c => staffAreas(USER).includes(c)); if (own.length === 1) return vWeekOne(own[0], mon, r.q.get('d')); }
+  if (isPhone() && !sec && !adm && USER && !GUEST) { const own = WK_UNITS.filter(c => wkAreas(USER).includes(c)); if (own.length === 1) return vWeekOne(own[0], mon, r.q.get('d')); }
   const row = c => { const e = wpGet(c, mon), d = wpDraft(c, mon), st = e ? wpStat(e, mon) : null;
     return `<a class="cyp-row cyp-row--link wkc" href="#/week/${c}?w=${mon}">${wpDisc(c)}<span class="cyp-row__text"><b>${esc(wkLabel(c))}</b><span>${e ? esc(e.goal || wpSentLine(c, mon)) : d ? 'Draft saved by ' + esc(staffName(d.by)) + ', ' + esc(wpWhen(d)) : 'No plan for this week'}</span>${st ? `<span>${st.acts ? st.acts + (st.acts === 1 ? ' activity' : ' activities') : e.file ? 'File attached' : 'No activity written'}${st.no ? ' · ' + st.no + ' not done' : ''}${st.top ? ' · priority activities done: ' + st.topDone + ' of ' + st.top : ''}</span>` : ''}</span>${wpTag(e, mon, d)}${st && st.closed ? '<span class="cyp-tag">Closed</span>' : ''}${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</a>`; };
   const todo = mine.filter(c => !wpGet(c, mon));
@@ -8528,7 +8535,7 @@ function vWeekPhone(centre, mon, dq) {
   const e = wpGet(centre, mon), can = wpCan(centre), d = can ? wpDraft(centre, mon) : null, show = e || d, ref = wpRef(centre, mon), closed = wpClosed(ref), adm = seesOverview();
   const todo = can && !closed && (!e || d), editBtn = can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : '', dupBtn = can && !closed && !e && !d ? wpDupBtn(centre, mon) : '';
   const word = e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : '';
-  const head = `<div class="top attop"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1></div>${attMoreBtn()}</div>
+  const head = `<div class="top attop"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1>${wkWho(centre)}</div>${attMoreBtn()}</div>
   <div class="attctl"><div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sub wpml">Other weekly plans</p><div class="wpacts">${WK_UNITS.filter(c => c !== centre).map(c => `<a class="btn" href="#/week/${c}?w=${mon}">${esc(wkLabel(c))}</a>`).join('')}${adm ? `<a class="btn" href="#/week?w=${mon}">Sector by sector</a>` : ''}</div>${word || (!todo && editBtn) ? `<p class="sub wpml">This plan</p><div class="wpacts">${word}${todo ? '' : editBtn}</div>` : ''}</div></div>${todo ? `<div class="wpacts">${editBtn}${dupBtn}</div>` : ''}${wpPager(mon)}`;
   const facts = adm || can ? wpFactsParts(centre, mon).map(x => pf(x.id, x.title, x.html, x.note || '')).join('') : '';
   if (!show) return head + `<section class="card"><p class="empty">No plan sent for this week.</p></section>` + facts;
@@ -8554,7 +8561,7 @@ function vWeekOne(centre, mon, dq) {
   if (isPhone()) return vWeekPhone(centre, mon, dq);
   const e = wpGet(centre, mon), can = wpCan(centre), d = can ? wpDraft(centre, mon) : null, show = e || d, ref = wpRef(centre, mon), closed = wpClosed(ref);
   const dupBtn = can && !closed && !e && !d ? wpDupBtn(centre, mon) : '';
-  const head = `<div class="top"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1><p class="lead">${esc(wpLabel(mon))}</p></div><div class="wpacts"><a class="btn" href="#/week?w=${mon}">Back</a>${e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : ''}${can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : ''}${dupBtn}</div></div>${wpPager(mon)}`;
+  const head = `<div class="top"><div><h1 class="keyh">${wpDisc(centre)}${esc(wkLabel(centre))} · Weekly plan</h1><p class="lead">${esc(wpLabel(mon))}</p>${wkWho(centre)}</div><div class="wpacts"><a class="btn" href="#/week?w=${mon}">Back</a>${e && (wpCount(e) || e.goal) ? `<button class="btn" data-wact="word" data-c="${centre}" data-w="${mon}">Download in Word</button>` : ''}${can && !closed ? `<a class="btn${e && !d ? '' : ' pri'}" href="#/week/${centre}/edit?w=${mon}">${d ? 'Go on with the draft' : e ? 'Change the plan' : 'Write the plan'}</a>` : ''}${dupBtn}</div></div>${wpPager(mon)}`;
   const facts = seesOverview() || can ? wpFactsCard(centre, mon) : '';
   if (!show) return head + `<section class="card"><p class="empty">No plan sent for this week.</p></section>` + facts;
   const x = e || d, st = wpStat(x, mon), M = st.M, top = wpTop(x), live = !!e && !closed, mayClose = can && live && addDays(mon, 4) <= today();
@@ -8704,7 +8711,7 @@ function wpWord(centre, mon) {
 function wpHome() {
   if (!USER || GUEST) return '';
   const mon = wpMon(), out = [], adm = seesOverview();
-  for (const c of WK_UNITS) { const e = wpGet(c, mon); if (!e) continue; const mine = wpTop(e).filter(t => t.who === USER.id), here = !adm && staffAreas(USER).includes(c) && !!(e.goal || wpTop(e).length); if (!mine.length && !here) continue;
+  for (const c of WK_UNITS) { const e = wpGet(c, mon); if (!e) continue; const mine = wpTop(e).filter(t => t.who === USER.id), here = !adm && wkAreas(USER).includes(c) && !!(e.goal || wpTop(e).length); if (!mine.length && !here) continue;
     const M = wpMarks(e.ref), closed = wpClosed(e.ref);
     out.push(`<section class="card wphome"><div class="thead"><h2>This week in ${esc(wkLabel(c))}</h2><span class="tbtns"><a class="btn sm" href="#/week/${c}?w=${mon}">Open the plan</a></span></div>${e.goal ? `<p class="wpg">${esc(e.goal)}</p>` : ''}
       ${mine.length ? `<div class="cyp-rows">${mine.map(t => { const m = M[t.id]; return `<div class="cyp-row wptrow"><span class="cyp-row__text"><b>${esc(t.w)}</b><span>For you · by ${WP_DAYS[Number(t.wd)] || 'the end of the week'}</span></span>${m ? `<span class="cyp-tag cyp-tag--${m.v === 'done' ? 'ok' : 'danger'}">${m.v === 'done' ? dsIcon('check') + 'Done' : 'Not done'}</span>` : closed ? '' : `<a class="btn sm pri" href="#/week/${c}?w=${mon}">Mark it</a>`}</div>`; }).join('')}</div>` : ''}</section>`); }
@@ -9541,7 +9548,7 @@ function tdWrites() {
 /* beta 1.48 (comment of 10/12: "put the weekly plan on the Home of the phone too"): one line, the plan of the person's centre with the activities of today; it opens the plan on today.
    A person of several centres gets one line that opens the list */
 function tdPlan() {
-  const own = WK_UNITS.filter(c => staffAreas(USER).includes(c)); if (!own.length) return [];
+  const own = WK_UNITS.filter(c => wkAreas(USER).includes(c)); if (!own.length) return [];
   const row = (...a) => tdRow(...a).replace('tdrow"', 'tdrow tdplan"');
   if (own.length > 1) return [row(pinDisc('blue', 1), 'Weekly plans', own.map(wkLabel).join(', '), '#/week')];
   const c = own[0], mon = wpMon(), e = wpGet(c, mon), i = (new Date(today() + 'T12:00:00').getDay() + 6) % 7, n = e ? wpRows(e, i).length : 0;
