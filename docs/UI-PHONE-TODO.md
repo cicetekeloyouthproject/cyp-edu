@@ -20,5 +20,7 @@ Ticked when the fix is on the preview.
 - [x] 7. (#9) Fields showed beside Save and Cancel at the foot of long forms.
   Fix: full white band behind them on phones.
 
-Still open from the desktop audit (#10, #11): logo on its white box; Home shows up to 15 choices
+- [x] (#10) Home: Give a task first, the other ways in behind one "Go to" menu (preview beta 1.64).
+
+Still open from the desktop audit (#11, logo): logo on its white box; Home shows up to 15 choices
 (show the main task first, the rest on demand).
