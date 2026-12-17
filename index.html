@@ -2629,7 +2629,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.65';
+const VERSION = 'beta 1.66';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3860,6 +3860,7 @@ function vChild(r) {
   ${homeHtml}
   <section class="card" id="chist"><h2>History</h2><div class="tl" style="margin-top:12px">${hist.length ? hist.slice(0, 3).map(line).join('') : '<p class="empty">Nothing recorded yet.</p>'}</div>${hist.length > 3 ? `<details class="hmore"><summary>${hist.length - 3 === 1 ? "1 older line" : hist.length - 3 + " older lines"}</summary><div class="tl" style="margin-top:12px">${hist.slice(3).map(line).join('')}</div></details>` : ''}</section>
   ${actBoxes(c)}
+  ${pf('attsum', 'Attendance', attSumBox(c))}
   ${pf('school', 'School', schoolBox(c), '', mainFlag(USER) === 'School') /* the School Section opens a file for the school: its part is open for them */}
   ${lite ? '' : pf('monthly', 'Monthly reports', monthlyBox(c))}
   ${playerBox(c)}
@@ -3876,6 +3877,7 @@ function vChild(r) {
   ${referBox(c)}
   ${whereHtml(c)}
   ${actBoxes(c)}
+  ${attSumBox(c)}
   ${schoolBox(c)}
   ${lite ? '' : monthlyBox(c)}
   ${playerBox(c)}
@@ -4118,14 +4120,14 @@ function dayBar(d, param) {
 function attMoreBtn(cur) { if (UI.attMore && UI.attMoreAt !== location.hash) UI.attMore = false; /* beta 1.19 (comment of 2/12): a filled button with the choice of now and an arrow */
   return `<button type="button" class="btn sm attmorebtn" data-mact="attmore" aria-expanded="${UI.attMore ? 'true' : 'false'}" aria-controls="attmore">${UI.attMore ? 'Close' : cur ? `<span class="amcur">${esc(cur)}</span>` : 'Change'}${dsIcon('down')}</button>`; }
 /* beta 1.45: the register of a centre where the person does not work is not taken from here */
-function attClosed(centre) { const own = defCentre();
+function attClosed(centre) { const own = defCentre(), mine = own !== centre && regTake(own);
   return `<div class="top"><div><h1>Attendance · ${esc(CENTRE_LABEL[centre] || centre)}</h1></div></div>
-  <div class="card" style="max-width:640px"><p style="margin:0 0 12px">${ownReg(centre) && ownReg(centre).cross ? 'Its teacher takes this register. It has students of every centre.' : `Only the people of ${esc(CENTRE_LABEL[CENTRE_OF_REG[centre] || centre] || centre)} take this register.`}</p><a class="btn pri" href="#/attendance?c=${esc(own)}">Open the register of ${esc(CENTRE_LABEL[own] || own)}</a></div>`; }
+  <div class="card" style="max-width:640px"><p style="margin:0 0 12px">${ownReg(centre) && ownReg(centre).cross ? 'Its teacher takes this register. It has students of every centre.' : `Only the people of ${esc(CENTRE_LABEL[CENTRE_OF_REG[centre] || centre] || centre)} take this register.`} The attendance of each person is in their file.</p>${mine ? `<a class="btn pri" href="#/attendance?c=${esc(own)}">Open the register of ${esc(CENTRE_LABEL[own] || own)}</a>` : `<a class="btn pri" href="#/children">Open People</a>`}</div>`; }
 function vAttendance(r) {
   const q = r.q, centre = q.get('c') || defCentre();
   /* beta 1.54: Attendance of a person who works for Sports alone is the attendance of the trainings */
   if (!q.get('c') && USER && hasFlag('Sports') && !myCentres().length && !seesOverview()) { setTimeout(() => { if (location.hash.split('?')[0] === '#/attendance') location.replace('#/activities'); }, 0); return '<p class="sub">Attendance of the trainings</p>'; }
-  if (!centreOpen(centre)) return attClosed(centre);
+  if (!regTake(centre)) return attClosed(centre);
   if (centre === 'Luigi') return vLuigiAtt(r);
   if (ownReg(centre) && q.get('names') === '1' && !GUEST) return vRegNames(centre);
   const own = ownReg(centre);
@@ -4231,7 +4233,7 @@ function vReports(r) {
   <section class="card">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
       <div><h2>${esc(def.label)}${aba ? ' · ABA people only' : ''} · ${esc(def.quarterly ? quarterOf(m).label : rg.label)}</h2>${canAba ? `<div class="seg" role="group" aria-label="All people or ABA" style="margin:8px 0 2px"><a href="#" data-q="aba=" class="${aba ? '' : 'on'}">All people</a><a href="#" data-q="aba=1" class="${aba ? 'on' : ''}">ABA only (distance adoption) · ${S.children.filter(c => isAba(c) && c.status !== 'Closed').length}</a></div>` : ''}<p class="sub" style="margin:4px 0 0">${def.note ? esc(def.note) + ' ' : ''}</p></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" id="repbtns"><button class="btn sm pri" data-act="wordreport" data-title="${esc(def.label)}" data-period="${esc(def.quarterly ? quarterOf(m).label : rg.label)}" data-name="${esc(k + (aba ? '-ABA' : '') + '-report-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)))}" aria-label="Download the report in Word">Download in Word</button>${lookMenu('Export', 'More ways to export the report', `<a class="btn sm" href="#/story">Interactive report</a><button class="btn sm" data-act="copytable">Copy table</button>${k === 'Luigi' ? '<button class="btn sm" data-lact="xlreport">Export in Excel</button><button class="btn sm" data-lact="xlreportn">Export in Excel with names</button>' : `<button class="btn sm" data-act="csvtable" data-name="${esc(k + (aba ? '-ABA' : '') + '-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)))}">Export in Excel</button>${def.rows ? '<button class="btn sm" data-act="xlnames">Export in Excel with names</button>' : ''}`}${canAba ? `<button class="btn sm" data-mact="abasheet" data-y="${m.slice(0, 4)}">Export in Excel: scheda ABA ${m.slice(0, 4)} (italiano)</button>` : ''}<button class="btn sm" data-act="print">Print</button>`, '', 'repmore')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="repbtns"><button class="btn sm pri" data-act="wordreport" data-title="${esc(def.label)}" data-period="${esc(def.quarterly ? quarterOf(m).label : rg.label)}" data-name="${esc(k + (aba ? '-ABA' : '') + '-report-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)))}" aria-label="Download the report in Word">Download in Word</button>${lookMenu('Export', 'More ways to export the report', `<a class="btn sm" href="#/story">Interactive report</a><button class="btn sm" data-act="copytable">Copy table</button>${k === 'Luigi' ? '<button class="btn sm" data-lact="xlreport">Export in Excel</button><button class="btn sm" data-lact="xlreportn">Export in Excel with names</button><button class="btn sm" data-lact="xlind">Export the children and their indicators</button>' : `<button class="btn sm" data-act="csvtable" data-name="${esc(k + (aba ? '-ABA' : '') + '-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)))}">Export in Excel</button>${def.rows ? '<button class="btn sm" data-act="xlnames">Export in Excel with names</button>' : ''}`}${canAba ? `<button class="btn sm" data-mact="abasheet" data-y="${m.slice(0, 4)}">Export in Excel: scheda ABA ${m.slice(0, 4)} (italiano)</button>` : ''}<button class="btn sm" data-act="print">Print</button>`, '', 'repmore')}</div>
     </div>
     <div style="margin-top:12px">${body}</div>
     ${k === 'School' && !aba && p === 'M' ? schoolReportLists(m) : ''}
@@ -5047,6 +5049,8 @@ function luigiInd(a, b, D, lv) {
     ['LUI 12', 'Children in sports outings (' + ns(so.length) + ')', ...sx(kidsIn(so)), 'OP1.1', 'LUI-08, 09'],
     ['LUI 13', 'Children sick and receiving medical attention', ...sx(sick), 'OP1.5.1', 'LUI-12']];
   /* beta 1.51: the figures corrected by hand in the report of a month; a longer period adds the differences */
+  /* beta 1.66 (comment of the head of Luigi, 17/12: "I want to know each child and the indicators it contributes to"): the children behind each row, for the list apart */
+  R.kids = [['LUI 3', street], ['LUI 3 (new)', newSt], ['LUI 4', D.kids('dropin')], ['LUI 5', reg], ['LUI 6', girls], ['LUI 7', moved], ['LUI 8', fam], ['LUI 9', off], ['LUI 10', kidsIn(ws)], ['LUI 12', kidsIn(so)], ['LUI 13', sick]];
   R.span = typeof repSpan === 'function' ? repSpan(a, b) : '';
   for (const r of R.slice(1)) { r.key = r[0] + (/^\s/.test(r[1]) ? ' new' : ''); r.fx = typeof repPut === 'function' ? repPut('Luigi', R.span, r.key, r, [2, 3, 4]) : null; }
   return R;
@@ -5065,7 +5069,7 @@ function luigiReportHtml(a, b, label) {
   return `<h3 style="margin-top:4px">Indicators of the period</h3>${luigiIndHtml(T.ind)}${typeof repFixFoot === 'function' ? repFixFoot('Luigi', T.ind.span) : ''}<p class="sub" style="margin:6px 0 18px">From the daily sheets, the moves, the visits and the group activities. A child counts once in each row. The rows do not add up. <span class="lfref">Feeds: the output or outcome of the logframe. </span><span class="budref">Budget line: the line of the CYP FIN budget that pays for the activity.</span></p>
     <h3>Children worked with</h3>${tHtml(T.main, 'ltmain', 'rtable')}
     <p class="sub" style="margin:8px 0 0">A child counts in each column and once in the total.</p>
-    <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Names behind each column</summary>${names || '<p class="empty">Nobody in this period.</p>'}</details>
+    <details class="wordno" style="margin-top:8px"><summary class="sub" style="cursor:pointer">Names behind each column</summary>${names || '<p class="empty">Nobody in this period.</p>'}</details>
     <h3 style="margin-top:22px">Places the children come from</h3>${tHtml(tFlip(T.origin), 'tnarrow')}
     <h3 style="margin-top:22px">Ages</h3>${tHtml(tFlip(T.ages), 'tnarrow')}
     <h3 style="margin-top:22px">Sleeping on the street or going home</h3>${tHtml(T.cat)}
@@ -5077,7 +5081,7 @@ function luigiReportHtml(a, b, label) {
 }
 
 /* ---------- attendance: centre switch and the Luigi monthly sheets ---------- */
-function centreSeg(centre) { return `<div class="seg regbar" role="group" aria-label="Register">${CENTRES.concat(['School', 'Literacy', 'Skills', 'Class']).filter(k => centreOpen(k) && (!ownReg(k) || centre === k || regKids(k).length || ownReg(k).keeper === USER.id || seesOverview())).map(k => `<a href="#" data-q="c=${k}&g=&only=&sec=&gr=&sg=" class="${centre === k ? 'on' : ''}">${CENTRE_LABEL[k]}</a>`).join('')}${typeof regOnly === 'function' && regOnly() ? '' : '<a href="#/activities?v=month">Sports</a>'}</div>`; }
+function centreSeg(centre) { return `<div class="seg regbar" role="group" aria-label="Register">${CENTRES.concat(['School', 'Literacy', 'Skills', 'Class']).filter(k => regTake(k) && (!ownReg(k) || centre === k || regKids(k).length || ownReg(k).keeper === USER.id || seesOverview())).map(k => `<a href="#" data-q="c=${k}&g=&only=&sec=&gr=&sg=" class="${centre === k ? 'on' : ''}">${CENTRE_LABEL[k]}</a>`).join('')}${(typeof regOnly === 'function' && regOnly()) || !(seesOverview() || sportsList().some(sp => sportOpen(sp))) ? '' : '<a href="#/activities?v=month">Sports</a>'}</div>`; }
 /* attIn is in nkwazi.js: a child is on the list of every centre he or she comes to */
 /* the three month grids of Luigi: one sheet each, one tap marks, a second tap clears */
 const L_MODE = { centre: { type: 'Drop-in', mark: 'C', total: 'Days in centre', tap: 'came to the centre', met: 'At the centre this month' }, day: { type: 'Day outreach', mark: 'S', total: 'Days on the street', tap: 'met on the street', met: 'Met on the street this month' }, night: { type: 'Night outreach', mark: 'S', total: 'Nights on the street', tap: 'slept on the street', met: 'Met at night this month' } };
@@ -5448,6 +5452,13 @@ document.addEventListener('click', e => {
   } else if (act === 'xlreport') {
     const q = route().q, m = q.get('m') || thisMonth(), rg = periodRange(m, q.get('p') || 'M'), T = luigiTables(rg.a, rg.b);
     downloadXlsx('luigi-report-' + rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7), [{ name: 'Indicators', rows: T.ind }, { name: 'Statistics', rows: T.main }, { name: 'Places of origin', rows: T.origin }, { name: 'Ages', rows: T.ages }, { name: 'Street situation', rows: T.cat }, { name: 'Home visits', rows: T.visits }, { name: 'Staff by activity', rows: T.staffT }, { name: 'Relatives, back on street', rows: T.extra }, { name: 'Findings', rows: T.findings }]);
+  } else if (act === 'xlind') {
+    /* beta 1.66: one line for each child counted in an indicator of the period, with the indicators it counts in. The Word file of the report has no names */
+    const q = route().q, m = q.get('m') || thisMonth(), rg = periodRange(m, q.get('p') || 'M'), T = luigiTables(rg.a, rg.b), by = {};
+    for (const [code, L] of T.ind.kids) for (const c of L) { if (!c) continue; const k = String(c.id); (by[k] = by[k] || { c, codes: [] }).codes.push(code); }
+    const L = Object.values(by).sort((x, y) => (x.c.surname || x.c.name || '').localeCompare(y.c.surname || y.c.name || '') || (x.c.name || '').localeCompare(y.c.name || ''));
+    const rows = [['ID', 'First name', 'Surname', 'Indicators']].concat(L.map(x => [x.c.id, x.c.name || '', x.c.surname || '', x.codes.join(', ')]));
+    downloadXlsx('luigi-children-and-indicators-' + rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7), [{ name: 'Children', rows, filter: rows.length }]);
   } else if (act === 'xlreportn') {
     const q = route().q, m = q.get('m') || thisMonth(), rg = periodRange(m, q.get('p') || 'M'), T = luigiTables(rg.a, rg.b);
     const cnt = { 'Drop-in': {}, 'Day outreach': {}, 'Night outreach': {} };
@@ -5715,7 +5726,7 @@ function centreGuide(full) {
   if (!full) G.forEach(g => { g.links = DAILY[g.k]; });
   /* the supervisors of a centre write its weekly plan on any day: a button in Start here (the owner, 30/11 and 1/12) */
   if (!full && typeof wkWriter === 'function') G.forEach(g => { if (WK_UNITS.includes(g.k) && wkWriter(USER, g.k)) g.links = g.links.concat([['Weekly plan', '#/week/' + g.k + '/edit']]); });
-  G.forEach(g => { if (CENTRES.includes(g.k) && !centreOpen(g.k)) g.links = g.links.filter(x => !/^#\/(attendance|groups\/new)/.test(x[1])); });
+  G.forEach(g => { if (CENTRES.includes(g.k) && !centreOpen(g.k)) g.links = g.links.filter(x => !/^#\/(attendance|groups\/new)/.test(x[1])); if (CENTRES.includes(g.k)) g.links = g.links.filter(x => !/^#\/attendance\?c=(\w+)/.test(x[1]) || regTake(x[1].match(/c=(\w+)/)[1])); });
   for (let i = G.length - 1; i >= 0; i--) if (!G[i].links.length) G.splice(i, 1);
   let mine = full ? [] : myBoxes();
   if (!full && !adm && mine.length === 4 && ['Family', 'School', 'Counseling'].includes(mainFlag(USER))) mine = ['All'];
@@ -5868,6 +5879,10 @@ function regOnly(s) { s = s || USER; return !!s && typeof OWN_REGS === 'object' 
 /* who can open a new file: a person who works on one centre at least (the teacher of the computer class adds students to the register, with or without a file, and opens no file) */
 function kidNewCan(s) { return SECTION_KEYS.some(k => centreOpen(SECTIONS[k].centre, s)); }
 function centreOpen(k, s) { s = s || USER; if (!s) return false; if (seesOverview(s)) return true; if (regOnly(s)) { const R0 = typeof ownReg === 'function' ? ownReg(k) : null; return !!R0 && R0.keeper === s.id; } /* beta 1.60: a register that takes students of every centre is kept by its teacher alone */ const R = typeof ownReg === 'function' ? ownReg(k) : null; if (R && R.cross) return R.keeper === s.id; const m = myCentres(s); return !m.length || m.includes(CENTRE_OF_REG[k] || k); }
+/* beta 1.66 (the owner, 17/12: "to see yes, but taking the registers is only for who works in that centre"): who marks a register. The people of its centre,
+   the keeper of a register of its own, who sees the overview. Before, a person with no centre ticked (a coach, a person with no box) took every register.
+   The others read what the child did in the file (attSumBox) */
+function regTake(k, s) { s = s || USER; if (!s || GUEST) return false; if (!centreOpen(k, s)) return false; if (seesOverview(s)) return true; const R = typeof ownReg === 'function' ? ownReg(k) : null; if (R && R.keeper === s.id) return true; return myCentres(s).includes(CENTRE_OF_REG[k] || k); }
 /* a section of the group activities: a centre of the person, or a section whose box the person has */
 function secOpen(k, s) { s = s || USER; if (!s) return false; if (regOnly(s)) return !['Minsundu', 'Luigi', 'Nkwazi'].includes(CENTRE_OF_REG[k] || k) && hasFlag(k, s); /* beta 1.65: the teacher of such a register records no group activity of a centre */ const c = CENTRE_OF_REG[k] || k; if (['Minsundu', 'Luigi', 'Nkwazi'].includes(c)) return centreOpen(c, s); return seesOverview(s) || !myCentres(s).length || hasFlag(k, s); }
 /* a person a task can go to: the same centre, a section that works across the centres, the Education office */
@@ -6047,7 +6062,7 @@ function vRegNames(k) {
 }
 function regNamesSave(o) {
   const k = o.k, R = ownReg(k); if (!R || !UI.regSel || UI.regSel.k !== k || GUEST) return;
-  if (!centreOpen(k)) return toast(R.cross ? 'Only who keeps this register changes it' : 'Only the people of Minsundu keep this register', 'no');
+  if (!regTake(k)) return toast(R.cross ? 'Only who keeps this register changes it' : 'Only the people of Minsundu keep this register', 'no');
   const now = new Set(regKids(k).filter(c => !c.ext).map(c => String(c.id))), want = UI.regSel.sel; let n = 0;
   for (const id of want) if (!now.has(id) && child(id)) { regPut(k, id, true); n++; }
   for (const id of now) if (!want.has(id)) { regPut(k, id, false, 'Taken off the list'); n++; }
@@ -6056,7 +6071,7 @@ function regNamesSave(o) {
 document.addEventListener('click', e => {
   const b = e.target.closest ? e.target.closest('[data-ract]') : null; if (!b || !USER || GUEST) return;
   const k = b.dataset.k, c = attChild(b.dataset.id), R = ownReg(k); if (!R || !c) return;
-  if (!centreOpen(k)) return toast('Only who keeps this register changes it', 'no');
+  if (!regTake(k)) return toast('Only who keeps this register changes it', 'no');
   if (b.dataset.ract === 'drop') {
     const run = regAbsentRun(k, c);
     askBox({ title: 'Discharge ' + fullName(c) + ' from ' + CENTRE_LABEL[k] + '?', body: (run ? 'Absent since ' + fmtDate(run.since) + ', ' + run.days + ' days. ' : '') + 'The student leaves this course. ' + (c.ext ? '' : 'The file in People stays open. ') + 'Put the name back from Students.', ok: 'Discharge from the register', okCls: 'pri', keep: 'Keep on the register' }).then(ok => { if (ok == null) return; regPut(k, c.id, false, 'Absent ' + regDropText(R)); save(); toast(fullName(c) + ' discharged from the course', 'ok'); render(); });
@@ -6928,6 +6943,26 @@ function whereHtml(c) {
   const cell = (q, a, s) => `<div class="w3"><span>${q}</span><b>${esc(a)}</b>${s ? `<small>${s}</small>` : ''}</div>`;
   return `<div class="where3">${cell('Centre', sec.label || '', '')}${cell('Sleeps', sleepsText(c), '')}${cell('Education', day, (lists.length > 1 ? 'Registers: ' + lists.map(k => CENTRE_LABEL[k] || k).join(', ') : '') + (auto ? ' · to confirm' : ''))}</div>`;
 }
+/* beta 1.66 (the owner, 17/12: "the centres must always share all that is produced on the children: how many times the child was at the centre, the school results;
+   to see yes, to take the registers is for who works in that centre"): every person who opens a file reads the days present in each register of the child,
+   the Luigi sheets and the trainings of each sport. Days present of the days marked: this month, the last three months, since 1 January */
+function attSumRows(c) {
+  const t = today(), P = [[t.slice(0, 8) + '01', 'This month'], [addDays(t, -91), 'Last 3 months'], [t.slice(0, 5) + '01-01', 'Since 1 January']], id = String(c.id), rows = [];
+  const cnt = (key, from) => { let p = 0, n = 0; for (const d of Object.keys(S.attendance)) { if (d < from || d > t) continue; const v = S.attendance[d][key]; if (v == null || v === '') continue; n++; if (v === 'P') p++; } return [p, n]; };
+  for (const k of attCentres(c).filter(k => k !== 'Luigi')) { const key = attKey(c, k), L = P.map(([f]) => cnt(key, f)); if (L[2][1]) rows.push([CENTRE_LABEL[k] || k, L.map(([p, n]) => n ? p + ' of ' + n : 'None marked')]); }
+  for (const sp of sportsList()) { const key = id + '@act:' + sp, L = P.map(([f]) => cnt(key, f)); if (L[2][1]) rows.push([sp + ' trainings', L.map(([p, n]) => n ? p + ' of ' + n : 'None marked')]); }
+  for (const [ty, l] of [['Drop-in', 'Luigi drop-in, days'], ['Day outreach', 'Luigi, met on the street by day'], ['Night outreach', 'Luigi, met on the street by night']]) {
+    const days = f => uniq(S.outreach.filter(o => o.type === ty && o.date >= f && o.date <= t && (o.children || []).map(String).includes(id)).map(o => o.date)).length, L = P.map(([f]) => days(f));
+    if (L[2]) rows.push([l, L.map(String)]); }
+  return { head: P.map(x => x[1]), rows };
+}
+function attSumBox(c) {
+  const R = attSumRows(c), lu = R.rows.some(r => /^Luigi/.test(r[0]));
+  /* a phone: one block for each register, the three periods one under the other (a table of four columns slides sideways) */
+  const body = isPhone() ? R.rows.map(([k, L]) => `<p class="sec" style="margin-top:10px">${esc(k)}</p><dl class="dl">${R.head.map((h, i) => `<dt>${esc(h)}</dt><dd>${esc(L[i])}</dd>`).join('')}</dl>`).join('')
+    : `<div class="tw" style="margin-top:8px"><table class="mt"><thead><tr><th>Register</th>${R.head.map(h => `<th class="n">${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.rows.map(([k, L]) => `<tr><td>${esc(k)}</td>${L.map(v => `<td class="n">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<section class="card" id="attsum"><h2>Attendance</h2>${R.rows.length ? `${body}<p class="sub" style="margin:6px 0 0">Days present of the days marked in the register.${lu ? ' For Luigi, the days the child was on a sheet.' : ''}</p>` : '<p class="empty">No register marked for this person this year.</p>'}</section>`;
+}
 function secExplain() {
   const cell = (q, t) => `<div class="w3"><span>${q}</span><b style="font-weight:500">${t}</b></div>`;
   return `<section class="card" id="sections"><h2>Centre, where the person sleeps, education</h2>
@@ -7598,19 +7633,19 @@ function vTerm(c) {
       </tbody></table></div></details>
     <button class="btn pri" style="margin-top:12px">Save the term</button></form>`;
 }
-function termRow(c, r) { const av = termAvg(r); return `<tr><td><b>${r.y} Term ${r.t}</b></td><td>${esc(r.perf || '')}${av != null ? ` <span class="sub">average ${av}</span>` : ''}</td><td>${esc(r.pos || '')}</td><td>${r.absent == null || r.absent === '' ? '' : esc(r.absent)}</td><td>${esc(r.weak || '')}</td><td>${esc(r.yearEnd || '')}</td><td><a class="btn sm" href="#/child/${esc(c.id)}/term?y=${r.y}&t=${r.t}">Change</a></td></tr>`; }
+function termRow(c, r) { const av = termAvg(r); return `<tr><td><b>${r.y} Term ${r.t}</b></td><td>${esc(r.perf || '')}${av != null ? ` <span class="sub">average ${av}</span>` : ''}</td><td>${esc(r.pos || '')}</td><td>${r.absent == null || r.absent === '' ? '' : esc(r.absent)}</td><td>${esc(r.weak || '')}</td><td>${esc(r.yearEnd || '')}</td><td>${kidMine(c) ? `<a class="btn sm" href="#/child/${esc(c.id)}/term?y=${r.y}&t=${r.t}">Change</a>` : ''}</td></tr>`; }
 
 /* ---------- the school box on the file of the child: what every section knows, in one place ---------- */
 function schoolBox(c) {
   const pupil = isPupil(c) || (c.terms || []).length || schoolVisits(c).length;
   /* not a pupil: the education box all the same, with Change (comment of 24/11) */
-  if (!pupil) return sportsOnly() ? '' : `<section class="card" id="schoolbox"><div class="cardhead"><h2 style="margin:0">Education</h2><a class="btn sm" href="#/child/${esc(c.id)}/edu">Change</a></div><dl class="dl" style="margin-top:8px"><dt>By day goes to</dt><dd>${esc(dayLabel(dayType(c)) || 'Not written')}</dd>${c.schoolName ? `<dt>School</dt><dd>${esc(schoolNorm(c.schoolName))}</dd>` : ''}${c.skill ? `<dt>Skill or trade</dt><dd>${esc(c.skill)}</dd>` : ''}</dl></section>`;
+  if (!pupil) return sportsOnly() ? '' : `<section class="card" id="schoolbox"><div class="cardhead"><h2 style="margin:0">Education</h2>${kidMine(c) ? `<a class="btn sm" href="#/child/${esc(c.id)}/edu">Change</a>` : ''}</div><dl class="dl" style="margin-top:8px"><dt>By day goes to</dt><dd>${esc(dayLabel(dayType(c)) || 'Not written')}</dd>${c.schoolName ? `<dt>School</dt><dd>${esc(schoolNorm(c.schoolName))}</dd>` : ''}${c.skill ? `<dt>Skill or trade</dt><dd>${esc(c.skill)}</dd>` : ''}</dl></section>`;
   const sv = schoolVisits(c), v = sv[0], n = termNow(), [ta, tb] = termRange(n.y, n.t), inTerm = sv.some(x => inRange(x.date, ta, tb)), T = termsOf(c), pr = progressOf(c);
   const regs = attCentres(c).filter(k => k !== 'Luigi').map(k => { const a = attLast(c, attKey(c, k), 30); return a.n ? `${CENTRE_LABEL[k]}: present ${a.p} of ${a.n} days marked` : `${CENTRE_LABEL[k]}: no marks in the last 30 days`; });
   const hv = lastHomeVisit(c), ses = S.sessions.filter(s => (s.children || []).map(String).includes(String(c.id))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const row = (k, x) => x ? `<dt>${k}</dt><dd>${x}</dd>` : '';
   return `<section class="card" id="schoolbox"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">School ${trendChip(pr)}</h2>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/child/${esc(c.id)}/edu">Change</a><a class="btn sm pri" href="#/pupil/${esc(c.id)}">School page of the pupil</a></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${kidMine(c) ? `<a class="btn sm" href="#/child/${esc(c.id)}/edu">Change</a>` : ''}<a class="btn sm pri" href="#/pupil/${esc(c.id)}">School page of the pupil</a></div></div>
     <dl class="dl" style="margin-top:8px">${row('School', esc(schoolOf(c)) + (c.grade ? ' · ' + esc(gradeLabel(c.grade)) : '') + (c.stream ? ' ' + esc(c.stream) : ''))}
       ${row('Last school visit', v ? `${esc(fmtDate(v.date))}${v.schAtt ? ' · attendance ' + esc(v.schAtt.toLowerCase()) : ''}${v.perf ? ' · ' + esc(v.perf.toLowerCase()) : ''}${v.trend ? ' · ' + esc(v.trend.toLowerCase()) : ''}` : 'None recorded')}
       ${row(termLabel(n), inTerm ? 'Visited' : n.hol ? 'Not visited' : '<span class="chip c-orange">Not visited yet</span>')}
@@ -8361,7 +8396,7 @@ function repWaiting() { const out = []; const ms = new Set((S.events || []).filt
       if (k && x.date && repLocked(x.date.slice(0, 7), k)) return stop(e, x.date.slice(0, 7) + '|' + k); return; }
     const b = e.target.closest('[data-act],[data-lact]'); if (!b) return;
     const act = b.dataset.act, la = b.dataset.lact, q = route().q, centre = q.get('c') || (typeof defCentre === 'function' ? defCentre() : '');
-    if (route().path === 'attendance' && (['att', 'qatt', 'qrest', 'qundo', 'mcell', 'allpresent'].includes(act) || ['day', 'wcell', 'cell', 'lundo'].includes(la)) && !centreOpen(centre)) { e.preventDefault(); e.stopImmediatePropagation(); return toast('Only the people of its centre take this register', 'no'); }
+    if (route().path === 'attendance' && (['att', 'qatt', 'qrest', 'qundo', 'mcell', 'allpresent'].includes(act) || ['day', 'wcell', 'cell', 'lundo'].includes(la)) && !regTake(centre)) { e.preventDefault(); e.stopImmediatePropagation(); return toast('Only the people of its centre take this register', 'no'); }
     const kidOf = id => child(String(id || '').split('@')[0]);
     let mk = '';
     if (route().path === 'attendance' && ownReg(centre)) return; /* beta 1.60: the marks of a register kept by one person are in no monthly report of a centre, so a report sent does not close its days */
@@ -11979,7 +12014,7 @@ function repFileBtn(m, k) { const f = repFile(m, k); return f ? `<button type="b
 /* the blocks of the Word file of a report, from what the page shows and the words written in it */
 function repWordBlocks(card, title, period, parts) {
   const src = card.lastElementChild.cloneNode(true), P = parts || {}, tx = p => String(P[p] || '').split(/\n+/).filter(s => s.trim()).map(s => ({ p: s }));
-  src.querySelectorAll('button, .btn, input, select, svg, script, .noprint, .hide, [hidden], tr[id^="names"]').forEach(x => x.remove());
+  src.querySelectorAll('button, .btn, input, select, svg, script, .noprint, .wordno, .hide, [hidden], tr[id^="names"]').forEach(x => x.remove());
   triWordStrip(src);
   src.querySelectorAll('details').forEach(d => { const div = document.createElement('div'); const s = d.querySelector('summary'); if (s) { const h = document.createElement('p'); h.innerHTML = '<b>' + s.textContent + '</b>'; div.appendChild(h); s.remove(); } while (d.firstChild) div.appendChild(d.firstChild); d.replaceWith(div); });
   src.querySelectorAll('table').forEach(t => { for (let g = 0; g < 3; g++) { const rows = Array.from(t.rows).filter(r => r.cells.length > 1); if (!rows.length) break; const w = Math.max.apply(null, rows.map(r => r.cells.length)); const last = rows.filter(r => r.cells.length === w); if (last.length !== rows.length || !last.every(r => !r.cells[w - 1].textContent.trim())) break; last.forEach(r => r.deleteCell(w - 1)); } });
