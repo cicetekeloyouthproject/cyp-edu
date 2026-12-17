@@ -2642,7 +2642,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.67';
+const VERSION = 'beta 1.68';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3521,7 +3521,7 @@ document.addEventListener('change', e => { const k = e.target.closest && e.targe
 
 /* ---------- views ---------- */
 function vLogin() {
-  if (gaOn() && !IS_DEMO) { const gs = gaSess(); return gs ? vGoPick(gs) : vGoogle(); } /* beta 1.61: Google in the place of the names and the PIN */
+  if (gaOn() && !IS_DEMO) { const gs = gaSess(), gp = gaPend(); return gs ? vGoPick(gs) : gp && activeStaff().length && !UI.gaWho ? vGoClaim(gp.email, gp.taken) : vGoogle(); } /* beta 1.61: Google in the place of the names and the PIN */
   if (IS_WEB && !IS_DEMO && !S.children.length && !activeStaff().length) return vConnect();
   if (UI.pinFor && S.staff.find(x => x.id === UI.pinFor)) return vPin();
   const st = activeStaff(), last = UI.loginAll ? null : st.find(x => x.id === lsGet(LAST_KEY));
@@ -4834,7 +4834,7 @@ function exportTable(k) {
   const uidSaved = lsGet(USER_KEY);
   USER = S.staff.find(s => s.id === uidSaved && s.active) || null;
   if (USER && needPin() && !pinOk()) USER = null;
-  if (gaOn()) USER = gaUser();
+  if (gaOn()) { USER = gaUser(); gaHelloOpen(); }
   asRestore();
   if (uidSaved === 'guest') { await guestIn(); return; }
   render();
@@ -5976,7 +5976,7 @@ document.addEventListener('change', e => {
     const raw = el.value.trim(), em = gaMail(raw);
     if (raw && !em) { el.value = s.email || ''; return toast('Write a whole Gmail address, like name@gmail.com', 'no'); }
     if (em && S.staff.some(x => x !== s && x.active && gaMail(x.email) === em)) { el.value = s.email || ''; return toast('Another person already has this Gmail address', 'no'); }
-    if (em) s.email = em; else delete s.email; save(); gaPeoplePush(true); said(); }
+    gaOffSet(gaMail(s.email), em); if (em) s.email = em; else delete s.email; save(); gaPeoplePush(true); said(); }
   else if (el.dataset.staff === 'role') { s.role = el.value.trim(); save(); const y = window.scrollY; render(); window.scrollTo(0, y); said(); } /* beta 1.18: the line of the person shows the new role */
   else if (el.dataset.staff === 'conf') { s.conf = !!el.checked; save(); said(); }
   else if (el.dataset.staff === 'prog') { s.prog = !!el.checked; save(); said(); }
@@ -13146,7 +13146,7 @@ async function syncNow() {
     if (S.locked || S.box) { await syncLoad(); render(); } /* an old version of the app took a locked database as it was: take it again, opened */
     let more = true, guard = 0, got = 0;
     while (more && guard++ < 50) {
-      const m = syncMeta(), mark = Date.now(), f = buildChanges(), send = f.empty ? null : f;
+      const m = syncMeta(), mark = Date.now(), f = buildChanges(), send = f.empty || gaNoSend() ? null : f; /* a Google account still choosing its name only reads */
       const r = await syncPost({ action: 'sync', device: devId(), user: USER ? USER.name : '', since: m.cursor || 0, gen: m.gen || '', changes: send });
       if (!r.ok) { if (r.error === 'reset' || r.error === 'empty') {
           if (r.error === 'reset' && f.empty) { await syncLoad(); SY.state = 'ok'; SY.err = ''; SY.last = Date.now(); render(); return; }
@@ -13167,7 +13167,7 @@ async function syncNow() {
     }
     SY.state = 'ok'; SY.err = ''; SY.fail = 0; SY.last = Date.now(); gaPeopleAuto();
     if (got) softRender(); else syncBadge();
-    if (!USER && !GUEST) render();
+    if (!USER && !GUEST && (got || !document.getElementById('gafree'))) render(); /* the list of names to choose is drawn again only when something came, so the search box keeps the keyboard */
   } catch (e) { const lk = lockErr(e); if (lk) { SY.state = 'err'; SY.lock = lk; SY.err = LOCK_MSG[lk]; troubleNote('sync', 'lock ' + lk); if (route().path === 'sync') render(); else syncBadge(); } else { SY.fail++; SY.state = 'off'; SY.err = String(e && e.message || e); syncBadge(); } }
   finally { SY.busy = false; if (syncOn() && pendingCount() && SY.state === 'ok') schedulePush(); }
 }
@@ -13268,7 +13268,7 @@ async function syncAuto() {
    Gmail address, sent by a site admin) and gives a session of 30 days. The staff link is still needed once on
    each device: it holds the key of the lock, which never reaches Google.
    ==================================================================== */
-const GA_KEY = 'cyp-gauth', SESS_KEY = 'cyp-sess', AS_KEY = 'cyp-as', GA_DIRTY = 'cyp-people-dirty', GA_SENT = 'cyp-people-sent', GA_OPEN = 'cyp-gopen';
+const GA_KEY = 'cyp-gauth', SESS_KEY = 'cyp-sess', AS_KEY = 'cyp-as', GA_DIRTY = 'cyp-people-dirty', GA_SENT = 'cyp-people-sent', GA_OPEN = 'cyp-gopen', GA_RSENT = 'cyp-roster-sent';
 let REAL = null; /* the site admin who entered as USER; null when USER is the person signed in */
 let AS_HAD = null; /* the records that were there when the admin entered: only the others are stamped */
 function asHad() { AS_HAD = {}; for (const k of SYNC_KEYS) AS_HAD[k] = new Set((S[k] || []).map(x => x.id)); }
@@ -13284,10 +13284,50 @@ function gaSet(s) { lsSet(SESS_KEY, s ? JSON.stringify(s) : null); gaOpen(!!s); 
 function gaUser() {
   const s = gaSess(); if (!s) return null;
   const act = activeStaff();
-  return act.find(x => s.staffId && x.id === s.staffId) || act.find(x => gaMail(x.email) === s.email) || (s.site && s.pick ? act.find(x => x.id === s.pick) : null) || null;
+  const byId = act.find(x => s.staffId && x.id === s.staffId);
+  /* the name of a site admin goes only to a site admin of the database or to the address written on that name: a name taken by mistake never gives the powers of a site admin */
+  const ok = x => !!x && (!isSite(x) || s.site || gaMail(x.email) === s.email);
+  return (ok(byId) ? byId : null) || act.find(x => gaMail(x.email) === s.email) || (s.site && s.pick ? act.find(x => x.id === s.pick) : null) || null;
 }
 /* what every call to the database carries */
-function gaBody() { if (!gaOn()) return {}; const s = gaSess(), o = {}; if (s) o.session = s.session; if (REAL && USER) o.as = USER.id; return o; }
+function gaBody() { if (!gaOn()) return {}; const s = gaSess(), o = {}; if (s) o.session = s.session; else if (gaPend()) o.pending = UI.gaPend.pending; if (REAL && USER) o.as = USER.id; return o; }
+/* beta 1.68 (the owner, 17/12: "they choose who they are scrolling the staff, then they sign up"): an account not on the list gets a pass of one hour from the database, reads the records and takes a name of the staff once */
+function gaPend() { const p = UI.gaPend; if (p && p.until > Date.now()) return p; if (p) UI.gaPend = null; return null; }
+/* the names a person can take: no Gmail written, not taken on the database, never a site admin (a site admin gets the address from another site admin); an owner of the database takes any */
+function gaFree(taken, owner) { const t = new Set(taken || []); return activeStaff().filter(x => !gaMail(x.email) && !t.has(x.id) && (owner || !isSite(x))).sort((a, b) => a.name.localeCompare(b.name)); }
+/* addresses a site admin took off a name: the database refuses them until an address is written again (S.settings.gaOff, shared with the staff list) */
+function gaOff() { return (S.settings && Array.isArray(S.settings.gaOff) ? S.settings.gaOff : []).map(gaMail).filter(Boolean); }
+function gaOffSet(gone, now) { const L = new Set(gaOff()); if (gone && gone !== now) L.add(gone); if (now) L.delete(now); S.settings.gaOff = Array.from(L); }
+/* the search of the names: .stile is a flex box, so a name is hidden with display (the attribute hidden alone left every name in sight); the words stay when the page is drawn again by the sync */
+function gaFilter() { const q = String(UI.gaQ || '').trim(); let n = 0; document.querySelectorAll('#gafree .stile').forEach(b => { const on = !q || wordsHit(b.dataset.q, q) > 0; b.style.display = on ? '' : 'none'; if (on) n++; }); const no = document.getElementById('ganone'); if (no) no.style.display = n ? 'none' : ''; return n; }
+/* the owner, 17/12: "a greeting each time you come in, by the hour, as Claude does in the chat, but in Bemba" (Ichibemba): morning, afternoon, evening */
+function gaHello(name, d) { const h = (d || new Date()).getHours(); return (h >= 5 && h < 12 ? 'Mwashibukeni' : h >= 12 && h < 18 ? 'Chungulo mukwai' : 'Chungulopo mukwai') + ', ' + name; }
+/* once for each opening of the app with a Google session (a window of the computer, the app opened again on the phone) */
+function gaHelloOpen() { try { if (!USER || !gaOn() || GUEST || sessionStorage.getItem('cyp-hello')) return; sessionStorage.setItem('cyp-hello', '1'); } catch (e) { return; } setTimeout(() => toast(gaHello(USER.name), 'ok'), 400); }
+function gaNoSend() { return gaOn() && !gaSess() && !!gaPend(); }
+/* the list of names to choose: a search on top, one button for each free name */
+function vGoClaim(email, taken, owner) {
+  if (UI.gaQ) setTimeout(gaFilter, 0); /* drawn again by the sync: the words typed keep their names */
+  const free = gaFree(taken, owner), out = `<button class="btn" data-act="${owner ? 'logout' : 'gapendout'}">Not my account</button>`;
+  if (!free.length) return `<div class="login">${brandMark()}<div><h1>No free name on this ${isPhone() ? 'phone' : 'computer'}</h1><p class="lead">${esc(email)}. Every name of the staff list has a Google account already. Ask a site admin to add your name in Staff and settings.</p></div>${out}</div>`;
+  return `<div class="login gaclaim">${brandMark()}<div><h1>Which name is yours?</h1><p class="lead">${esc(email)}. Tap your name once. Next time Google is enough.</p></div>${UI.gaErr ? `<div class="warn" id="gaerr" style="margin:0;max-width:520px">${esc(UI.gaErr)}</div>` : ''}
+    <div style="width:100%;max-width:520px"><label class="f"><span>Look for your name</span><input class="in" id="gaq" value="${esc(UI.gaQ || '')}" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="First name or surname"></label>
+    <div class="staffgrid" id="gafree" style="margin-top:12px">${free.map(x => `<button class="stile" data-act="gaclaim" data-id="${esc(x.id)}" data-q="${esc(x.name + ' ' + (x.role || ''))}"><span class="av">${esc(initials(x.name))}</span>${esc(x.name)}<small>${esc(x.role || areasText(x))}</small></button>`).join('')}</div>
+    <p class="lead" id="ganone" style="display:none">No free name matches. Your name may have a Google account already. Ask a site admin.</p></div>${out}</div>`;
+}
+async function gaClaim(id) {
+  const t = activeStaff().find(x => x.id === id), p = gaPend(), s = gaSess(); if (!t || (!p && !s)) return false;
+  const email = p ? p.email : s.email;
+  const v = await askBox({ title: 'Are you ' + t.name + '?', body: email + ' will sign in as ' + t.name + '. Only a site admin can change it later.', ok: 'Yes, this is me', okCls: 'pri', keep: 'Choose another name' });
+  if (v == null) return false;
+  try {
+    const r = await syncPost({ action: 'claim', staffId: id });
+    if (!r.ok) { if (r.taken) { if (p) p.taken = r.taken; else UI.gaTaken = r.taken; } UI.gaWho = null; render(); toast(r.error === 'taken' ? t.name + ' has a Google account already. Choose your name.' : r.error === 'signin' ? 'Sign in with Google again.' : 'The name was not saved. Try again.', 'no'); return false; }
+    UI.gaPend = null; UI.gaQ = ''; UI.gaWho = null; gaSet({ session: r.session, email: r.email, staffId: r.staffId || '', site: !!r.site, until: r.until });
+    USER = gaUser(); if (USER) { gaIn(); toast(gaHello(USER.name), 'ok'); } render(); window.scrollTo(0, 0); /* Home starts from the top, not where the list of names was; the owner, 17/12: welcome in Bemba, "more personal" */
+    return true;
+  } catch (e) { toast('No connection to the shared database. Try again.', 'no'); return false; }
+}
 /* the answer of a ping says whether the database wants Google */
 function gaLearn(r) { if (!r || !r.ok || IS_DEMO) return; const was = gaClient(), now = r.signin === 'google' && r.client ? String(r.client) : ''; if (was === now) return; lsSet(GA_KEY, now || null); if (!now) gaSet(null); if (!GUEST) setTimeout(render, 0); }
 /* the database refused the session: back to the sign-in, the records stay on the device */
@@ -13298,31 +13338,52 @@ function gaLost() {
 async function gaProbe() { if (IS_DEMO || !syncCfg() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return; try { await syncPost({ action: 'ping' }); } catch (e) {} }
 
 /* ---------- the page to sign in ---------- */
+/* beta 1.68 (the owner, 17/12: "the person who comes the first time must already see the profile: scrolls down, taps the name, then signs in with Google"):
+   the sign-in page is the list of names; a name opens the Google button. The names come from the device, or from the database for a device with the staff link only */
+function gaNames() {
+  const R = UI.gaRoster && UI.gaRoster.length ? UI.gaRoster : activeStaff().map(x => ({ id: x.id, name: x.name, role: x.role || areasText(x), site: isSite(x) }));
+  const t = new Set(UI.gaRosterTaken || []), mine = new Set(activeStaff().filter(x => gaMail(x.email)).map(x => x.id));
+  return R.map(x => Object.assign({}, x, { has: t.has(x.id) || mine.has(x.id) })).sort((a, b) => a.name.localeCompare(b.name));
+}
+async function gaRosterLoad() {
+  if (!syncCfg() || UI.gaRosterAt && Date.now() - UI.gaRosterAt < 60000) return; UI.gaRosterAt = Date.now();
+  try { const r = await syncPost({ action: 'roster' }); if (r.ok && Array.isArray(r.roster)) { const was = JSON.stringify([UI.gaRoster, UI.gaRosterTaken]); UI.gaRoster = r.roster; UI.gaRosterTaken = r.taken || []; if (was !== JSON.stringify([UI.gaRoster, UI.gaRosterTaken]) && !USER && !GUEST && !document.querySelector('#gaq:focus')) render(); } } catch (e) {}
+}
 function vGoogle() {
   const off = typeof navigator !== 'undefined' && navigator.onLine === false, data = S.children.length || activeStaff().length;
+  const warn = (off ? '<div class="warn" style="margin:0">No internet. Connect this ' + (isPhone() ? 'phone' : 'computer') + ' to sign in.</div>' : '') + (UI.gaErr ? `<div class="warn" id="gaerr" style="margin:0">${esc(UI.gaErr)}</div>` : '');
+  const guest = data ? `<div style="width:100%;max-width:420px"><button class="stile gtile" data-act="guest"><span class="av">G</span>Guest<small>For visitors. View only. Names, photos and details of the people are hidden.</small></button></div>` : '';
+  setTimeout(gaRosterLoad, 0);
+  const who = UI.gaWho, names = who ? [] : gaNames();
+  if (who) { setTimeout(gsiMount, 0);
+    return `<div class="login">${brandMark()}
+    <div><h1>${esc(who.name)}</h1><p class="lead">${who.has ? 'Sign in with your Google account.' : 'Sign in with your Google account. The first time it goes on your name.'}</p></div>
+    <div class="card gabox">${UI.gaBusy ? '<p class="lead" id="gabusy">Signing in…</p>' : `<div id="gsibtn" class="gsibtn"></div>`}${warn}</div>
+    <button class="btn" data-act="gawhoout">This is not me</button></div>`; }
+  if (names.length) { if (UI.gaQ) setTimeout(gaFilter, 0);
+    return `<div class="login gaclaim">${brandMark()}
+    <div><h1>Who are you?</h1><p class="lead">CYP EDU ${VERSION} · Education Department. Tap your name, then sign in with Google.</p></div>${warn}
+    <div style="width:100%;max-width:520px"><label class="f"><span>Look for your name</span><input class="in" id="gaq" value="${esc(UI.gaQ || '')}" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="First name or surname"></label>
+    <div class="staffgrid" id="gafree" style="margin-top:12px">${names.map(x => `<button class="stile" data-act="gawho" data-id="${esc(x.id)}" data-q="${esc(x.name + ' ' + (x.role || ''))}"><span class="av">${esc(initials(x.name))}</span>${esc(x.name)}<small>${esc(x.role || '')}</small></button>`).join('')}</div>
+    <p class="lead" id="ganone" style="display:none">No name matches. Ask a site admin to add your name in Staff and settings.</p></div>${guest}</div>`; }
   setTimeout(gsiMount, 0);
   return `<div class="login">
     ${brandMark()}
-    <div><h1>Sign in</h1><p class="lead">CYP EDU ${VERSION} · Education Department. Use the Google account that is written for you in CYP EDU.</p></div>
+    <div><h1>Sign in</h1><p class="lead">CYP EDU ${VERSION} · Education Department. Sign in with your Google account. The first time you choose your name.</p></div>
     <div class="card gabox">
       ${UI.gaBusy ? '<p class="lead" id="gabusy">Signing in…</p>' : `<div id="gsibtn" class="gsibtn"></div>`}
-      ${off ? '<div class="warn" style="margin:0">No internet. Connect this ' + (isPhone() ? 'phone' : 'computer') + ' to sign in.</div>' : ''}
-      ${UI.gaErr ? `<div class="warn" id="gaerr" style="margin:0">${esc(UI.gaErr)}</div>` : ''}
+      ${warn}
     </div>
-    ${data ? `<div style="width:100%;max-width:420px"><button class="stile gtile" data-act="guest"><span class="av">G</span>Guest<small>For visitors. View only. Names, photos and details of the people are hidden.</small></button></div>` : ''}
+    ${guest}
   </div>`;
 }
 /* signed in, but the address names nobody of the list on this device */
 function vGoPick(s) {
   if (!syncOn() && syncCfg()) { if (!UI.gaErr) setTimeout(gaLoad, 0); /* once: after an error the person taps Try again */ return `<div class="login">${brandMark()}<div><h1>${UI.gaErr ? 'The records did not load' : 'Loading the records'}</h1><p class="lead">${esc(s.email)}</p></div>${UI.gaErr ? `<div class="warn" id="gaerr">${esc(UI.gaErr)}</div><button class="btn pri" data-act="gaload">Try again</button><button class="btn" data-act="logout">Sign out</button>` : ''}</div>`; }
   if (!s.site) return `<div class="login">${brandMark()}<div><h1>Your name is not on this ${isPhone() ? 'phone' : 'computer'} yet</h1><p class="lead">${esc(s.email)} can sign in, but the staff list here does not have this person. Ask a site admin to write this address on your name in Staff and settings.</p></div><button class="btn" data-act="logout">Sign out</button></div>`;
-  const free = gaFree();
-  if (!free.length) return `<div class="login">${brandMark()}<div><h1>Your name is not on this ${isPhone() ? 'phone' : 'computer'} yet</h1><p class="lead">${esc(s.email)} is an owner of the database, but every name here has a Gmail address. Ask a site admin to write this address on your name in Staff and settings.</p></div><button class="btn" data-act="logout">Sign out</button></div>`;
-  return `<div class="login">${brandMark()}<div><h1>Which name is yours?</h1><p class="lead">${esc(s.email)} is an owner of the database. Tap your name once. Then write this address on it in Staff and settings.</p></div><div style="width:100%"><div class="staffgrid">${free.map(x => `<button class="stile" data-act="gapick" data-id="${esc(x.id)}"><span class="av">${esc(initials(x.name))}</span>${esc(x.name)}<small>${esc(x.role || areasText(x))}</small></button>`).join('')}</div></div><button class="btn" data-act="logout">Sign out</button></div>`;
+  return vGoClaim(s.email, UI.gaTaken || [], true); /* an owner of the database with no name yet takes it like everyone */
 }
 async function gaLoad() { if (UI.gaLoading) return; UI.gaLoading = true; try { await syncLoad(); UI.gaErr = ''; USER = gaUser(); if (USER) gaIn(); } catch (e) { UI.gaErr = 'The records could not be loaded. Check the internet, then try again.'; troubleNote('sync', 'signin ' + 'load ' + String(e && e.message || e)); } UI.gaLoading = false; render(); }
-/* the names an owner may take: those with no Gmail address yet, so an owner never signs as somebody who has their own */
-function gaFree() { return activeStaff().filter(x => !gaMail(x.email)).sort((a, b) => a.name.localeCompare(b.name)); }
 function gaIn() { guestOut(); lsSet(USER_KEY, USER.id); lsSet(LAST_KEY, USER.id); UI.loginAll = false; if (!location.hash || location.hash === '#/') location.hash = '#/home'; if (syncOn()) setTimeout(syncNow, 0); }
 
 function gsiLoad() {
@@ -13342,11 +13403,19 @@ async function gaGot(resp) {
   UI.gaBusy = true; UI.gaErr = ''; render();
   try {
     const r = await syncPost({ action: 'signin', idToken: resp && resp.credential });
-    if (!r.ok) { troubleNote('sync', 'signin ' + r.error); UI.gaErr = r.error === 'not_allowed' ? (r.email || 'This Google account') + ' is not in CYP EDU. Ask a site admin to write this address in Staff and settings.' : r.error === 'key' ? 'This device has an old staff link. Paste the new staff link.' : 'Google did not confirm the account. Try again.'; }
+    if (!r.ok && r.pending) { UI.gaPend = { pending: r.pending, email: r.email, taken: r.taken || [], until: Date.now() + 55 * 60000 }; if (!syncOn() || !activeStaff().length) { try { await syncLoad(); } catch (e) { UI.gaErr = 'The staff list could not be loaded. Check the internet, then try again.'; UI.gaPend = null; troubleNote('sync', 'signin load ' + String(e && e.message || e)); } } if (UI.gaPend) { await syncNow(); /* a name added after the last copy of the records comes with the changes; nothing of this device is sent before a person signs in */
+        const w = UI.gaWho, st = w && activeStaff().find(x => x.id === w.id), p = UI.gaPend;
+        if (w && p) { UI.gaBusy = false;
+          if (!st) UI.gaErr = w.name + ' is not on this ' + (isPhone() ? 'phone' : 'computer') + ' yet. Choose your name below.';
+          else if (isSite(st)) UI.gaErr = 'A site admin writes the Gmail of ' + st.name + ' in Staff and settings. Ask a site admin.';
+          else if (gaMail(st.email) || (p.taken || []).includes(st.id)) UI.gaErr = st.name + ' has another Google account. Choose your name or ask a site admin.';
+          else { render(); if (await gaClaim(st.id)) return; UI.gaErr = ''; }
+          UI.gaWho = null; render(); return; } } }
+    else if (!r.ok) { troubleNote('sync', 'signin ' + r.error); UI.gaErr = r.error === 'not_allowed' ? (r.email || 'This Google account') + ' is not in CYP EDU. Ask a site admin to write this address in Staff and settings.' : r.error === 'key' ? 'This device has an old staff link. Paste the new staff link.' : 'Google did not confirm the account. Try again.'; }
     else {
-      gaSet({ session: r.session, email: r.email, staffId: r.staffId || '', site: !!r.site, until: r.until });
+      gaSet({ session: r.session, email: r.email, staffId: r.staffId || '', site: !!r.site, until: r.until }); UI.gaTaken = r.taken || null;
       if (!syncOn()) await syncLoad(); /* a device with the link and no records yet takes the shared database */
-      USER = gaUser(); if (USER) gaIn();
+      USER = gaUser(); if (USER) { gaIn(); UI.gaWho = null; UI.gaQ = ''; toast(gaHello(USER.name), 'ok'); }
     }
   } catch (e) { UI.gaErr = 'No connection to the shared database. Try again.'; troubleNote('sync', 'signin ' + String(e && e.message || e)); }
   UI.gaBusy = false; render();
@@ -13354,18 +13423,36 @@ async function gaGot(resp) {
 function gaSignOut() { gaSet(null); asClear(); try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {} }
 
 /* ---------- the list of addresses of the database: sent by a site admin ---------- */
+/* the names people took on the database are written on their staff record by the device of a site admin (beta 1.68) */
+async function gaClaimsIn() {
+  if (!isSite() || REAL || Date.now() - (gaClaimsIn.t || 0) < 120000) return; gaClaimsIn.t = Date.now();
+  try {
+    const r = await syncPost({ action: 'people_get' }); if (!r.ok) return;
+    const sent = new Set(gaSent().map(x => x.email).concat(gaOff())); let n = 0;
+    for (const p of r.people || []) {
+      const em = gaMail(p.email), st = S.staff.find(x => x.id === String(p.staffId));
+      if (!em || !p.active || !st || !st.active || isSite(st) || gaMail(st.email) || sent.has(em) || S.staff.some(x => gaMail(x.email) === em)) continue;
+      st.email = em; n++;
+    }
+    if (n) { save(); if (location.hash.startsWith('#/staff')) render(); }
+  } catch (e) {}
+}
+function gaSent() { try { return JSON.parse(lsGet(GA_SENT) || '[]') || []; } catch (e) { return []; } }
 function gaPeople() { return S.staff.filter(s => gaMail(s.email)).map(s => ({ email: gaMail(s.email), staffId: s.id, site: isSite(s), active: !!s.active })); }
 function gaDirty() { if (gaOn()) lsSet(GA_DIRTY, '1'); }
 const GA_ERR = { email: 'A person in Staff and settings has a wrong Gmail address.', email_taken: 'Two people in Staff and settings have the same Gmail address.', self: 'Write your own Gmail address on your name first.', not_site: 'Only a site admin sends the list of addresses.' };
 async function gaPeoplePush(loud) {
   if (!gaOn() || !gaSess() || REAL || !isSite() || GUEST) return;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-  const list = gaPeople(), text = JSON.stringify(list);
-  try { const r = await syncPost({ action: 'people_put', people: list }); if (r.ok) { lsSet(GA_DIRTY, null); lsSet(GA_SENT, text); if (loud) toast('Sign-in list saved: ' + r.people + (r.people === 1 ? ' address' : ' addresses'), 'ok'); } else toast(r.error === 'email_taken' ? gaTwins(r.email) : GA_ERR[r.error] || 'The sign-in list was not saved', 'no'); }
+  const list = gaPeople(), text = JSON.stringify(list), roster = gaRoster(), rtext = JSON.stringify(roster);
+  const now = new Set(list.map(x => x.email)), drop = Array.from(new Set(gaSent().map(x => x.email).concat(gaOff()))).filter(e => !now.has(e));
+  try { const r = await syncPost({ action: 'people_put', people: list, drop, roster }); if (r.ok) { lsSet(GA_DIRTY, null); lsSet(GA_SENT, text); lsSet(GA_RSENT, rtext); if (loud) toast('Sign-in list saved: ' + r.people + (r.people === 1 ? ' address' : ' addresses'), 'ok'); } else toast(r.error === 'email_taken' ? gaTwins(r.email) : GA_ERR[r.error] || 'The sign-in list was not saved', 'no'); }
   catch (e) { /* tried again at the next sending */ }
 }
 /* after each sending: a change of the list made on another device (an address, a person set as left) reaches the database from the device of a site admin */
-function gaPeopleAuto() { if (lsGet(GA_DIRTY) || lsGet(GA_SENT) !== JSON.stringify(gaPeople())) gaPeoplePush(false); }
+async function gaPeopleAuto() { if (!gaOn() || !gaSess() || !isSite() || REAL || GUEST) return; await gaClaimsIn(); if (lsGet(GA_DIRTY) || lsGet(GA_SENT) !== JSON.stringify(gaPeople()) || lsGet(GA_RSENT) !== JSON.stringify(gaRoster())) gaPeoplePush(false); }
+/* the names of the sign-in page, for the devices that have only the staff link (beta 1.68): staff ID, name, role, site admin; no address, nothing of the children */
+function gaRoster() { return activeStaff().map(x => ({ id: x.id, name: x.name, role: x.role || areasText(x), site: isSite(x) })).sort((a, b) => a.id.localeCompare(b.id)); }
 function gaTwins(em) { const n = S.staff.filter(x => x.active && gaMail(x.email) === gaMail(em)).map(x => x.name); return n.length > 1 ? n.join(' and ') + ' have the same Gmail address. Change one of them in Staff and settings.' : GA_ERR.email_taken; }
 
 /* ---------- a site admin enters as another person ---------- */
@@ -13403,7 +13490,14 @@ document.addEventListener('click', e => {
   else if (act === 'asback') { e.preventDefault(); asBack(); }
   else if (act === 'gaload') { e.preventDefault(); UI.gaErr = ''; render(); }
   else if (act === 'garetry') { e.preventDefault(); const el = document.getElementById('gsibtn'); if (el) { el.innerHTML = ''; gsiMount(); } }
-  else if (act === 'gapick') { e.preventDefault(); const s = gaSess(), t = activeStaff().find(x => x.id === b.dataset.id); if (!s || !s.site || !t || !gaFree().includes(t)) return; s.pick = t.id; gaSet(s); USER = t; gaIn(); render(); }
+  else if (act === 'gaclaim') { e.preventDefault(); gaClaim(b.dataset.id); }
+  else if (act === 'gawho') { e.preventDefault(); const x = gaNames().find(n => n.id === b.dataset.id); if (x) { UI.gaWho = x; UI.gaErr = ''; render(); window.scrollTo(0, 0); } }
+  else if (act === 'gawhoout') { e.preventDefault(); UI.gaWho = null; UI.gaErr = ''; render(); }
+  else if (act === 'gapendout') { e.preventDefault(); UI.gaPend = null; UI.gaErr = ''; UI.gaQ = ''; try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (x) {} render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'gaq') return;
+  UI.gaQ = e.target.value; const n = gaFilter(); if (UI.gaQ.trim()) troubleWord(UI.gaQ.trim(), n > 0); /* a name nobody finds is counted, like every search (beta 1.38) */
 });
 
 /* ====================================================================
