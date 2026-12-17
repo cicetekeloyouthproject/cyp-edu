@@ -682,6 +682,8 @@ tr[data-href]:focus-visible{outline:3px solid var(--focus, #0B6FA8);outline-offs
 /* Enter as another person, in the menu of the initials (beta 1.69) */
 .hdmein .asm{display:grid;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
 body .hdmein .asm .btn{margin-top:0}
+body .hdmein .asm .asmback{background:#FFF1C9;color:#3D2A00;border:1px solid #C98A00;border-radius:999px;min-height:44px;font:600 14px/20px var(--font-display)}
+body .hdmein .asm .asmback:hover{background:#FFE7A3}
 .asmf > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:600 14px/20px var(--font-text);color:var(--blue)}
 .asmf[open] > summary{margin-bottom:6px}
 .asmf .in{width:100%;min-height:44px;font-size:16px}
@@ -690,6 +692,9 @@ body .hdmein .asm .btn{margin-top:0}
 .asmi:hover,.asmi:focus-visible{background:var(--surface-soft)}
 .asmi b{font:600 14px/19px var(--font-text)}
 .asmi small{font:400 12.5px/17px var(--font-text);color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdmein .hdshared{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font:400 14px/19px var(--font-text);cursor:pointer;min-height:44px}
+.hdmein .hdshared input{width:20px;height:20px;margin-top:1px;flex:none}
+.hdmein .hdshared small{display:block;color:var(--ink-muted);font-size:12.5px;line-height:17px}
 .asmnone{margin:6px 0 0;color:var(--ink-muted);font-size:14px}
 .gabox{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
 .gsibtn{min-height:44px;display:flex;justify-content:center;width:100%}
@@ -2656,7 +2661,7 @@ const WEB_BUILD = true;
 'use strict';
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
-const VERSION = 'beta 1.69';
+const VERSION = 'beta 1.70';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3501,7 +3506,7 @@ function shell(active, body) {
     <a class="brand" href="#/home" aria-label="CYP EDU, home"><img src="${LOGO}" alt="">${logoSvg(26)}<span class="bsub">Cicetekelo Youth Project · Education Department records · Association Pope John XXIII</span></a><span class="cyp-appbar__where">${esc((navL.find(n => n[0] === active) || [0, active === 'more' ? 'More' : ''])[1])}</span>
     <div class="who">
       ${syncChip()}${syncDot()}
-      <details class="hdme"><summary class="av" data-i="${esc(initials(USER.name))}" aria-label="Account: ${esc(USER.name)}" title="${esc(USER.name)}"></summary><div class="hdmein"><b>${esc(USER.name)}</b><small>${esc(roleText(USER))}</small><span class="lk-ver">CYP EDU ${esc(VERSION)}</span>${asMenu()}<button class="btn pri" data-act="logout">${dsIcon('signout')}Sign out</button></div></details>
+      <details class="hdme"><summary class="av" data-i="${esc(initials(USER.name))}" aria-label="Account: ${esc(USER.name)}" title="${esc(USER.name)}"></summary><div class="hdmein"><b>${esc(USER.name)}</b><small>${esc(roleText(USER))}</small><span class="lk-ver">CYP EDU ${esc(VERSION)}</span>${asMenu()}${gaSharedBox()}<button class="btn pri" data-act="logout">${dsIcon('signout')}Sign out</button></div></details>
     </div>
   </header>
   <nav class="nav" aria-label="Main">${nav}</nav>
@@ -13333,7 +13338,7 @@ async function syncAuto() {
    Gmail address, sent by a site admin) and gives a session of 30 days. The staff link is still needed once on
    each device: it holds the key of the lock, which never reaches Google.
    ==================================================================== */
-const GA_KEY = 'cyp-gauth', SESS_KEY = 'cyp-sess', AS_KEY = 'cyp-as', GA_DIRTY = 'cyp-people-dirty', GA_SENT = 'cyp-people-sent', GA_OPEN = 'cyp-gopen', GA_RSENT = 'cyp-roster-sent';
+const GA_KEY = 'cyp-gauth', SESS_KEY = 'cyp-sess', AS_KEY = 'cyp-as', GA_DIRTY = 'cyp-people-dirty', GA_SENT = 'cyp-people-sent', GA_OPEN = 'cyp-gopen', GA_RSENT = 'cyp-roster-sent', GA_SHPC = 'cyp-shared-pc';
 let REAL = null; /* the site admin who entered as USER; null when USER is the person signed in */
 let AS_HAD = null; /* the records that were there when the admin entered: only the others are stamped */
 function asHad() { AS_HAD = {}; for (const k of SYNC_KEYS) AS_HAD[k] = new Set((S[k] || []).map(x => x.id)); }
@@ -13343,7 +13348,11 @@ function gaMail(e) { e = String(e || '').trim().toLowerCase(); return /^[^\s@]+@
 /* a computer can be shared (the office): its sign-in lasts while the browser stays open, as the PIN did before; a phone keeps it 30 days */
 function gaShared() { return !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); }
 function gaOpen(v) { try { if (v === undefined) return sessionStorage.getItem(GA_OPEN) === '1'; if (v) sessionStorage.setItem(GA_OPEN, '1'); else sessionStorage.removeItem(GA_OPEN); } catch (e) { return true; } }
-function gaSess() { try { const s = JSON.parse(lsGet(SESS_KEY) || 'null'); return s && s.session && s.until > Date.now() && (!gaShared() || gaOpen()) ? s : null; } catch (e) { return null; } }
+function gaSess() { try { const s = JSON.parse(lsGet(SESS_KEY) || 'null'); return s && s.session && s.until > Date.now() && (!gaSharedPc() || gaOpen()) ? s : null; /* beta 1.70 (the owner, 17/12: "I closed the app and it asks me to sign in again: not good"): a computer keeps the session 30 days like a phone, until Sign out */ } catch (e) { return null; } }
+/* beta 1.70 (the owner, 17/12, card: "publish, but not on the shared computer"): a computer of several people asks Google at each opening of the app; set once on that computer, in the menu of the initials */
+function gaSharedPc() { return lsGet(GA_SHPC) === '1'; }
+function gaSharedBox() { return gaOn() && !isPhone() && !GUEST ? `<label class="sflag hdshared"><input type="checkbox" id="gashpc"${gaSharedPc() ? ' checked' : ''}><span>Computer used by several people<small>Asks Google every time the app opens</small></span></label>` : ''; }
+document.addEventListener('change', e => { if (e.target.id !== 'gashpc') return; lsSet(GA_SHPC, e.target.checked ? '1' : null); if (e.target.checked) gaOpen(true); toast(e.target.checked ? 'This computer asks Google every time the app opens' : 'This computer keeps you signed in for 30 days', 'ok'); });
 function gaSet(s) { lsSet(SESS_KEY, s ? JSON.stringify(s) : null); gaOpen(!!s); }
 /* the person of the staff list behind the session: by the staff ID the database keeps, else by the address written in the list, else the name an owner chose */
 function gaUser() {
