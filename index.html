@@ -130,6 +130,7 @@ textarea.in{min-height:70px;resize:vertical}
 .lgrid thead .lname{z-index:4}
 .lgrid td.lc{cursor:pointer;font-weight:700;user-select:none}
 .lgrid td.lc:hover{outline:2px solid var(--pri);outline-offset:-2px}
+.lgrid td.lc:focus{outline:2px solid var(--pri);outline-offset:-2px}
 .lc.C{background:var(--greensoft);color:var(--green)}.lc.S{background:var(--orangesoft);color:var(--orange)}
 .lgrid .we{background:#FAFAF9}.lgrid .td{box-shadow:inset 2px 0 0 var(--pri),inset -2px 0 0 var(--pri)}
 .lgrid .ln{font-variant-numeric:tabular-nums;padding:0 8px;font-weight:600}
@@ -408,6 +409,7 @@ body.guest .qrow button,body.guest .qrest button,body.guest .qcount button{point
 .qctl[open]>summary{margin-bottom:6px}
 table.mreg td.mc{cursor:pointer;min-width:26px;height:26px}
 table.mreg td.mc:hover{box-shadow:inset 0 0 0 2px var(--pri)}
+table.mreg td.mc:focus-visible,table.mreg td.mc:focus{outline:2px solid var(--pri);outline-offset:-2px;box-shadow:inset 0 0 0 2px var(--pri)}
 table.mreg td.fu{background:#FAFAF9}
 body.guest table.mreg td.mc{pointer-events:none}
 @media (max-width:899.98px){table.mreg td.mc{min-width:34px;height:36px;font-size:14px}}
@@ -2614,6 +2616,17 @@ body .hd .hdback .cyp-icon{width:20px;height:20px}
 @media (max-width:899.98px){body .hd .hdnav{display:none}}
 /* the initials are a block of their own, so the bar keeps the height its sticky parts count on (56 px on a phone) */
 body .hd .hdme > summary{display:flex}
+/* beta 1.67: W, on attachment (skills training) */
+.att button.on.W{background:var(--surface-band);border-color:var(--ink);color:var(--ink)}
+table.mreg td.mW{color:var(--ink);background:var(--surface-band)}
+.qrow .qmarks button.on.W{background:var(--ink)}
+.skrow .ccsel select{min-width:0}
+.skres .skchk{display:flex;gap:6px;align-items:center;font-size:14px}
+.skhol{margin:0;padding:8px 10px;background:var(--warn-soft);border-radius:8px}
+/* beta 1.67: Skills training on a phone. Six tabs in two rows of three; a student row puts each list on its own line, so the course and the intake are read whole; the three courses stay on one row */
+@media (max-width:899.98px){.sktabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.sktabs a{flex:none}
+.skrow .ccsel{flex:1 1 100%;min-width:0}.skrow .ccsel:nth-of-type(3){flex:1 1 0}
+.grid.sk3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.grid.sk3 .tile{padding:10px}.grid.sk3 .tile span{font-size:13px;line-height:1.25}}
 
 
 </style>
@@ -2629,7 +2642,7 @@ const WEB_BUILD = true;
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
 
-const VERSION = 'beta 1.66';
+const VERSION = 'beta 1.67';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -3860,7 +3873,7 @@ function vChild(r) {
   ${homeHtml}
   <section class="card" id="chist"><h2>History</h2><div class="tl" style="margin-top:12px">${hist.length ? hist.slice(0, 3).map(line).join('') : '<p class="empty">Nothing recorded yet.</p>'}</div>${hist.length > 3 ? `<details class="hmore"><summary>${hist.length - 3 === 1 ? "1 older line" : hist.length - 3 + " older lines"}</summary><div class="tl" style="margin-top:12px">${hist.slice(3).map(line).join('')}</div></details>` : ''}</section>
   ${actBoxes(c)}
-  ${pf('attsum', 'Attendance', attSumBox(c))}
+  ${pf('attsum', 'Attendance', attSumBox(c))}${typeof skFileBox === 'function' ? pf('skfile', 'Skills training', skFileBox(c)) : ''}
   ${pf('school', 'School', schoolBox(c), '', mainFlag(USER) === 'School') /* the School Section opens a file for the school: its part is open for them */}
   ${lite ? '' : pf('monthly', 'Monthly reports', monthlyBox(c))}
   ${playerBox(c)}
@@ -3877,7 +3890,7 @@ function vChild(r) {
   ${referBox(c)}
   ${whereHtml(c)}
   ${actBoxes(c)}
-  ${attSumBox(c)}
+  ${attSumBox(c)}${typeof skFileBox === 'function' ? skFileBox(c) : ''}
   ${schoolBox(c)}
   ${lite ? '' : monthlyBox(c)}
   ${playerBox(c)}
@@ -4099,7 +4112,7 @@ function attKids(q, plain) {
   const cls = ownReg(centre) && ownReg(centre).classes;
   return attPool(centre).filter(c => isCurrent(c) && attIn(c, centre, grp)
     && (!sec || c.section === sec)
-    && (cls ? !q.get('cl') || ccClass(c) === q.get('cl') : centre === 'Minsundu' || ((!q.get('sg') || centre !== 'Nkwazi' || nkzSg(c) === q.get('sg')) && (!q.get('gr') || String(c.grade) === q.get('gr'))))
+    && (centre === 'Skills' ? !q.get('cl') || skCourse(c) === q.get('cl') : cls ? !q.get('cl') || ccClass(c) === q.get('cl') : centre === 'Minsundu' || ((!q.get('sg') || centre !== 'Nkwazi' || nkzSg(c) === q.get('sg')) && (!q.get('gr') || String(c.grade) === q.get('gr'))))
     && (!only || (only === 'unmarked' ? day[attKey(c, centre)] == null : day[attKey(c, centre)] === only))
     && (!term || wordsIn([c.id, c.name, c.surname, c.nickname].join(' '), term))
   ).sort((a, b) => fullName(a).localeCompare(fullName(b))); /* beta 1.51: A to Z, a name marked present no longer jumps to the top */
@@ -4144,14 +4157,14 @@ function vAttendance(r) {
   const ph = quick && isPhone();
   return `<div class="top${ph ? ' attop' : ''}"><div><h1>Attendance · ${esc(CENTRE_LABEL[centre] || centre)}${own ? ' ' + regDraft(centre) : ' · ' + esc(grpText(grp))}</h1>${month ? `<p class="lead">${esc(fmtMonth(d.slice(0, 7)))}</p>` : ''}</div>${ph ? attMoreBtn() : ''}
   </div>
-  ${own && own.classes ? ccTabs('reg') : ''}
+  ${own && own.classes ? ccTabs('reg') : ''}${centre === 'Skills' && typeof skTabs === 'function' ? skTabs('reg') + skRegNote(d) : ''}
   ${ph ? '' : centreSeg(centre)}
   ${month ? '' : dayBar(d, 'd')}
   ${quick ? '' : `<div class="grid g4">
     ${centre === 'Minsundu' || own ? attMarks(centre, grp).map(k => tile(k, cnt(k), ATT_L[k])).join('') : tile('P', cnt('P'), 'Present') + tile('A', cnt('A'), 'Absent') + tile('S', cnt('S') + cnt('E'), 'Sick or with permission')}${tile('unmarked', notDone, 'Not marked yet')}
   </div>`}
   <div class="attctl">
-    ${ph ? `<div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg(centre)}<p class="sec" style="margin:0">Another group, day or view</p>` : quick ? `<details class="qctl" open><summary>Change group, day or view</summary>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap">${own ? (own.classes ? '' : regNamesBtn(centre)) : `<div class="seg" role="group" aria-label="Group">${attGroups(centre).map(([k, l]) => `<a href="#" data-q="g=${k}" class="${grp === k ? 'on' : ''}">${l} · ${S.children.filter(c => isCurrent(c) && attIn(c, centre, k)).length}</a>`).join('')}</div>`}
+    ${ph ? `<div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg(centre)}<p class="sec" style="margin:0">Another group, day or view</p>` : quick ? `<details class="qctl" open><summary>Change group, day or view</summary>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap">${own ? (own.classes || own.home ? '' : regNamesBtn(centre)) : `<div class="seg" role="group" aria-label="Group">${attGroups(centre).map(([k, l]) => `<a href="#" data-q="g=${k}" class="${grp === k ? 'on' : ''}">${l} · ${S.children.filter(c => isCurrent(c) && attIn(c, centre, k)).length}</a>`).join('')}</div>`}
     <input class="in" type="date" value="${d}" max="${today()}" data-filter="d" style="width:auto" aria-label="Another day">
     <div class="seg" role="group" aria-label="How to mark"><a href="#" data-q="av=quick" class="${quick ? 'on' : ''}">Quick marking</a><a href="#" data-q="av=day" class="${mode === 'day' ? 'on' : ''}">Full list</a><a href="#" data-q="av=month" class="${month ? 'on' : ''}">Month register</a></div></div>${ph ? '</div>' : quick ? '</details>' : ''}</div>
   ${centre === 'Nkwazi' && !quick ? nkzSchoolSeg(q) : ''}
@@ -4160,7 +4173,7 @@ function vAttendance(r) {
   ${attCheckTop(centre, grp, d)}
   <div class="card filters fold${UI.fopen ? ' open' : ''}" style="grid-template-columns:2fr 1fr${centre === 'Minsundu' ? '' : ' 1fr'}">
     <label class="f">Find a name<input class="in" id="attsearch" placeholder="Name, nickname or ID" value="${esc(UI.attq || '')}"></label>${filtBtn()}
-    ${own && own.classes ? `<label class="f">Class<select class="in" data-filter="cl">${opt(ccClasses(all), q.get('cl'), 'All classes')}</select></label>` : centre !== 'Minsundu' ? nkzFilters(q) : ''}
+    ${centre === 'Skills' ? `<label class="f">Course<select class="in" data-filter="cl">${opt(SK_COURSES, q.get('cl'), 'All courses')}</select></label>` : own && own.classes ? `<label class="f">Class<select class="in" data-filter="cl">${opt(ccClasses(all), q.get('cl'), 'All classes')}</select></label>` : centre !== 'Minsundu' ? nkzFilters(q) : ''}
     <label class="f">Show<select class="in" data-filter="only">${opt([{ v: 'unmarked', l: 'Not marked yet' }].concat(attMarks(centre, grp).map(k => ({ v: k, l: ATT_L[k] }))), only, 'Everyone')}</select></label>
   </div>
   <div class="card" style="padding:6px 8px">
@@ -4168,7 +4181,7 @@ function vAttendance(r) {
     <div id="attTable">${month ? attMonthTable(q) : attTable(q)}</div>
   </div>`}
   ${attCheckList(centre)}
-  <p class="sub" style="margin:0">Close the file of a person who no longer comes.</p>`;
+  <p class="sub" style="margin:0">${own ? 'A student who no longer comes is taken off from the list of students.' : 'Close the file of a person who no longer comes.'}</p>`;
 }
 
 function vOutreach(r) {
@@ -4200,9 +4213,9 @@ function reportTable(def, m, k) {
   </tbody></table></div>${srcOn ? '<p class="sub noprint rfixhint">' + REP_SRC_HINT + '</p>' : ''}${fixOn && !m.includes('~') ? repFixList(k, m) : ''}`;
 }
 /* Reports on a phone (beta 1.21, comment of 2/12): the section is the first thing on the page, then the period, then the month */
-function repPick(k, p) { const secs = REPORT_KEYS.map(x => ({ v: x, l: REPORTS[x].label })).concat((typeof spSees === 'function' && spSees() ? [{ v: 'Sports', l: 'Sports' }] : []).concat(typeof ccCan === 'function' && ccCan() ? [{ v: 'CompClass', l: 'Computer class' }] : [], [{ v: 'Cases', l: 'Case studies' }, { v: HISTORY_TAB, l: '2026 from the reports' }]));
-  return `<div class="repsel"><label class="repsec">Section<select class="in" data-filter="s">${opt(secs, k)}</select></label>${k === 'Table6' || k === HISTORY_TAB || k === 'Sports' || k === 'Cases' || k === 'CompClass' || k === 'Counseling' ? '' : `<label>Period<select class="in" data-filter="p">${opt(PERIODS.map(([v, l]) => ({ v, l })), p)}</select></label>`}</div>`; }
-function repSecSeg(k) { if (isPhone()) return repPick(k, ''); return `<div class="lk-repnav"><div class="seg segg lk-secs" role="group" aria-label="Section">${REPORT_KEYS.filter(x => x !== 'Table6').map(x => `<a href="#" data-q="s=${x}" class="${x === k ? 'on' : ''}">${esc(REPORTS[x].short || REPORTS[x].label)}</a>`).join('')}${typeof spSees === 'function' && spSees() ? `<a href="#" data-q="s=Sports" class="${k === 'Sports' ? 'on' : ''}">Sports</a>` : ''}${typeof ccCan === 'function' && ccCan() ? `<a href="#/class/report">Computer class</a>` : ''}</div><div class="seg segg lk-other" role="group" aria-label="Other reports"><span class="lk-otherl">Other reports</span><a href="#" data-q="s=Table6" class="${k === 'Table6' ? 'on' : ''}">${esc(REPORTS.Table6.short)}</a><a href="#" data-q="s=Cases" class="${k === 'Cases' ? 'on' : ''}">Case studies</a><a href="#" data-q="s=${HISTORY_TAB}">2026 from the reports</a></div></div>`; }
+function repPick(k, p) { const secs = REPORT_KEYS.map(x => ({ v: x, l: REPORTS[x].label })).concat((typeof spSees === 'function' && spSees() ? [{ v: 'Sports', l: 'Sports' }] : []).concat(typeof ccCan === 'function' && ccCan() ? [{ v: 'CompClass', l: 'Computer class' }] : [], typeof skSees === 'function' && skSees() ? [{ v: 'SkillsRep', l: 'Skills training' }] : [], [{ v: 'Cases', l: 'Case studies' }, { v: HISTORY_TAB, l: '2026 from the reports' }]));
+  return `<div class="repsel"><label class="repsec">Section<select class="in" data-filter="s">${opt(secs, k)}</select></label>${k === 'Table6' || k === HISTORY_TAB || k === 'Sports' || k === 'Cases' || k === 'CompClass' || k === 'SkillsRep' || k === 'Counseling' ? '' : `<label>Period<select class="in" data-filter="p">${opt(PERIODS.map(([v, l]) => ({ v, l })), p)}</select></label>`}</div>`; }
+function repSecSeg(k) { if (isPhone()) return repPick(k, ''); return `<div class="lk-repnav"><div class="seg segg lk-secs" role="group" aria-label="Section">${REPORT_KEYS.filter(x => x !== 'Table6').map(x => `<a href="#" data-q="s=${x}" class="${x === k ? 'on' : ''}">${esc(REPORTS[x].short || REPORTS[x].label)}</a>`).join('')}${typeof spSees === 'function' && spSees() ? `<a href="#" data-q="s=Sports" class="${k === 'Sports' ? 'on' : ''}">Sports</a>` : ''}${typeof ccCan === 'function' && ccCan() ? `<a href="#/class/report">Computer class</a>` : ''}${typeof skSees === 'function' && skSees() ? `<a href="#/skills/report">Skills training</a>` : ''}</div><div class="seg segg lk-other" role="group" aria-label="Other reports"><span class="lk-otherl">Other reports</span><a href="#" data-q="s=Table6" class="${k === 'Table6' ? 'on' : ''}">${esc(REPORTS.Table6.short)}</a><a href="#" data-q="s=Cases" class="${k === 'Cases' ? 'on' : ''}">Case studies</a><a href="#" data-q="s=${HISTORY_TAB}">2026 from the reports</a></div></div>`; }
 function vReports(r) {
   const m = r.q.get('m') || addMonths(thisMonth(), 0);
   const k = r.q.get('s') || defReport();
@@ -4211,6 +4224,7 @@ function vReports(r) {
   /* beta 1.34 (the owner, 8/12: "always have them in the reports"): Case studies is one of the reports, beside Sports */
   if (k === 'Cases') return vCases(r, true);
   if (k === 'CompClass') { setTimeout(() => { if (/^#\/reports/.test(location.hash)) location.replace('#/class/report'); }, 0); return '<p class="sub">Report of the computer class</p>'; }
+  if (k === 'SkillsRep') { setTimeout(() => { if (/^#\/reports/.test(location.hash)) location.replace('#/skills/report'); }, 0); return '<p class="sub">Report of the skills training</p>'; }
   /* Counselling: its weekly, monthly and quarterly reports live here only (comment of 24/11: no copy in the Counselling page) */
   if (k === 'Counseling') { const cv = r.q.get('cv') || 'month'; return cv === 'week' ? counselWeek(r) : counselPeriod(r, cv === 'quarter' ? 'quarter' : 'month'); }
   const def = REPORTS[k];
@@ -4470,6 +4484,7 @@ function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location
       case 'feedback': body = vFeedback(r); active = 'staff'; break;
       case 'activities': body = vActivities(r); break;
       case 'class': body = vClass(r); active = 'attendance'; break;
+      case 'skills': body = vSkills(r); active = 'attendance'; break;
       case 'players': body = r.id === 'new' ? vPlayerNew(r) : vPlayers(r); break;
       case 'sport': body = r.id === 'groups' ? vSportGroups(r) : r.id === 'follow' ? vSportFollow(r) : vSportForm(r); break;
       case 'logframe': body = vLogframe(r); break;
@@ -4710,7 +4725,7 @@ document.addEventListener('click', e => {
   else if (act === 'actmark') { actMark(b); }
   else if (act === 'actenrol') { actEnrol(b); }
   else if (act === 'actxl') { actXlsx(); }
-  else if (act === 'mcell') { monthCellAct(b); }
+  else if (act === 'mcell') { { const d0 = b.dataset.d, i0 = b.dataset.id; monthCellAct(b); if (!isPhone()) monthCellFocus(d0, i0); } }
   else if (act === 'csvtable') { downloadXlsx(b.dataset.name, [{ name: b.dataset.name, rows: tableToRows() }]); }
   else if (act === 'print') window.print();
   else if (act === 'staffactive') { const s = S.staff.find(x => x.id === b.dataset.id); const twin = !s.active && gaMail(s.email) && S.staff.find(x => x.active && x.id !== s.id && gaMail(x.email) === gaMail(s.email)); if (twin) return toast(twin.name + ' has the same Gmail address. Change one of the two first.', 'no'); s.active = !s.active; save(); render(); toast(s.name + (s.active ? ': active again' : ': set as left'), 'ok'); }
@@ -5701,7 +5716,7 @@ function planReminder() {
 function myBoxes() { const a = staffAreas(USER); if (a.includes('Admin')) return ['Luigi', 'Minsundu', 'Nkwazi', 'All']; if (a.includes('Sports')) return a.every(k => k === 'Sports') ? ['Sports'] : ['Luigi', 'Minsundu', 'Nkwazi'].filter(k => a.includes(k)).concat(['Sports']); const out = []; for (const k of ['Luigi', 'Minsundu', 'Nkwazi']) if (a.includes(k)) out.push(k); if (['Family', 'School', 'Counseling'].some(k => a.includes(k))) out.unshift('All'); return out; }
 /* beta 1.54: who has no centre and keeps a register of their own (skills training, computer class) opens Attendance on that register, not on the first register of Minsundu */
 function defCentre() { if (typeof regOnly === 'function' && regOnly()) { const k = Object.keys(OWN_REGS).find(x => OWN_REGS[x].keeper === USER.id); if (k) return k; } const c = ['Minsundu', 'Nkwazi', 'Luigi'].find(k => hasFlag(k)); if (c) return c; if (typeof OWN_REGS === 'object' && USER) { const k = Object.keys(OWN_REGS).find(x => OWN_REGS[x].keeper === USER.id); if (k) return k; } return 'Minsundu'; }
-function defReport() { if (typeof regKeeps === 'function' && regKeeps('Class') && !seesOverview() && !staffAreas(USER).length) return 'CompClass'; const m = mainFlag(USER); if (['Family', 'School', 'Counseling', 'Luigi', 'Nkwazi', 'Sports'].includes(m)) return m; const c = myCentres()[0]; return m === 'Minsundu' || c === 'Minsundu' ? 'UCC' : c || 'Family'; }
+function defReport() { if (typeof regKeeps === 'function' && regKeeps('Class') && !seesOverview() && !staffAreas(USER).length) return 'CompClass'; if (typeof regKeeps === 'function' && regKeeps('Skills') && !seesOverview() && !staffAreas(USER).length) return 'SkillsRep'; const m = mainFlag(USER); if (['Family', 'School', 'Counseling', 'Luigi', 'Nkwazi', 'Sports'].includes(m)) return m; const c = myCentres()[0]; return m === 'Minsundu' || c === 'Minsundu' ? 'UCC' : c || 'Family'; }
 /* beta 1.54: the report of a section is sent by its own people (the centre for Luigi, Nkwazi, UCC and Youth; the section box for Family, School, Counselling). Before, any person could send the report of any section and close its month */
 function repMine(k, s) { s = s || USER; if (!s || GUEST) return false; const a = staffAreas(s), need = k === 'UCC' || k === 'Youth' ? 'Minsundu' : k; return a.includes(need); }
 function centreGuide(full) {
@@ -5734,8 +5749,9 @@ function centreGuide(full) {
     <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start"><h3>${esc(g.title)}</h3>${own ? '<span class="chip c-blue">You work here</span>' : ''}</div><p class="sub" style="margin:2px 0 8px">${esc(g.sub)}</p>
     ${big || !full ? `<div class="gbtns">${g.links.map(([l, h], i) => `<a href="${h}" class="btn${i === 0 && own ? ' pri' : ''}">${esc(l)}</a>`).join('')}</div>` : g.links.map(([l, h], i) => `<a href="${h}" class="${i === 0 ? 'first' : ''}">${esc(l)}</a>`).join('')}</div>`;
   /* beta 1.60: who keeps the computer class starts from it, as the people of a centre start from their centre */
-  if (!full && !adm && !mine.length && typeof regKeeps === 'function' && regKeeps('Class')) {
-    const cc = { k: 'Class', title: 'Computer class', sub: 'Students of every centre', color: 'var(--blue)', links: [['Register', '#/attendance?c=Class'], ['Students', '#/class/students'], ['Tests', '#/class/tests'], ['Report', '#/class/report']] };
+  if (!full && !adm && !mine.length && typeof regKeeps === 'function' && (regKeeps('Class') || regKeeps('Skills'))) {
+    const cc = regKeeps('Class') ? { k: 'Class', title: 'Computer class', sub: 'Students of every centre', color: 'var(--blue)', links: [['Register', '#/attendance?c=Class'], ['Students', '#/class/students'], ['Tests', '#/class/tests'], ['Report', '#/class/report']] }
+      : { k: 'Skills', title: 'Skills training', sub: 'Students of every centre', color: 'var(--blue)', links: [['Register', '#/attendance?c=Skills'], ['Students', '#/skills/students'], ['Intakes', '#/skills/intakes'], ['Results', '#/skills/results'], ['Applicants', '#/skills/applicants'], ['Report', '#/skills/report']] };
     return `<div id="guide"><p class="sec" style="margin:0 0 8px">Start here</p>${box(cc, true, true)}
       <details class="more" style="margin-top:10px"><summary>Centres and sections</summary><div class="grid g${Math.min(4, G.length)}" style="align-items:stretch;margin-top:10px">${G.map(g => box(g, false, false)).join('')}</div></details></div>`;
   }
@@ -5974,7 +5990,9 @@ document.addEventListener('change', e => {
    The marks live in S.attendance under id@register, as for the community school and the literacy class.
    ==================================================================== */
 const OWN_REGS = {
-  Skills: { label: 'Skills training', keeper: 's33', marks: ['P', 'A'], drop: 14, draft: true },
+  /* beta 1.67 (the owner, 17/12, from the reports of the head of skills training): kept by him alone, with students of every centre and students with no file;
+     W is "on attachment" (industrial attachment); the course, the intake and the results are in skills.js */
+  Skills: { label: 'Skills training', keeper: 's33', marks: ['P', 'A', 'S', 'E', 'W'], drop: 14, cross: true, ext: true, home: '#/skills/students' },
   /* beta 1.60 (the owner, 15/12, after the talk with the computer class teacher): the computer class is in Minsundu and takes students of every centre
      ("crosscutting"), so it is kept by its teacher and not by the people of a centre; five marks (K is "SC", still at school); a class for each student;
      the pupils of the community school and the students of the skills training are on it by themselves; five weeks absent ask to discharge */
@@ -6055,18 +6073,18 @@ function vRegNames(k) {
   const key = 'reg' + k; UI.regSel = UI.regSel && UI.regSel.k === k ? UI.regSel : { k, sel: new Set(regKids(k).filter(c => !c.ext).map(c => String(c.id))) };
   const draw = () => { const el = document.getElementById('regpick'); if (el) el.innerHTML = pickHtml(key, { sel: UI.regSel.sel, def: 'Minsundu', label: 'Tick the students', empty: 'Nobody matches. Change the register or type a name.' }); const n = document.getElementById('regn'); if (n) n.textContent = UI.regSel.sel.size; };
   PICK_ON[key] = { sel: () => UI.regSel.sel, draw };
-  return `<div class="top"><div><h1>Students · ${esc(CENTRE_LABEL[k])} ${regDraft(k)}</h1><p class="lead">Tick the students of this course. An unticked name leaves the course. The file in People stays.</p></div><a class="btn pgb" href="${ownReg(k).classes ? '#/class/students' : '#/attendance?c=' + esc(k)}">Back</a></div>
+  return `<div class="top"><div><h1>Students · ${esc(CENTRE_LABEL[k])} ${regDraft(k)}</h1><p class="lead">Tick the students of this course. An unticked name leaves the course. The file in People stays.</p></div><a class="btn pgb" href="${ownReg(k).classes ? '#/class/students' : ownReg(k).home || '#/attendance?c=' + esc(k)}">Back</a></div>
   <form class="card" data-form="regnames" style="max-width:760px"><input type="hidden" name="k" value="${esc(k)}">
     <div id="regpick">${pickHtml(key, { sel: UI.regSel.sel, def: 'Minsundu', label: 'Tick the students', empty: 'Nobody matches. Change the register or type a name.' })}</div>
     <button class="btn pri" style="margin-top:14px">Save the students · <span id="regn">${UI.regSel.sel.size}</span></button></form>`;
 }
 function regNamesSave(o) {
   const k = o.k, R = ownReg(k); if (!R || !UI.regSel || UI.regSel.k !== k || GUEST) return;
-  if (!regTake(k)) return toast(R.cross ? 'Only who keeps this register changes it' : 'Only the people of Minsundu keep this register', 'no');
+  if (!regTake(k)) return toast('Only who keeps this register changes it', 'no');
   const now = new Set(regKids(k).filter(c => !c.ext).map(c => String(c.id))), want = UI.regSel.sel; let n = 0;
   for (const id of want) if (!now.has(id) && child(id)) { regPut(k, id, true); n++; }
   for (const id of now) if (!want.has(id)) { regPut(k, id, false, 'Taken off the list'); n++; }
-  UI.regSel = null; pickReset('reg' + k); save(); toast(n ? 'Saved · ' + want.size + ' students' : 'Nothing changed', 'ok'); go(R.classes ? '#/class/students' : '#/attendance?c=' + k);
+  UI.regSel = null; pickReset('reg' + k); save(); toast(n ? 'Saved · ' + want.size + ' students' : 'Nothing changed', 'ok'); go(R.classes ? '#/class/students' : R.home || '#/attendance?c=' + k);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest ? e.target.closest('[data-ract]') : null; if (!b || !USER || GUEST) return;
@@ -6449,6 +6467,7 @@ function vMore() {
     item('#/week', 'Weekly plan', seesOverview() ? 'The week, sector by sector' : 'Monday to Sunday in each centre'),
     out('activities') && sports ? item('#/activities', 'Activities', 'Sports and VET training') : ''], true)}
   ${typeof regKeeps === 'function' && regKeeps('Class') ? group('cc', 'Computer class', [item('#/attendance?c=Class', 'Register', 'Mark the students of today'), item('#/class/students', 'Students', regKids('Class').length + ' on the register, by class'), item('#/class/tests', 'Tests', 'Theory and practical'), item('#/class/report', 'Report', 'By term or by year')], regKeeps('Class')) : ''}
+  ${typeof skSees === 'function' && regKeeps('Skills') ? group('sk', 'Skills training', [item('#/attendance?c=Skills', 'Register', 'Mark the students of today'), item('#/skills/students', 'Students', regKids('Skills').length + ' on the register, by course'), item('#/skills/intakes', 'Intakes', 'Regular, TEVET Fund, CDF'), item('#/skills/results', 'Results', 'TEVETA, examination, certificates'), item('#/skills/applicants', 'Applicants', 'For the next intake'), item('#/skills/report', 'Report', 'Month by month')], regKeeps('Skills')) : ''}
   ${group('kids', 'People and sections', [
     out('children') ? item('#/children', 'People', 'Find a person, open the profile') : '',
     out('school') ? item('#/school', 'Pupils by school', 'School visits and results per term') : '',
@@ -6875,7 +6894,7 @@ function zmText(t) { for (const [a, b] of WORDS) t = t.replace(a, b); return t; 
 function zm(html) { return String(html).replace(/>([^<]+)</g, (m, t) => '>' + zmText(t) + '<'); }
 
 /* ---------- attendance: the month as a register, like the paper one ---------- */
-const ATT_SHOW = { P: '✓', A: 'X', S: 'S', E: 'P', H: 'H', B: 'B', T: 'St', K: 'SC' };
+const ATT_SHOW = { P: '✓', A: 'X', S: 'S', E: 'P', H: 'H', B: 'B', T: 'St', K: 'SC', W: 'W' };
 function attMonthTable(q) {
   const d = q.get('d') || today(), m = d.slice(0, 7), n = Number(monthEnd(m).slice(8));
   const q2 = new URLSearchParams(q.toString()); q2.delete('only');
@@ -6883,14 +6902,14 @@ function attMonthTable(q) {
   if (!kids.length) return '<p class="empty">No person matches.</p>';
   const wk = x => { const w = new Date(x + 'T00:00:00').getDay(); return w === 0 || w === 6; };
   const ctr = q.get('c') || defCentre(), mk = attMarks(ctr, attGrp(q, ctr));
-  return `<div class="tw"><table class="mreg"><thead><tr><th>Name</th>${days.map(x => `<th class="${wk(x) ? 'we' : ''}${x === today() ? ' td' : ''}">${Number(x.slice(8))}</th>`).join('')}${mk.map(k => `<th title="${ATT_L[k]}">${ATT_SHOW[k]}</th>`).join('')}</tr></thead><tbody>${kids.map(c => { const v = days.map(x => (S.attendance[x] || {})[attKey(c, q.get('c') || defCentre())] || ''); const cnt = k => v.filter(x => x === k).length; const key = attKey(c, q.get('c') || defCentre()); return `<tr><td>${c.ext ? esc(fullName(c)) : childLink(c)}</td>${v.map((x, i) => days[i] > today() ? `<td class="fu${wk(days[i]) ? ' we' : ''}"></td>` : `<td class="mc ${x ? 'm' + x : ''}${wk(days[i]) ? ' we' : ''}" data-act="mcell" data-d="${days[i]}" data-id="${esc(key)}" data-c="${esc(c.id)}">${ATT_SHOW[x] || ''}</td>`).join('')}${mk.map((k, i) => `<td>${i ? cnt(k) || '' : '<b>' + cnt(k) + '</b>'}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div><p class="sub" style="margin:8px 4px 2px">Tap a box to change: ${mk.map(k => ATT_SHOW[k] + ' ' + ATT_L[k].toLowerCase()).join(', ')}, empty.</p>`;
+  return `<div class="tw"><table class="mreg"><thead><tr><th>Name</th>${days.map(x => `<th class="${wk(x) ? 'we' : ''}${x === today() ? ' td' : ''}">${Number(x.slice(8))}</th>`).join('')}${mk.map(k => `<th title="${ATT_L[k]}">${ATT_SHOW[k]}</th>`).join('')}</tr></thead><tbody>${kids.map(c => { const v = days.map(x => (S.attendance[x] || {})[attKey(c, q.get('c') || defCentre())] || ''); const cnt = k => v.filter(x => x === k).length; const key = attKey(c, q.get('c') || defCentre()); return `<tr><td>${c.ext ? esc(fullName(c)) : childLink(c)}</td>${v.map((x, i) => days[i] > today() ? `<td class="fu${wk(days[i]) ? ' we' : ''}"></td>` : `<td class="mc ${x ? 'm' + x : ''}${wk(days[i]) ? ' we' : ''}" data-act="mcell" data-d="${days[i]}" data-id="${esc(key)}" data-c="${esc(c.id)}" tabindex="0" aria-label="${esc(fullName(c))}, ${Number(days[i].slice(8))}: ${x ? esc(ATT_L[x]) : 'not marked'}">${ATT_SHOW[x] || ''}</td>`).join('')}${mk.map((k, i) => `<td>${i ? cnt(k) || '' : '<b>' + cnt(k) + '</b>'}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div><p class="sub" style="margin:8px 4px 2px">Tap a box to change: ${mk.map(k => ATT_SHOW[k] + ' ' + ATT_L[k].toLowerCase()).join(', ')}, empty.${isPhone() ? '' : ' On a computer click a box and type the letter: ' + mk.map(k => ATT_KEY_SHOW[k] + ' ' + ATT_L[k].toLowerCase()).join(', ') + ', Delete to empty. The next day opens by itself.'}</p>`;
 }
 
 /* ---------- section, where the child sleeps, where the child comes by day: three separate things ---------- */
 const DAY_CENTRE = { Luigi: 'Luigi Drop-in', Minsundu: 'Minsundu Centre', Nkwazi: 'Nkwazi Centre' };
 /* T = Street: a resident of Minsundu who left the centre without permission and is on the street (alpha 5.27) */
 /* K (beta 1.60, the computer class): "SC", the student is still at school */
-const ATT_L = { P: 'Present', H: 'Home', B: 'Boarding school', T: 'Street', A: 'Absent', S: 'Sick', E: 'Permission', K: 'Still at school' };
+const ATT_L = { P: 'Present', H: 'Home', B: 'Boarding school', T: 'Street', A: 'Absent', S: 'Sick', E: 'Permission', K: 'Still at school', W: 'On attachment' };
 /* the words on the buttons of a phone row, where five marks share one line */
 const ATT_SHORT = { B: 'Boarding', K: 'SC' };
 const DAY_LABEL = { 'Nkwazi community school': 'Community school', 'Literacy class (Minsundu)': 'Literacy class', 'GRZ primary': 'GRZ school, primary', 'GRZ secondary': 'GRZ school, secondary' };
@@ -6977,7 +6996,8 @@ function attQuickBase(q) { const q2 = new URLSearchParams(q.toString()); q2.dele
 function attQuick(q, centre, grp, d) {
   const all = attPool(centre).filter(c => isCurrent(c) && attIn(c, centre, grp));
   let chips;
-  if (ownReg(centre) && ownReg(centre).classes) chips = [['', 'All classes']].concat(ccClasses(all).map(x => [x, x])).map(([v, l]) => `<a href="#" data-q="cl=${esc(v)}" class="${(q.get('cl') || '') === v ? 'on' : ''}">${esc(l)}</a>`).join('');
+  if (centre === 'Skills') chips = [['', 'All courses']].concat(SK_COURSES.map(x => [x, x])).map(([v, l]) => `<a href="#" data-q="cl=${esc(v)}" class="${(q.get('cl') || '') === v ? 'on' : ''}">${esc(l)}</a>`).join('');
+  else if (ownReg(centre) && ownReg(centre).classes) chips = [['', 'All classes']].concat(ccClasses(all).map(x => [x, x])).map(([v, l]) => `<a href="#" data-q="cl=${esc(v)}" class="${(q.get('cl') || '') === v ? 'on' : ''}">${esc(l)}</a>`).join('');
   else if (centre !== 'Minsundu') { const pool = centre === 'Nkwazi' && q.get('sg') ? all.filter(c => nkzSg(c) === q.get('sg')) : all, grades = uniq(pool.map(c => c.grade).filter(Boolean).map(String)).sort((x, y) => gradeSort(x) - gradeSort(y)); chips = [['', 'All classes']].concat(grades.map(g => [g, /^\d+$/.test(g) ? 'Grade ' + g : g])).map(([v, l]) => `<a href="#" data-q="gr=${esc(v)}" class="${(q.get('gr') || '') === v ? 'on' : ''}">${esc(l)}</a>`).join(''); }
   else chips = attGroups(centre).map(([v, l]) => `<a href="#" data-q="g=${v}" class="${grp === v ? 'on' : ''}">${l}</a>`).join('');
   return `<div class="qtop qtop--att"><input class="in qsearch" id="attsearch" type="search" autocomplete="off" placeholder="Type a name, tap it" aria-label="Find a name" value="${esc(UI.attq || '')}">
@@ -7065,17 +7085,42 @@ function attQuickAct(act, b) {
 }
 
 /* ---------- month register: a click on a box changes the mark ---------- */
-function monthCellAct(b) {
+function monthCellAct(b, v) {
   if (GUEST) return;
   const d = b.dataset.d, id = b.dataset.id, c = attChild(b.dataset.c), centre = route().q.get('c') || defCentre(); if (!c) return;
   const order = attOpts(c, centre).map(x => x[0]).concat(['']);
   S.attendance[d] = S.attendance[d] || {};
-  const cur = S.attendance[d][id] || '', nx = order[(order.indexOf(cur) + 1) % order.length];
+  const cur = S.attendance[d][id] || '', nx = v == null ? order[(order.indexOf(cur) + 1) % order.length] : v;
+  if (nx === cur) return;
   touchAtt(d, id); if (nx) S.attendance[d][id] = nx; else delete S.attendance[d][id];
   save();
   const box = document.querySelector('#attTable .tw'), x = box ? box.scrollLeft : 0, t = $('#attTable');
   if (t) { t.innerHTML = attMonthTable(route().q); const nb = document.querySelector('#attTable .tw'); if (nb) nb.scrollLeft = x; }
 }
+/* beta 1.67 (the owner, 17/12: "in the monthly view put the letter, as on paper: p is permission, s is sick, x is absent"):
+   on a computer a box of the month takes a letter typed; the next day of the same row opens. Arrows move, Delete empties.
+   The letters follow what the box shows: X absent, S sick, P permission, V (the tick) present, H home, B boarding school, T street, C still at school */
+const ATT_KEYS = { v: 'P', x: 'A', s: 'S', p: 'E', h: 'H', b: 'B', t: 'T', c: 'K', w: 'W' };
+const ATT_KEY_SHOW = { P: 'V (✓)', A: 'X', S: 'S', E: 'P', H: 'H', B: 'B', T: 'T', K: 'C', W: 'W' };
+function monthCellFocus(d, id) { const el = Array.from(document.querySelectorAll('#attTable td.mc')).find(x => x.dataset.d === d && x.dataset.id === id); if (el) { el.focus({ preventScroll: false }); return true; } return false; }
+function monthCellNext(td, dx, dy) {
+  const tr = td.parentElement, cells = Array.from(tr.querySelectorAll('td.mc')), i = cells.indexOf(td);
+  if (dy) { const rows = Array.from(tr.parentElement.children), r = rows[rows.indexOf(tr) + dy]; if (!r) return null; return Array.from(r.querySelectorAll('td.mc')).find(x => x.dataset.d === td.dataset.d) || null; }
+  return cells[i + dx] || null;
+}
+document.addEventListener('keydown', e => {
+  const td = e.target && e.target.closest ? e.target.closest('#attTable td.mc') : null; if (!td || GUEST || !USER || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, mv = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[k];
+  if (mv) { const n = monthCellNext(td, mv[0], mv[1]); if (n) { e.preventDefault(); n.focus(); } return; }
+  let v = null; if (k === 'Delete' || k === 'Backspace') v = ''; else if (k.length === 1 && ATT_KEYS[k.toLowerCase()]) v = ATT_KEYS[k.toLowerCase()]; else if (k === 'Enter' || k === ' ') { e.preventDefault(); td.click(); monthCellFocus(td.dataset.d, td.dataset.id); return; } else return;
+  e.preventDefault();
+  const centre = route().q.get('c') || defCentre(), c = attChild(td.dataset.c); if (!c) return;
+  if (!regTake(centre)) return toast('Only the people of its centre take this register', 'no');
+  if (v && !attOpts(c, centre).some(x => x[0] === v)) return toast(ATT_L[v] + ' is not a mark of this register. Letters: ' + attOpts(c, centre).map(x => ATT_KEY_SHOW[x[0]] + ' ' + x[1].toLowerCase()).join(', '), 'no');
+  if (!ownReg(centre) && typeof repLockKids === 'function') { const mk = repLockKids(td.dataset.d, [c]); if (mk) return repStop(mk); }
+  const nx = monthCellNext(td, 1, 0), go2 = nx ? [nx.dataset.d, nx.dataset.id] : [td.dataset.d, td.dataset.id];
+  monthCellAct(td, v); monthCellFocus(go2[0], go2[1]);
+});
 
 /* ---------- report with names: one row per child, one column per indicator ---------- */
 function reportNamesXlsx() {
@@ -7223,7 +7268,7 @@ const ACT_TEAM_OLD = { Basketball: { 'Luigi': 'Street children', 'UCC (U12 and U
 function actTeamOf(c, a) { const t = (c.actTeam && c.actTeam[a]) || '', O = ACT_TEAM_OLD[a] || {}; return Object.prototype.hasOwnProperty.call(O, t) ? O[t] || actTeamGuess(c, a) : actTeamRen(a, t); }
 function actTeamGuess(c, a) {
   const T = actTeams(a); if (!T) return ''; const sec = c.section, age = Number(curAge(c)) || 0, has = x => T.includes(x) ? x : '';
-  const vet = (actGroups()['VET training'] || []); if (has('Skills') && actOf(c).some(x => vet.includes(x))) return 'Skills';
+  const vet = (actGroups()['VET training'] || []); if (has('Skills') && (actOf(c).some(x => vet.includes(x)) || (typeof regHas === 'function' && typeof S !== 'undefined' && S && regHas('Skills', c)))) return 'Skills'; /* beta 1.67: a student on the skills training register is in the Skills group */
   if (a === 'Football' && c.sex === 'F') return 'Girls';
   if (sec === 'Luigi') return has('Street children'); if (sec === 'Nkwazi' && has('Nkwazi Centre')) return 'Nkwazi Centre'; if (sec === 'UCC' && has('UCC')) return 'UCC';
   /* basketball (the owner, 1/12): UCC is the Minsundu group, the Under groups are the Nkwazi Centre phase, Youth the Minsundu youths (residents and non-residents), Under 20 the girls, Skills the students of the skills training (they may join Youth) */
@@ -7296,20 +7341,32 @@ function actGrid(a, m, tm) {
   if (!kids.length) return `<p class="empty">Nobody in this group.</p>`;
   const wd = d => new Date(d + 'T00:00:00').getDay(), T = today(), sh = v => v === 'P' && !actIsSport(a) ? 'P' : (ATT_SHOW[v] || '');
   const head = `<tr><th class="lname">Name</th>${days.map(d => `<th class="${[0, 6].includes(wd(d)) ? 'we' : ''}${d === T ? ' td' : ''}">${'SMTWTFS'[wd(d)]}<br>${Number(d.slice(8))}</th>`).join('')}<th>Days</th></tr>`;
-  const body = kids.map(c => { const v = days.map(d => (S.attendance[d] || {})[c.id + suf] || ''); return `<tr data-id="${esc(c.id)}"><th class="lname" scope="row"><span class="lnm">${avatar(c, 28)}<span><a href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>${actTeamOf(c, a) ? ` <small class="sub">${esc(actTeamOf(c, a))}</small>` : ''}</span></span></th>${days.map((d, i) => `<td class="lc${v[i] === 'P' ? ' C' : v[i] ? ' m' + v[i] : ''}${[0, 6].includes(wd(d)) ? ' we' : ''}${d === T ? ' td' : ''}${d > T ? ' fut' : ''}" data-sact="cell" data-d="${d}" data-a="${esc(a)}" data-v="${v[i]}"><b class="gm">${sh(v[i])}</b></td>`).join('')}<td class="n" data-t="T">${v.filter(x => x === 'P').length}</td></tr>`; }).join('');
+  const body = kids.map(c => { const v = days.map(d => (S.attendance[d] || {})[c.id + suf] || ''); return `<tr data-id="${esc(c.id)}"><th class="lname" scope="row"><span class="lnm">${avatar(c, 28)}<span><a href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>${actTeamOf(c, a) ? ` <small class="sub">${esc(actTeamOf(c, a))}</small>` : ''}</span></span></th>${days.map((d, i) => `<td class="lc${v[i] === 'P' ? ' C' : v[i] ? ' m' + v[i] : ''}${[0, 6].includes(wd(d)) ? ' we' : ''}${d === T ? ' td' : ''}${d > T ? ' fut' : ''}" data-sact="cell" data-d="${d}" data-a="${esc(a)}" data-v="${v[i]}"${d > T ? '' : ' tabindex="0"'}><b class="gm">${sh(v[i])}</b></td>`).join('')}<td class="n" data-t="T">${v.filter(x => x === 'P').length}</td></tr>`; }).join('');
   const foot = `<tr><th class="lname">Present</th>${days.map(d => `<td class="n" data-fd="${d}">${kids.filter(c => (S.attendance[d] || {})[c.id + suf] === 'P').length || ''}</td>`).join('')}<td></td></tr>`;
   return `<div class="tw lwrap"><table class="lgrid actgrid"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest ? e.target.closest('td[data-sact="cell"]') : null; if (!b || GUEST) return;
+function actCellSet(b, want) {
   const d = b.dataset.d; if (d > today()) return toast('This day has not come yet', 'no');
   const tr = b.closest('tr'), c = child(tr.dataset.id), a = b.dataset.a, k = tr.dataset.id + '@act:' + a; if (!c) return;
   if (!actOpen(a)) return toast(actOnly(a), 'no');
+  const M = actMarksOf(a); if (want && !M.includes(want)) return toast(ATT_L[want] + ' is not a mark of this register. Letters: ' + M.filter(Boolean).map(x => ATT_KEY_SHOW[x] + ' ' + ATT_L[x].toLowerCase()).join(', '), 'no');
+  const nv = want == null ? M[M.indexOf(b.dataset.v) + 1] || '' : want; if (nv === (b.dataset.v || '')) return;
   S.attendance[d] = S.attendance[d] || {}; touchAtt(d, k);
-  const M = actMarksOf(a), nv = M[M.indexOf(b.dataset.v) + 1] || ''; if (nv) S.attendance[d][k] = nv; else delete S.attendance[d][k]; save();
+  if (nv) S.attendance[d][k] = nv; else delete S.attendance[d][k]; save();
   b.dataset.v = nv; b.classList.toggle('C', nv === 'P'); for (const x of ['A', 'E', 'S']) b.classList.toggle('m' + x, nv === x); const gm = b.querySelector('.gm'); if (gm) gm.textContent = nv === 'P' && !actIsSport(a) ? 'P' : (ATT_SHOW[nv] || '');
   const tt = tr.querySelector('[data-t=T]'); if (tt) tt.textContent = tr.querySelectorAll('td[data-sact][data-v="P"]').length;
   const tb = b.closest('table'), f = tb.querySelector(`[data-fd="${d}"]`); if (f) f.textContent = tb.querySelectorAll(`td[data-sact][data-d="${d}"][data-v="P"]`).length || '';
+}
+document.addEventListener('click', e => { const b = e.target.closest ? e.target.closest('td[data-sact="cell"]') : null; if (!b || GUEST) return; actCellSet(b); });
+/* beta 1.67: the letters of the month register also in the month of a sport (the owner, 17/12) */
+document.addEventListener('keydown', e => {
+  const b = e.target && e.target.closest ? e.target.closest('td[data-sact="cell"]') : null; if (!b || GUEST || !USER || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, mv = { ArrowRight: 1, ArrowLeft: -1 }[k];
+  const next = dx => { const L = Array.from(b.closest('tr').querySelectorAll('td[data-sact="cell"][tabindex]')); return L[L.indexOf(b) + dx] || null; };
+  if (mv) { const n = next(mv); if (n) { e.preventDefault(); n.focus(); } return; }
+  if (k === 'ArrowDown' || k === 'ArrowUp') { const tr = b.closest('tr'), r = k === 'ArrowDown' ? tr.nextElementSibling : tr.previousElementSibling, n = r && r.querySelector(`td[data-sact="cell"][data-d="${b.dataset.d}"][tabindex]`); if (n) { e.preventDefault(); n.focus(); } return; }
+  let v = null; if (k === 'Delete' || k === 'Backspace') v = ''; else if (k.length === 1 && ATT_KEYS[k.toLowerCase()]) v = ATT_KEYS[k.toLowerCase()]; else if (k === 'Enter' || k === ' ') { e.preventDefault(); actCellSet(b); return; } else return;
+  e.preventDefault(); const n = next(1); actCellSet(b, v); if (n && b.dataset.v === v) n.focus();
 });
 /* who is on a sport or a training. For a sport each change is also a line of the file ("Sport player": joined, left), so the shared database keeps when and why */
 function actEnrolSet(c, a, on, why) { const had = actOf(c).includes(a), L = actOf(c).filter(x => x !== a); if (on) L.push(a); c.activities = L; if (on && actTeams(a) && !actTeamOf(c, a)) actTeamSet(c, a, actTeamGuess(c, a)); c.updatedAt = today();
@@ -9289,7 +9346,7 @@ function ccGuess(c) {
   const f = ccFrom(c);
   if (f === 'External') return CC_EXT;
   if (f === 'Community school') return c.grade ? 'Nkwazi ' + ccGrade(c.grade) : 'Nkwazi community school';
-  if (f === 'Skills training') return String(c.skill || '').trim() || 'Skills training';
+  if (f === 'Skills training') return (typeof skCourse === 'function' && skCourse(c)) || String(c.skill || '').trim() || 'Skills training'; /* beta 1.67: the course of the skills training */
   return f === 'Nkwazi Centre' ? 'Nkwazi' : f;
 }
 function ccClass(c) { return regState().cls[CC].get(String(c.id)) || ccGuess(c); }
@@ -9530,6 +9587,376 @@ document.addEventListener('change', e => {
   if (ccSetClass(c.id, el.value)) toast(fullName(c) + ' · ' + el.value, 'ok'); else { toast('Only who keeps this register changes it', 'no'); render(); }
 });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'ccsearch') { UI.ccq = e.target.value; const q = route().q, t = document.getElementById('cclist'), n = document.getElementById('ccn'); if (t) t.innerHTML = ccStudentRows(q); if (n) { const L = ccStudents(q).length, all = regKids(CC).length; n.textContent = L === all ? 'All the students' : L + ' of ' + all + ' students'; } } });
+/* ====================================================================
+   Skills training (beta 1.67; the owner, 17/12: "for the skills training part of the app take everything useful from the reports of the head of skills training",
+   "remember the links with Minsundu Youth and the computer class", "the numbers do not matter, the model does").
+   From the handwritten reports of 2026: three courses; groups of students that start together (intakes) of three kinds (Regular with the Trade Test of TEVETA,
+   TEVET Fund of three months, CDF of three months sponsored by the council); holidays of an intake; examinations; industrial attachment; certificates;
+   registration of each student at TEVETA (LDMS) in January; recruitment for the next intake; a monthly report with progress and challenges.
+   The register is the one of regs.js (OWN_REGS.Skills), kept by the head of skills training alone, with students of every centre (the golden rule of 17/12:
+   everybody reads what is produced on a person, in the file; only who works in the skills training takes its register).
+   Records, the last line of each key counts:
+   "Skills intake" (iid, name, kind, a, b, exam, atta, attb, hol: [[a, b]], off)
+   "Skills student" (reg, childId, iid, course, pay, ldms, exam, res, cert): one line for a student in an intake
+   "Skills applicant" (aid, name, surname, sex, course, from, childId, phone, off, enrolled)
+   "Skills report text" (month, parts)
+   A student with no file is the "Register student" of regs.js, as in the computer class.
+   ==================================================================== */
+const SK = 'Skills';
+const SK_COURSES = ['Automotive Engineering', 'General Agriculture', 'Carpentry & Joinery'];
+const SK_KINDS = ['Regular (Trade Test)', 'TEVET Fund', 'CDF'];
+const SK_PAY = ['Cicetekelo', 'TEVET Fund', 'CDF', 'SOS', 'Family or self', 'Other'];
+const SK_FROM = ['School Section', 'Minsundu Youth', 'SOS', 'Radio or social media', 'Came by themselves', 'Other'];
+const SK_PARTS = [['progress', 'Progress'], ['teveta', 'TEVETA and partners'], ['challenges', 'Challenges']];
+function skCan() { return !!USER && !GUEST && centreOpen(SK); }
+function skSees() { return !!USER && !GUEST && (skCan() || seesOverview()); }
+/* the course written in a file before 1.67 ("Skill or trade") read as one of the three courses */
+function skCourseGuess(t) { t = String(t || '').toLowerCase(); if (/auto|mechan|motor/.test(t)) return SK_COURSES[0]; if (/agri|farm|garden/.test(t)) return SK_COURSES[1]; if (/carpent|join|wood/.test(t)) return SK_COURSES[2]; return ''; }
+
+/* ---------- the records, counted once for each state of the events ---------- */
+let _skMemo = null;
+function skState() {
+  const ev = S.events || [];
+  if (_skMemo && _skMemo.ev === ev && _skMemo.n === ev.length) return _skMemo;
+  const I = {}, St = {}, Ap = {}, Tx = {};
+  const later = (o, k, e) => { if (!o[k] || (e.ts || 0) >= (o[k].ts || 0)) o[k] = e; };
+  for (const e of ev) {
+    if (e.type === 'Skills intake' && e.iid) later(I, e.iid, e);
+    else if (e.type === 'Skills student' && e.childId) later(St, e.childId + '|' + (e.iid || ''), e);
+    else if (e.type === 'Skills applicant' && e.aid) later(Ap, e.aid, e);
+    else if (e.type === 'Skills report text' && e.month) later(Tx, e.month, e);
+  }
+  const intakes = Object.values(I).filter(e => !e.off).sort((a, b) => (b.a || '').localeCompare(a.a || '') || (a.name || '').localeCompare(b.name || ''));
+  const byKid = new Map(); /* childId -> the student lines, the newest intake first */
+  for (const e of Object.values(St)) { if (!e.iid || !I[e.iid] || I[e.iid].off) continue; const L = byKid.get(String(e.childId)) || []; L.push(e); byKid.set(String(e.childId), L); }
+  for (const L of byKid.values()) L.sort((x, y) => ((I[y.iid] || {}).a || '').localeCompare((I[x.iid] || {}).a || ''));
+  _skMemo = { ev, n: ev.length, I, intakes, byKid, apps: Object.values(Ap).filter(e => !e.off), Tx }; return _skMemo;
+}
+function skIntakes() { return skState().intakes; }
+function skIntake(iid) { const e = skState().I[iid]; return e && !e.off ? e : null; }
+function skIntakeOn(i, d) { d = d || today(); return !!i && (!i.a || i.a <= d) && (!i.b || d <= i.b); }
+function skIntakeLabel(i) { return i ? i.name + ' · ' + i.kind : 'No intake'; }
+function skLines(c) { return skState().byKid.get(String(c.id)) || []; }
+function skLine(c, iid) { const L = skLines(c); return iid ? L.find(e => e.iid === iid) || null : L[0] || null; }
+function skCourse(c) { const l = skLine(c); return (l && l.course) || regState().cls[SK].get(String(c.id)) || skCourseGuess(c.skill) || ''; }
+function skKids() { return regKids(SK); }
+function skInIntake(i) { return attPool(SK).filter(c => skLine(c, i.iid)); }
+/* where a student comes from: the link with Minsundu Youth and the other centres */
+function skFrom(c) {
+  if (c.ext) return 'No file' + (c.from ? ', ' + c.from : '');
+  if (c.section === 'Youth') return 'Minsundu Youth';
+  if (c.section === 'UCC') return 'Minsundu UCC';
+  return ((SECTIONS[c.section] || {}).label || c.section || 'Other');
+}
+function skPut(c, iid, patch) {
+  const old = skLine(c, iid) || {}, l = Object.assign({ course: old.course || skCourse(c), pay: old.pay || '', ldms: old.ldms || 0, exam: old.exam || '', res: old.res || '', cert: old.cert || '' }, patch || {});
+  S.events.push({ id: uid('e'), type: 'Skills student', reg: SK, childId: String(c.id), iid, course: l.course, pay: l.pay, ldms: l.ldms ? 1 : 0, exam: l.exam, res: l.res, cert: l.cert, date: today(), ts: Date.now(), by: USER.id });
+}
+
+/* ---------- pages ---------- */
+function skTabs(cur) {
+  const T = [['reg', 'Register', '#/attendance?c=' + SK], ['students', 'Students', '#/skills/students'], ['intakes', 'Intakes', '#/skills/intakes'], ['results', 'Results', '#/skills/results'], ['applicants', 'Applicants', '#/skills/applicants'], ['report', 'Report', '#/skills/report']];
+  return `<nav class="seg cctabs sktabs" aria-label="Skills training">${T.map(([k, l, h]) => `<a href="${h}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
+}
+function skClosed() { return `<div class="top"><div><h1>Skills training</h1></div></div><div class="card" style="max-width:640px"><p style="margin:0">The head of skills training and the Education office open these pages. The skills training of a person is in the file, under Skills training.</p></div>`; }
+function vSkills(r) {
+  if (!skSees()) return skClosed();
+  if (r.id === 'intakes') return r.sub === 'new' ? vSkIntakeForm(r) : vSkIntakes(r);
+  if (r.id === 'results') return vSkResults(r);
+  if (r.id === 'applicants') return r.sub === 'new' ? vSkApplicantForm(r) : vSkApplicants(r);
+  if (r.id === 'report') return vSkReport(r);
+  if (r.id === 'ext') return vSkExt(r);
+  return vSkStudents(r);
+}
+const SK_RO = '<p class="sub" style="margin:0">The head of skills training changes these records. The Education office reads them.</p>';
+
+/* ---------- students: course, intake and who pays beside each name ---------- */
+function skStudents(q) {
+  const term = (UI.skq || '').trim().toLowerCase(), co = q.get('co') || '', it = q.get('it') || '', sx = q.get('sx') || '', fr = q.get('fr') || '';
+  return skKids().filter(c => (!co || skCourse(c) === co) && (!it || (it === '-' ? !skLine(c) : !!skLine(c, it))) && (!sx || c.sex === sx) && (!fr || skFrom(c).split(',')[0] === fr) && (!term || wordsIn([c.id, c.name, c.surname, c.nickname].join(' '), term))).sort((a, b) => fullName(a).localeCompare(fullName(b)));
+}
+function skStudentRows(q) {
+  const L = skStudents(q), can = skCan(), I = skIntakes();
+  if (!L.length) return `<p class="empty">${skKids().length ? 'No student matches. Change the filters or the name.' : 'No student yet.'}</p>`;
+  return L.map(c => { const l = skLine(c), nm = c.ext ? `<b>${esc(fullName(c))}</b>` : `<a href="#/child/${esc(c.id)}"><b>${esc(fullName(c))}</b></a>`;
+    const line = [skFrom(c), c.sex === 'M' ? 'Male' : c.sex === 'F' ? 'Female' : '', !c.ext && curAge(c) !== '' ? curAge(c) + ' years' : ''].filter(Boolean).join(' · ');
+    if (!can) return `<div class="ccrow skrow"><div class="w">${nm}<span>${esc(line)}</span></div><span class="sub">${esc([skCourse(c) || 'No course', l ? skIntakeLabel(skIntake(l.iid)) : 'No intake', l && l.pay ? 'paid by ' + l.pay : ''].filter(Boolean).join(' · '))}</span></div>`;
+    return `<div class="ccrow skrow"><div class="w">${nm}<span>${esc(line)}</span></div>
+    <label class="ccsel"><span class="cyp-sr">Course of ${esc(fullName(c))}</span><select class="in" data-skset="course" data-id="${esc(c.id)}">${opt(SK_COURSES, skCourse(c), 'Course')}</select></label>
+    <label class="ccsel"><span class="cyp-sr">Intake of ${esc(fullName(c))}</span><select class="in" data-skset="iid" data-id="${esc(c.id)}">${opt(I.map(i => ({ v: i.iid, l: i.name })), l ? l.iid : '', 'Intake')}</select></label>
+    <label class="ccsel"><span class="cyp-sr">Who pays for ${esc(fullName(c))}</span><select class="in" data-skset="pay" data-id="${esc(c.id)}"${l ? '' : ' disabled'}>${opt(SK_PAY, l ? l.pay : '', 'Who pays')}</select></label>
+    <button type="button" class="btn sm" data-skact="off" data-id="${esc(c.id)}">Take off</button></div>`; }).join('');
+}
+function vSkStudents(r) {
+  const q = r.q, all = skKids(), L = skStudents(q), can = skCan(), I = skIntakes();
+  const tiles = SK_COURSES.map(co => { const k = all.filter(c => skCourse(c) === co), sx = sexSplit(k); return `<div class="tile"><b>${k.length}</b><span>${esc(co)}</span><span class="sub">M ${sx.m} · F ${sx.f}</span></div>`; }).join('');
+  const froms = uniq(all.map(c => skFrom(c).split(',')[0])).sort();
+  const filters = `<label class="f">Course<select class="in" data-filter="co">${opt(SK_COURSES, q.get('co'), 'All courses')}</select></label>
+    <label class="f">Intake<select class="in" data-filter="it">${opt(I.map(i => ({ v: i.iid, l: i.name })).concat([{ v: '-', l: 'No intake' }]), q.get('it'), 'All intakes')}</select></label>
+    <label class="f">Comes from<select class="in" data-filter="fr">${opt(froms, q.get('fr'), 'Everywhere')}</select></label>
+    <label class="f">Sex<select class="in" data-filter="sx">${opt([{ v: 'M', l: 'Male' }, { v: 'F', l: 'Female' }], q.get('sx'), 'All')}</select></label>`;
+  return `<div class="top"><div><h1>Students · Skills training</h1><p class="lead">${all.length} students on the register.</p></div></div>
+  ${skTabs('students')}
+  <div class="grid g3 sk3">${tiles}</div>
+  ${can ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="#/attendance?c=${SK}&names=1">Add students from People</a><a class="btn" href="#/skills/ext">Add a student with no file</a>${I.length ? '' : '<a class="btn" href="#/skills/intakes/new">Write the first intake</a>'}</div>` : SK_RO}
+  <div class="card filters fold${UI.fopen ? ' open' : ''} ccfil"><label class="f">Find a name<input class="in" id="sksearch" type="search" autocomplete="off" placeholder="Name or ID" value="${esc(UI.skq || '')}"></label>${filtBtn()}${filters}</div>
+  <section class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h2 id="skn">${L.length === all.length ? 'All the students' : L.length + ' of ' + all.length + ' students'}</h2><button class="btn sm" data-skact="xlstudents">Export in Excel</button></div>
+    ${can ? '<p class="sub" style="margin:4px 0 8px">Choose the course, the intake and who pays beside each name. A student of the skills training is also on the computer class.</p>' : ''}
+    <div id="sklist">${skStudentRows(q)}</div></section>`;
+}
+function skSet(id, what, v) {
+  const c = attChild(id); if (!c || !skCan()) return false;
+  const l = skLine(c);
+  if (what === 'iid') { const i = skIntake(v); if (!i) return false; if (l && l.iid === v) return true; skPut(c, v, { course: (l && l.course) || skCourse(c), pay: (l && l.pay) || '' }); }
+  else if (what === 'course') { if (!SK_COURSES.includes(v)) return false; if (l) skPut(c, l.iid, { course: v }); else S.events.push({ id: uid('e'), type: 'Register class', reg: SK, childId: String(c.id), cls: v, date: today(), ts: Date.now(), by: USER.id }); }
+  else if (what === 'pay') { if (!l || !SK_PAY.includes(v)) return false; skPut(c, l.iid, { pay: v }); }
+  else return false;
+  save(); return true;
+}
+/* a student with no file, as in the computer class */
+function vSkExt(r) {
+  if (!skCan()) return skClosed();
+  return `<div class="top"><div><h1>Add a student with no file</h1><p class="lead">For a student with no file in People. A student of a centre is added from People.</p></div><a class="btn pgb" href="#/skills/students">Back</a></div>
+  <form class="card" data-form="skext" style="max-width:640px"><div class="fs two">${field('First name', 'name', '', 'text', { req: true, attrs: ' autocomplete="off" maxlength="60"' })}${field('Surname', 'surname', '', 'text', { req: true, attrs: ' autocomplete="off" maxlength="60"' })}
+    ${field('Sex', 'sex', '', 'select', { req: true, options: opt([{ v: 'M', l: 'Male' }, { v: 'F', l: 'Female' }], '', 'Choose') })}${field('Course', 'course', '', 'select', { req: true, options: opt(SK_COURSES, '', 'Choose') })}
+    ${field('Intake', 'iid', '', 'select', { options: opt(skIntakes().map(i => ({ v: i.iid, l: i.name })), '', 'Not yet') })}${field('Comes from', 'from', '', 'text', { hint: 'The compound, the school or who sent the student.', attrs: ' maxlength="80"' })}</div>
+    <button class="btn pri" style="margin-top:14px">Add the student</button></form>`;
+}
+function skExtSave(o) {
+  if (!skCan()) return toast('Only the head of skills training changes this register', 'no');
+  const cut = (v, n) => String(v || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(o.name, 60), surname = cut(o.surname, 60), from = cut(o.from, 80);
+  if (!name || !surname) return toast('Write the first name and the surname', 'no');
+  if (!['M', 'F'].includes(o.sex)) return toast('Choose the sex', 'no');
+  if (!SK_COURSES.includes(o.course)) return toast('Choose the course', 'no');
+  const full = (name + ' ' + surname).toLowerCase(), same = skKids().find(c => fullName(c).toLowerCase() === full);
+  if (same) return toast(fullName(same) + ' is on this register', 'no');
+  const put = () => { const sid = uid('x'); S.events.push({ id: uid('e'), type: 'Register student', reg: SK, sid, name, surname, sex: o.sex, from, since: today(), on: true, date: today(), ts: Date.now(), by: USER.id });
+    const x = { id: sid, ext: SK }; if (skIntake(o.iid)) skPut(x, o.iid, { course: o.course }); else S.events.push({ id: uid('e'), type: 'Register class', reg: SK, childId: sid, cls: o.course, date: today(), ts: Date.now() + 1, by: USER.id });
+    save(); toast(name + ' ' + surname + ' added to the skills training', 'ok'); go('#/skills/students'); };
+  const known = S.children.filter(c => c.status !== 'Closed' && (fullName(c).toLowerCase() === full || (typeof soundKey === 'function' && soundKey(fullName(c)) === soundKey(name + ' ' + surname))));
+  if (known.length) return askBox({ title: 'A file with this name is in People', body: known.slice(0, 3).map(c => fullName(c) + ' · ' + ((SECTIONS[c.section] || {}).label || '') + ' · ID ' + c.id).join('\n') + '\nIf it is the same person, add the student from People.', ok: 'Add from People', okCls: 'pri', keep: 'Another person, add with no file' }).then(ok => { if (ok === undefined) return; if (ok === null) put(); else go('#/attendance?c=' + SK + '&names=1'); });
+  put();
+}
+FORMS.skext = skExtSave;
+
+/* ---------- intakes: a group of students that starts together, with its dates ---------- */
+function skDates(i) { return [i.a ? fmtDate(i.a) + (i.b ? ' to ' + fmtDate(i.b) : '') : '', i.exam ? 'examinations from ' + fmtDate(i.exam) : '', i.atta ? 'attachment ' + fmtDate(i.atta) + (i.attb ? ' to ' + fmtDate(i.attb) : '') : '', (i.hol || []).length ? 'holidays ' + i.hol.map(h => fmtDate(h[0]) + ' to ' + fmtDate(h[1])).join(', ') : ''].filter(Boolean).join(' · '); }
+function vSkIntakes(r) {
+  const I = skIntakes(), can = skCan();
+  const row = i => { const k = skInIntake(i), sx = sexSplit(k); return `<div class="ccrow"><div class="w"><b>${esc(i.name)}</b><span>${esc(i.kind)}${skIntakeOn(i) ? ' · running' : i.b && i.b < today() ? ' · ended' : ' · not started'} · ${k.length} ${k.length === 1 ? 'student' : 'students'} (M ${sx.m} · F ${sx.f})</span><span>${esc(skDates(i))}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/skills/results?i=${esc(i.iid)}">Results</a>${can ? `<a class="btn sm" href="#/skills/intakes/new?edit=${esc(i.iid)}">Edit</a>` : ''}</div></div>`; };
+  return `<div class="top"><div><h1>Intakes · Skills training</h1><p class="lead">A group of students who start together: Regular with the Trade Test, TEVET Fund or CDF.</p></div></div>
+  ${skTabs('intakes')}
+  ${can ? '<div><a class="btn pri" href="#/skills/intakes/new">Write a new intake</a></div>' : SK_RO}
+  <section class="card"><h2>Intakes · ${I.length}</h2><div id="skintakes">${I.length ? I.map(row).join('') : '<p class="empty">No intake written yet.</p>'}</div></section>`;
+}
+function vSkIntakeForm(r) {
+  if (!skCan()) return skClosed();
+  const ed = r.q.get('edit') ? skIntake(r.q.get('edit')) : null;
+  if (r.q.get('edit') && !ed) return `<div class="top"><div><h1>Intake</h1></div><a class="btn pgb" href="#/skills/intakes">Back</a></div><p class="empty">This intake is not on the list.</p>`;
+  const h = (ed && ed.hol) || [], fd = { attrs: ' max="2099-12-31"' };
+  return `<div class="top"><div><h1>${ed ? 'Edit the intake' : 'Write a new intake'}</h1></div><a class="btn pgb" href="#/skills/intakes">Back</a></div>
+  <form class="card" data-form="skintake" style="max-width:760px"><input type="hidden" name="iid" value="${esc(ed ? ed.iid : '')}">
+    <div class="fs two">${field('Name of the intake', 'name', ed ? ed.name : '', 'text', { req: true, attrs: ' maxlength="60" autocomplete="off"', hint: 'January intake 2027, TEVET Fund window 4…' })}${field('Kind', 'kind', '', 'select', { req: true, options: opt(SK_KINDS, ed ? ed.kind : '', 'Choose') })}
+    ${field('First day', 'a', ed ? ed.a : '', 'date', Object.assign({ req: true }, fd))}${field('Last day', 'b', ed ? ed.b : '', 'date', fd)}
+    ${field('Examinations start', 'exam', ed ? ed.exam : '', 'date', fd)}<span></span>
+    ${field('Industrial attachment from', 'atta', ed ? ed.atta : '', 'date', fd)}${field('Industrial attachment to', 'attb', ed ? ed.attb : '', 'date', fd)}
+    ${field('Holiday from', 'h1a', h[0] ? h[0][0] : '', 'date', fd)}${field('Holiday to', 'h1b', h[0] ? h[0][1] : '', 'date', fd)}
+    ${field('Second holiday from', 'h2a', h[1] ? h[1][0] : '', 'date', fd)}${field('Second holiday to', 'h2b', h[1] ? h[1][1] : '', 'date', fd)}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn pri">${ed ? 'Save the changes' : 'Save the intake'}</button>${ed ? `<button type="button" class="btn" data-skact="intakeoff" data-id="${esc(ed.iid)}">Delete this intake</button>` : ''}</div></form>`;
+}
+function skIntakeSave(o) {
+  if (!skCan()) return toast('Only the head of skills training changes the intakes', 'no');
+  const old = o.iid ? skIntake(o.iid) : null; if (o.iid && !old) return toast('This intake is not on the list', 'no');
+  const name = String(o.name || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60), D = x => /^\d{4}-\d{2}-\d{2}$/.test(o[x] || '') ? o[x] : '';
+  if (!name) return toast('Write the name of the intake', 'no');
+  if (!SK_KINDS.includes(o.kind)) return toast('Choose the kind of intake', 'no');
+  if (!D('a')) return toast('Write the first day', 'no');
+  if (D('b') && D('b') < D('a')) return toast('The last day comes before the first day', 'no');
+  if (D('attb') && D('atta') && D('attb') < D('atta')) return toast('The attachment ends before it starts', 'no');
+  if (skIntakes().some(i => i.iid !== (old && old.iid) && i.name.toLowerCase() === name.toLowerCase())) return toast('An intake with this name is on the list', 'no');
+  const hol = []; for (const n of ['h1', 'h2']) { const a = D(n + 'a'), b = D(n + 'b'); if (a || b) { if (!a || !b) return toast('Write the first and the last day of the holiday', 'no'); if (b < a) return toast('A holiday ends before it starts', 'no'); hol.push([a, b]); } }
+  S.events.push({ id: uid('e'), type: 'Skills intake', iid: old ? old.iid : uid('i'), name, kind: o.kind, a: D('a'), b: D('b'), exam: D('exam'), atta: D('atta'), attb: D('attb'), hol, date: today(), ts: Date.now(), by: old ? old.by : USER.id, changedBy: old ? USER.id : '' });
+  save(); toast(old ? 'Intake changed' : 'Intake saved · ' + name, 'ok'); go('#/skills/intakes');
+}
+FORMS.skintake = skIntakeSave;
+/* a day of holiday of the intake of a student: the register says it, so nobody is marked absent by mistake */
+function skHoliday(c, d) { const l = skLine(c), i = l && skIntake(l.iid); return !!i && (i.hol || []).some(h => inRange(d, h[0], h[1])); }
+function skRegNote(d) { const I = skIntakes().filter(i => (i.hol || []).some(h => inRange(d, h[0], h[1]))); const A = skIntakes().filter(i => i.atta && inRange(d, i.atta, i.attb || i.atta));
+  return (I.length ? `<p class="sub skhol">${esc(I.map(i => i.name).join(', '))} on holiday today. Leave their names empty.</p>` : '') + (A.length ? `<p class="sub skhol">${esc(A.map(i => i.name).join(', '))} in industrial attachment today: mark W, on attachment.</p>` : ''); }
+
+/* ---------- results: TEVETA registration, examination, result, certificate ---------- */
+function vSkResults(r) {
+  const I = skIntakes(), i = skIntake(r.q.get('i')) || I.find(x => skIntakeOn(x)) || I[0], can = skCan();
+  const head = `<div class="top"><div><h1>Results · Skills training</h1><p class="lead">Registration at TEVETA, examination, result and certificate of each student.</p></div></div>${skTabs('results')}`;
+  if (!i) return `${head}<div class="card"><p class="empty" style="margin:0">Write an intake first, then put the students in it.</p>${can ? '<a class="btn pri" href="#/skills/intakes/new" style="margin-top:10px">Write a new intake</a>' : ''}</div>`;
+  const kids = skInIntake(i).sort((a, b) => (skLine(a, i.iid).course || '').localeCompare(skLine(b, i.iid).course || '') || fullName(a).localeCompare(fullName(b))), S2 = skResSum(i, kids);
+  const pick = `<div class="card filters"><label class="f">Intake<select class="in" data-filter="i">${opt(I.map(x => ({ v: x.iid, l: x.name })), i.iid)}</select></label></div>`;
+  const rows = kids.map(c => { const l = skLine(c, i.iid), id = esc(c.id), dis = can ? '' : ' disabled';
+    return `<div class="ccrow skres"><div class="w"><b>${esc(fullName(c))}</b><span>${esc(l.course || 'No course')} · ${esc(skFrom(c))}</span></div>
+      <label class="skchk"><input type="checkbox" name="ldms_${id}"${l.ldms ? ' checked' : ''}${dis}> Registered at TEVETA</label>
+      <label class="ccsel"><span class="cyp-sr">Examination of ${esc(fullName(c))}</span><select class="in" name="exam_${id}"${dis}>${opt(['Entered', 'Not entered'], l.exam, 'Examination')}</select></label>
+      <label class="ccsel"><span class="cyp-sr">Result of ${esc(fullName(c))}</span><select class="in" name="res_${id}"${dis}>${opt(['Passed', 'Failed'], l.res, 'Result')}</select></label>
+      <label class="ccsel"><span class="sub">Certificate collected</span><input class="in" type="date" name="cert_${id}" value="${esc(l.cert || '')}" max="${today()}"${dis}></label></div>`; }).join('');
+  return `${head}${pick}
+  <div class="grid g4"><div class="tile"><b>${kids.length}</b><span>Students</span><span class="sub">${esc(i.kind)}</span></div><div class="tile"><b>${S2.ldms}</b><span>Registered at TEVETA</span></div><div class="tile"><b>${S2.entered}</b><span>Entered the examination</span></div><div class="tile"><b>${S2.rate == null ? '–' : S2.rate + '%'}</b><span>Passed</span><span class="sub">${S2.passed} of ${S2.withRes}</span></div></div>
+  ${S2.rows.length > 1 ? tHtml([['Course', 'Students', 'Male', 'Female', 'Registered at TEVETA', 'Entered', 'Passed', 'Pass rate', 'Certificates collected']].concat(S2.rows.map(x => [x.label, x.n, x.m, x.f, x.ldms, x.entered, x.passed, x.rate == null ? '' : x.rate + '%', x.cert])), '', 'skressum') : ''}
+  <form class="card" data-form="skres"><input type="hidden" name="iid" value="${esc(i.iid)}"><h2>${esc(i.name)} · ${kids.length} students</h2>
+    ${kids.length ? rows : '<p class="empty">No student in this intake. Choose the intake beside each name in Students.</p>'}
+    ${can && kids.length ? '<button class="btn pri" style="margin-top:14px">Save the results</button>' : ''}</form>`;
+}
+function skResSum(i, kids) {
+  const line = (label, L) => { const ls = L.map(c => skLine(c, i.iid)), sx = sexSplit(L), withRes = ls.filter(l => l.res).length, passed = ls.filter(l => l.res === 'Passed').length;
+    return { label, n: L.length, m: sx.m, f: sx.f, ldms: ls.filter(l => l.ldms).length, entered: ls.filter(l => l.exam === 'Entered').length, withRes, passed, rate: withRes ? Math.round(100 * passed / withRes) : null, cert: ls.filter(l => l.cert).length }; };
+  const rows = SK_COURSES.map(co => line(co, kids.filter(c => skLine(c, i.iid).course === co))).filter(x => x.n); const tot = line('Total', kids); rows.push(tot);
+  return Object.assign({ rows }, tot);
+}
+function skResSave(o) {
+  if (!skCan()) return toast('Only the head of skills training changes the results', 'no');
+  const i = skIntake(o.iid); if (!i) return toast('This intake is not on the list', 'no');
+  let n = 0, bad = '';
+  for (const c of skInIntake(i)) { const id = String(c.id), l = skLine(c, i.iid), v = { ldms: (o['ldms_' + id] || []).length ? 1 : 0, exam: ['Entered', 'Not entered'].includes(o['exam_' + id]) ? o['exam_' + id] : '', res: ['Passed', 'Failed'].includes(o['res_' + id]) ? o['res_' + id] : '', cert: /^\d{4}-\d{2}-\d{2}$/.test(o['cert_' + id] || '') ? o['cert_' + id] : '' };
+    if (v.cert > today()) { bad = 'The certificate of ' + fullName(c) + ' has a date in the future'; break; }
+    if (v.res && v.exam === 'Not entered') { bad = fullName(c) + ' has a result but did not enter the examination'; break; }
+    if (v.res && !v.exam) v.exam = 'Entered';
+    if (['ldms', 'exam', 'res', 'cert'].every(k => String(l[k] || 0) === String(v[k] || 0))) continue; skPut(c, i.iid, v); n++; }
+  if (bad) return toast(bad, 'no');
+  save(); toast(n ? 'Results saved · ' + n + (n === 1 ? ' student' : ' students') : 'Nothing changed', 'ok'); render();
+}
+FORMS.skres = skResSave;
+
+/* ---------- applicants for the next intake: from the School Section, from Minsundu Youth, from outside ---------- */
+function skLeavers() { const y = typeof lvYear === 'function' ? lvYear() : Number(today().slice(0, 4)); return S.children.filter(c => isCurrent(c) && typeof lvOf === 'function' && (lvOf(c, y) || {}).way === 'Skills training'); }
+function vSkApplicants(r) {
+  const A = skState().apps.slice().sort((a, b) => (a.course || '').localeCompare(b.course || '') || (a.surname || '').localeCompare(b.surname || '')), can = skCan(), Lv = skLeavers().filter(c => !A.some(a => String(a.childId) === String(c.id)) && !skKids().includes(c));
+  const by = SK_COURSES.map(co => [co, A.filter(a => a.course === co && !a.enrolled)]);
+  const row = a => `<div class="ccrow"><div class="w"><b>${esc(a.name + ' ' + a.surname)}</b><span>${esc([a.course, a.sex === 'M' ? 'Male' : a.sex === 'F' ? 'Female' : '', a.from, a.childId ? 'file in People' : ''].filter(Boolean).join(' · '))}</span></div>${can ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${a.enrolled ? '<span class="cyp-tag cyp-tag--ok">Enrolled</span>' : `<button type="button" class="btn sm pri" data-skact="enrol" data-id="${esc(a.aid)}">Enrol</button>`}<button type="button" class="btn sm" data-skact="appoff" data-id="${esc(a.aid)}">Take off</button></div>` : ''}</div>`;
+  return `<div class="top"><div><h1>Applicants · Skills training</h1><p class="lead">Who applied for the next intake, course by course.</p></div></div>
+  ${skTabs('applicants')}
+  <div class="grid g3 sk3">${by.map(([co, L]) => { const sx = sexSplit(L); return `<div class="tile"><b>${L.length}</b><span>${esc(co)}</span><span class="sub">M ${sx.m} · F ${sx.f}</span></div>`; }).join('')}</div>
+  ${can ? '<div><a class="btn pri" href="#/skills/applicants/new">Add an applicant</a></div>' : SK_RO}
+  ${Lv.length ? `<section class="card" id="skleavers"><h2>From the School Section · ${Lv.length}</h2><p class="sub" style="margin:2px 0 8px">Pupils of the last class who chose Skills in Finishing school.</p>${Lv.map(c => `<div class="ccrow"><div class="w"><a href="#/child/${esc(c.id)}"><b>${esc(fullName(c))}</b></a><span>${esc(skFrom(c))}</span></div>${can ? `<a class="btn sm" href="#/skills/applicants/new?c=${esc(c.id)}">Add as applicant</a>` : ''}</div>`).join('')}</section>` : ''}
+  <section class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>Applicants · ${A.length}</h2><button class="btn sm" data-skact="xlapps">Export in Excel</button></div>${A.length ? A.map(row).join('') : '<p class="empty">No applicant yet.</p>'}</section>`;
+}
+function vSkApplicantForm(r) {
+  if (!skCan()) return skClosed();
+  const c = r.q.get('c') ? child(r.q.get('c')) : null;
+  return `<div class="top"><div><h1>Add an applicant</h1>${c ? `<p class="lead">${esc(fullName(c))} · ${esc(skFrom(c))}</p>` : ''}</div><a class="btn pgb" href="#/skills/applicants">Back</a></div>
+  <form class="card" data-form="skapp" style="max-width:640px"><input type="hidden" name="childId" value="${esc(c ? c.id : '')}"><div class="fs two">
+    ${c ? '' : field('First name', 'name', '', 'text', { req: true, attrs: ' autocomplete="off" maxlength="60"' }) + field('Surname', 'surname', '', 'text', { req: true, attrs: ' autocomplete="off" maxlength="60"' }) + field('Sex', 'sex', '', 'select', { req: true, options: opt([{ v: 'M', l: 'Male' }, { v: 'F', l: 'Female' }], '', 'Choose') })}
+    ${field('Course', 'course', '', 'select', { req: true, options: opt(SK_COURSES, skCourseGuess(c && c.skill), 'Choose') })}
+    ${field('Comes from', 'from', '', 'select', { req: true, options: opt(SK_FROM, c ? (c.section === 'Youth' ? 'Minsundu Youth' : 'School Section') : '', 'Choose') })}</div>
+    <button class="btn pri" style="margin-top:14px">Add the applicant</button></form>`;
+}
+function skAppSave(o) {
+  if (!skCan()) return toast('Only the head of skills training changes the applicants', 'no');
+  const c = o.childId ? child(o.childId) : null, cut = v => String(v || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const name = c ? c.name : cut(o.name), surname = c ? (c.surname || '') : cut(o.surname), sex = c ? c.sex : o.sex;
+  if (!name || (!c && !surname)) return toast('Write the first name and the surname', 'no');
+  if (!c && !['M', 'F'].includes(sex)) return toast('Choose the sex', 'no');
+  if (!SK_COURSES.includes(o.course)) return toast('Choose the course', 'no');
+  if (!SK_FROM.includes(o.from)) return toast('Choose where the applicant comes from', 'no');
+  const full = (name + ' ' + surname).toLowerCase(); if (skState().apps.some(a => !a.enrolled && (c ? String(a.childId) === String(c.id) : (a.name + ' ' + a.surname).toLowerCase() === full))) return toast(name + ' ' + surname + ' is on the list of applicants', 'no');
+  const known = c ? null : S.children.find(x => x.status !== 'Closed' && fullName(x).toLowerCase() === full);
+  S.events.push({ id: uid('e'), type: 'Skills applicant', aid: uid('a'), name, surname, sex: sex || '', course: o.course, from: o.from, childId: c ? String(c.id) : known ? String(known.id) : '', date: today(), ts: Date.now(), by: USER.id });
+  save(); toast('Applicant added · ' + name + ' ' + surname, 'ok'); go('#/skills/applicants');
+}
+FORMS.skapp = skAppSave;
+/* enrol an applicant: on the register, with the course; the intake is asked when there is one running or to come */
+function skEnrol(a) {
+  const I = skIntakes().filter(i => !i.b || i.b >= today()), fin = iid => {
+    let c = a.childId ? child(a.childId) : null;
+    if (!c) { const sid = uid('x'); S.events.push({ id: uid('e'), type: 'Register student', reg: SK, sid, name: a.name, surname: a.surname, sex: a.sex, from: a.from, since: today(), on: true, date: today(), ts: Date.now(), by: USER.id }); c = { id: sid, ext: SK }; }
+    else regPut(SK, c.id, true);
+    if (iid) skPut(c, iid, { course: a.course }); else S.events.push({ id: uid('e'), type: 'Register class', reg: SK, childId: String(c.id), cls: a.course, date: today(), ts: Date.now() + 1, by: USER.id });
+    S.events.push(Object.assign({}, a, { id: uid('e'), enrolled: 1, ts: Date.now() + 2, changedBy: USER.id })); save(); toast(a.name + ' ' + a.surname + ' enrolled in ' + a.course, 'ok'); render(); };
+  if (!I.length) return fin('');
+  askBox({ title: 'Enrol ' + a.name + ' ' + a.surname + ' in ' + a.course, body: 'Intake: ' + I[I.length - 1].name + '. Choose another intake later in Students.', ok: 'Enrol in ' + I[I.length - 1].name, okCls: 'pri', keep: 'Enrol with no intake' }).then(ok => { if (ok === undefined) return; fin(ok === null ? '' : I[I.length - 1].iid); });
+}
+
+/* ---------- the report of the month ---------- */
+function skMonth(q) { const m = /^\d{4}-\d{2}$/.test(q.get('m') || '') ? q.get('m') : today().slice(0, 7); return { m, a: m + '-01', b: monthEnd(m), label: fmtMonth(m) }; }
+function skReportData(P) {
+  const suf = '@' + SK, days = Object.keys(S.attendance || {}).filter(d => inRange(d, P.a, P.b) && d <= today() && Object.keys(S.attendance[d] || {}).some(k => k.endsWith(suf) && S.attendance[d][k] != null)).sort(), M = OWN_REGS[SK].marks;
+  const ids = new Map(skKids().map(c => [String(c.id), c])), marks = {};
+  for (const d of days) { const day = S.attendance[d] || {}; for (const k of Object.keys(day)) { if (!k.endsWith(suf) || day[k] == null) continue; const id = k.slice(0, -suf.length), c = ids.get(id) || attChild(id); if (!c) continue; ids.set(id, c); const o = marks[id] = marks[id] || {}; o[day[k]] = (o[day[k]] || 0) + 1; } }
+  const kids = Array.from(ids.values());
+  const line = (label, L) => { const n = {}; for (const m of M) n[m] = L.reduce((s, c) => s + ((marks[String(c.id)] || {})[m] || 0), 0); const tot = M.reduce((s, m) => s + n[m], 0), sx = sexSplit(L); return { label, n: L.length, m: sx.m, f: sx.f, marks: n, tot, rate: tot ? Math.round(100 * n.P / tot) : null }; };
+  const courses = SK_COURSES.map(co => line(co, kids.filter(c => skCourse(c) === co))).concat(kids.some(c => !skCourse(c)) ? [line('No course', kids.filter(c => !skCourse(c)))] : []);
+  const total = line('Total', kids);
+  const dates = []; for (const i of skIntakes()) { const add = (d, t) => { if (d && inRange(d, P.a, P.b)) dates.push([d, i.name, t]); };
+    add(i.a, 'First day'); add(i.b, 'Last day'); add(i.exam, 'Examinations start'); add(i.atta, 'Industrial attachment starts'); add(i.attb, 'Industrial attachment ends'); (i.hol || []).forEach(h => { add(h[0], 'Holiday starts'); add(h[1], 'Holiday ends'); }); }
+  dates.sort((x, y) => x[0].localeCompare(y[0]));
+  const results = skIntakes().filter(i => i.exam && i.exam <= P.b).map(i => { const R = skResSum(i, skInIntake(i)); return [i.name, R.n, R.entered, R.passed, R.rate == null ? '' : R.rate + '%', R.cert]; }).filter(r => r[2]);
+  const apps = SK_COURSES.map(co => { const L = skState().apps.filter(a => a.course === co && (a.date || '') <= P.b), sx = sexSplit(L); return [co, L.length, sx.m, sx.f]; });
+  return { kids, courses, total, dates, results, apps, days: days.length };
+}
+function skAttRows(D) { const M = OWN_REGS[SK].marks; return [['Course', 'Students', 'Male', 'Female', ...M.map(m => ATT_L[m]), 'Present, % of the marks']].concat(D.courses.concat([D.total]).map(l => [l.label, l.n, l.m, l.f, ...M.map(m => l.marks[m]), l.rate == null ? '' : l.rate + '%'])); }
+function skWords(m) { const e = skState().Tx[m]; return e ? e.parts || {} : {}; }
+function vSkReport(r) {
+  const P = skMonth(r.q), D = skReportData(P), words = skWords(P.m), can = skCan(), months = []; for (let i = 0, d = new Date(today().slice(0, 7) + '-01T00:00:00'); i < 12; i++) { months.push(d.toISOString().slice(0, 7)); d.setMonth(d.getMonth() - 1); }
+  return `<div class="top"><div><h1>Report · Skills training</h1><p class="lead">${esc(P.label)}</p></div></div>
+  ${skTabs('report')}
+  <div class="card filters"><label class="f">Month<select class="in" data-filter="m">${opt(months.map(m => ({ v: m, l: fmtMonth(m) })), P.m)}</select></label></div>
+  <div class="grid g4"><div class="tile"><b>${D.total.n}</b><span>Students</span><span class="sub">M ${D.total.m} · F ${D.total.f}</span></div><div class="tile"><b>${D.days}</b><span>Days with the register</span></div><div class="tile"><b>${D.total.rate == null ? '–' : D.total.rate + '%'}</b><span>Present</span><span class="sub">of ${D.total.tot} marks</span></div><div class="tile"><b>${D.apps.reduce((s, x) => s + x[1], 0)}</b><span>Applicants</span></div></div>
+  <section class="card" id="skrep"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>1. Students and attendance by course</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-skact="word">Download in Word</button><button class="btn sm" data-skact="xlreport">Export in Excel</button></div></div>
+    ${D.total.n ? tHtml(skAttRows(D), '', 'skatt') : '<p class="empty">No student on the register.</p>'}
+    <h2 style="margin-top:18px">2. Dates of the month</h2>${D.dates.length ? tHtml([['Date', 'Intake', 'What']].concat(D.dates.map(x => [fmtDate(x[0]), x[1], x[2]])), '', 'skdates') : '<p class="empty">No date of an intake in this month.</p>'}
+    <h2 style="margin-top:18px">3. Examination results</h2>${D.results.length ? tHtml([['Intake', 'Students', 'Entered', 'Passed', 'Pass rate', 'Certificates collected']].concat(D.results), '', 'skres') : '<p class="empty">No result written.</p>'}
+    <h2 style="margin-top:18px">4. Applicants for the next intake</h2>${tHtml([['Course', 'Applicants', 'Male', 'Female']].concat(D.apps), '', 'skapps')}</section>
+  <form class="card" data-form="skwords"><input type="hidden" name="month" value="${esc(P.m)}"><h2>The words of the report</h2>
+    <div class="fs">${SK_PARTS.map(([k, l]) => field(l, k, words[k] || '', 'textarea', { rows: 4, wide: true })).join('')}</div>${can ? '<button class="btn pri" style="margin-top:14px">Save the words</button>' : ''}</form>`;
+}
+function skWordsSave(o) {
+  if (!skCan()) return toast('Only the head of skills training writes this report', 'no');
+  if (!/^\d{4}-\d{2}$/.test(o.month || '')) return;
+  const parts = {}; for (const [k] of SK_PARTS) parts[k] = String(o[k] || '').trim().slice(0, 6000);
+  const was = skWords(o.month); if (SK_PARTS.every(([k]) => !parts[k] && !was[k])) return toast('Write at least one part of the report', 'no');
+  if (SK_PARTS.every(([k]) => parts[k] === (was[k] || ''))) return toast('Nothing changed', 'ok');
+  S.events.push({ id: uid('e'), type: 'Skills report text', month: o.month, parts, date: today(), ts: Date.now(), by: USER.id }); save(); toast('Words saved', 'ok'); render();
+}
+FORMS.skwords = skWordsSave;
+function skWordFile() {
+  const P = skMonth(route().q), D = skReportData(P), w = skWords(P.m), blocks = docxReportHead('Skills training', P.label, 'Report');
+  const tab = rows => ({ table: { head: 1, rows: rows.map(r => r.map(v => v == null ? '' : String(v))) } });
+  blocks.push({ h: 2, t: '1. Students and attendance by course' }); blocks.push(D.total.n ? tab(skAttRows(D)) : { p: 'No student on the register.' });
+  blocks.push({ h: 2, t: '2. Dates of the month' }); blocks.push(D.dates.length ? tab([['Date', 'Intake', 'What']].concat(D.dates.map(x => [fmtDate(x[0]), x[1], x[2]]))) : { p: 'No date of an intake in this month.' });
+  blocks.push({ h: 2, t: '3. Examination results' }); blocks.push(D.results.length ? tab([['Intake', 'Students', 'Entered', 'Passed', 'Pass rate', 'Certificates collected']].concat(D.results)) : { p: 'No result written.' });
+  blocks.push({ h: 2, t: '4. Applicants for the next intake' }); blocks.push(tab([['Course', 'Applicants', 'Male', 'Female']].concat(D.apps)));
+  SK_PARTS.forEach(([k, l], i) => blocks.push({ box: { label: (i + 5) + '. ' + l, t: w[k] || '' } }));
+  docxDownload('skills-training-report-' + P.m, blocks);
+}
+
+/* ---------- in the file of a person: the skills training, read by everybody ---------- */
+function skFileBox(c) {
+  if (!c || c.ext) return '';
+  const L = skLines(c), on = regHas(SK, c), co = skCourse(c), ap = skState().apps.filter(a => String(a.childId) === String(c.id) && !a.enrolled);
+  if (!L.length && !on && !ap.length) return '';
+  const rows = L.map(l => { const i = skIntake(l.iid); return [i ? i.name : '', [on && l.course === co ? '' : l.course, i ? i.kind : '', l.pay ? 'paid by ' + l.pay : '', l.ldms ? 'registered at TEVETA' : '', l.exam === 'Entered' ? 'examination' + (l.res ? ': ' + l.res.toLowerCase() : '') : '', l.cert ? 'certificate collected ' + fmtDate(l.cert) : ''].filter(Boolean).join(' · ')]; });
+  return `<section class="card skfile" id="skfile"><h2>Skills training</h2>${on ? `<p style="margin:0 0 6px">On the register${co ? ' · ' + esc(co) : ''}.</p>` : '<p class="sub" style="margin:0 0 6px">No more on the register.</p>'}${rows.length ? `<dl class="dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}${ap.map(a => `<p class="sub" style="margin:6px 0 0">Applied for ${esc(a.course)} on ${esc(fmtDate(a.date))}.</p>`).join('')}</section>`;
+}
+
+/* ---------- taps and lists ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('[data-skact]') : null; if (!b || !USER || GUEST) return;
+  const act = b.dataset.skact;
+  if (act === 'word') return skWordFile();
+  if (act === 'xlreport') { const P = skMonth(route().q), D = skReportData(P); return downloadXlsx('skills-training-report-' + P.m, [{ name: 'By course', rows: skAttRows(D) }, { name: 'Dates', rows: [['Date', 'Intake', 'What']].concat(D.dates) }, { name: 'Results', rows: [['Intake', 'Students', 'Entered', 'Passed', 'Pass rate', 'Certificates collected']].concat(D.results) }, { name: 'Applicants', rows: [['Course', 'Applicants', 'Male', 'Female']].concat(D.apps) }]); }
+  if (act === 'xlstudents') return downloadXlsx('skills-training-students', [{ name: 'Students', rows: [['ID', 'Name', 'Course', 'Intake', 'Who pays', 'Comes from', 'Sex', 'Age', 'Registered at TEVETA', 'Examination', 'Result', 'Certificate']].concat(skStudents(route().q).map(c => { const l = skLine(c) || {}, i = skIntake(l.iid); return [c.ext ? '' : c.id, fullName(c), skCourse(c), i ? i.name : '', l.pay || '', skFrom(c), c.sex || '', c.ext ? '' : curAge(c), l.ldms ? 'Yes' : '', l.exam || '', l.res || '', l.cert || '']; })), filter: true }]);
+  if (act === 'xlapps') return downloadXlsx('skills-training-applicants', [{ name: 'Applicants', rows: [['Name', 'Surname', 'Sex', 'Course', 'Comes from', 'Date', 'Enrolled']].concat(skState().apps.map(a => [a.name, a.surname, a.sex, a.course, a.from, a.date, a.enrolled ? 'Yes' : ''])), filter: true }]);
+  if (!skCan()) return toast('Only the head of skills training changes these records', 'no');
+  if (act === 'off') { const c = attChild(b.dataset.id); if (!c) return;
+    askBox({ title: 'Take ' + fullName(c) + ' off the skills training?', body: (c.ext ? '' : 'The file in People stays open. ') + 'The marks and the results already written stay. Put the name back from Add students.', ok: 'Take off the register', okCls: 'pri', keep: 'Keep on the register' }).then(ok => { if (ok == null) return; regPut(SK, c.id, false, 'Taken off the list'); save(); toast(fullName(c) + ' taken off the skills training', 'ok'); render(); }); }
+  else if (act === 'intakeoff') { const i = skIntake(b.dataset.id); if (!i) return; const n = skInIntake(i).length;
+    askBox({ title: 'Delete the intake "' + i.name + '"?', body: n ? n + ' students are in it. They stay on the register with no intake, and their results of this intake leave the reports.' : 'No student is in it.', ok: 'Delete the intake', keep: 'Keep the intake' }).then(ok => { if (ok == null) return; S.events.push(Object.assign({}, i, { id: uid('e'), off: 1, ts: Date.now(), changedBy: USER.id })); save(); toast('Intake deleted', 'ok'); go('#/skills/intakes'); }); }
+  else if (act === 'appoff') { const a = skState().apps.find(x => x.aid === b.dataset.id); if (!a) return; S.events.push(Object.assign({}, a, { id: uid('e'), off: 1, ts: Date.now(), changedBy: USER.id })); save(); toast(a.name + ' ' + a.surname + ' taken off the applicants', 'ok'); render(); }
+  else if (act === 'enrol') { const a = skState().apps.find(x => x.aid === b.dataset.id); if (a) skEnrol(a); }
+});
+document.addEventListener('change', e => {
+  const el = e.target; if (!el || !el.dataset || !el.dataset.skset || !USER || GUEST) return;
+  const c = attChild(el.dataset.id); if (!c) return;
+  if (skSet(c.id, el.dataset.skset, el.value)) { toast(fullName(c) + ' · ' + (el.dataset.skset === 'iid' ? (skIntake(el.value) || {}).name : el.value), 'ok'); render(); } else { toast(el.dataset.skset === 'pay' ? 'Choose the intake first' : 'Only the head of skills training changes this register', 'no'); render(); }
+});
+document.addEventListener('input', e => { if (e.target && e.target.id === 'sksearch') { UI.skq = e.target.value; const q = route().q, t = document.getElementById('sklist'), n = document.getElementById('skn'); if (t) t.innerHTML = skStudentRows(q); if (n) { const L = skStudents(q).length, all = skKids().length; n.textContent = L === all ? 'All the students' : L + ' of ' + all + ' students'; } } });
 
 /* ---------- Weekly plan (beta 1.10, 1/12/2026) ----------
    Staff meeting of 1/12 and the owner: the Education office wants to know which activities took place in each sector, in one place;
