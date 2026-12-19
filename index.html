@@ -701,6 +701,83 @@ body .hdmein .asm .asmback:hover{background:#FFE7A3}
 
 /* beta 1.69: a register read, not taken (the office, the management) */
 #attro ~ * [data-lact=cell], #attro ~ * [data-act=mcell] { pointer-events: none; cursor: default; }
+#childTable .frow td:nth-child(7) .fsel,.frow td:nth-child(7) .fsel{min-width:150px;max-width:none} /* beta 1.71: Minsundu · Youth was cut */
+.refone-act{margin-top:14px} /* beta 1.71 */
+.camv{display:block;width:100%;max-width:480px;aspect-ratio:4/3;border-radius:8px;background:#000;margin:8px 0} /* beta 1.71 */
+.vdrafts .vdraft{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line,#e3e7ee)} .vdrafts .vdraft:first-of-type{border-top:0} /* beta 1.71 */
+.twhen{display:flex;gap:6px;align-items:flex-start}.twhen .cyp-icon{width:16px;height:16px;flex:none;margin-top:2px}.twhen.due{color:var(--orange-ink,#9a4b00)} /* beta 1.71 */
+/* beta 1.72: the chain of a referral (refchain.js) */
+.chain{list-style:none;margin:0;padding:0;position:relative}
+.chain li{position:relative;padding:0 0 18px 34px}
+.chain li:before{content:'';position:absolute;left:11px;top:22px;bottom:0;width:2px;background:#d5dbe5}
+.chain li:last-child:before{display:none}
+.chain .dot{position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:#e8eef7;border:2px solid #1c5fa8;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#1c5fa8;box-sizing:border-box}
+.chain .dot.ok{background:#e3f4e8;border-color:#1f7a3a;color:#1f7a3a}
+.chain .dot.now{background:#fff1e0;border-color:#c45f00;color:#a34f00}
+.chain .dot.next{background:#fff;border-color:#8a94a3;color:#5b6472;border-style:dashed}
+.chain .when{font-size:13px;color:#5b6472}
+.chain .what{font-weight:600}
+.chain .box{background:#f4f6fa;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14px;max-width:720px;overflow-wrap:anywhere}
+.refacts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.refplan{margin:8px 0}.refmonths{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.refdone{margin-top:8px;max-width:720px}.refdone .f{margin-bottom:8px}
+.refro{color:#5b6472;margin:6px 0}
+.refone-act .refmonths,.refit .refmonths{display:flex;flex-wrap:wrap;gap:8px}.refone-act .refmonths .btn,.refit .refmonths .btn{flex:0 0 auto;width:auto;min-width:96px}
+.refdone textarea{width:100%;box-sizing:border-box}.refdone>.f{display:block}
+.refone-act .refdone,.refit .refdone{display:block}.refone-act .refdone .btn,.refit .refdone .btn{margin-top:4px}
+/* beta 1.73: the days of the plan of visits (plandays.js) */
+.pdays{margin:0 0 16px}
+.plan2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.plan2>.card,.pdside>.card{margin:0}.pdside{display:grid;gap:16px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .hd{font-size:12px;color:#5b6472;text-align:center;font-weight:600}
+.cal .d{min-height:88px;border:1px solid #d5dbe5;border-radius:8px;padding:4px;background:#fff;font-size:12px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:2px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.cal .d.blank{border:0;background:none;cursor:default}
+.cal .d:hover{border-color:#1c5fa8}.cal .d.today{border:2px solid #1c5fa8}
+.cal .d.sel{background:#eef5ff;border:2px solid #1c5fa8;box-shadow:0 0 0 2px #1c5fa833}
+.cal .d.pick{border-style:dashed}
+.cal .n{font-weight:700;font-size:12px}
+.cal .v{display:block;background:#e8eef7;border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.cal .v.ok{background:#e3f4e8}.cal .v.more{background:none;color:#5b6472}
+.tp{border-top:1px solid #e3e7ee;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tp:first-of-type{border-top:0}.tp>div:first-child{min-width:0}.tp b{display:block}.tp .sub{font-size:13px}
+.tp .tpb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.tp.near b::after{content:' · near';font-weight:400;color:#1c5fa8;font-size:12px}
+.tp.mv{background:#fff8ec}
+.sugg{background:#eef5ff;border-radius:8px;padding:8px 10px;margin:6px 0 10px;font-size:14px}
+.pdmv{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pdweek{display:flex;gap:4px;align-items:stretch}.pdweek>.btn{flex:0 0 auto;padding:0 6px;min-width:36px}
+.pdweek .wd{flex:1;min-width:0;text-align:center;border:1px solid #d5dbe5;border-radius:8px;padding:6px 0;font-size:12px;background:#fff;color:#222;font:inherit;font-size:12px;position:relative;min-height:52px}
+.pdweek .wd i{display:block;font-style:normal;font-weight:700;font-size:14px}.pdweek .wd em{position:absolute;top:2px;right:3px;font-style:normal;font-size:10.5px;background:#1c5fa8;color:#fff;border-radius:8px;padding:0 4px}
+.pdweek .wd.on{background:#1c5fa8;color:#fff;border-color:#1c5fa8}.pdweek .wd.on em{background:#fff;color:#1c5fa8}.pdweek .wd.out{opacity:.55}.pdweek .wd.pick{border-style:dashed}
+@media (max-width:900px){.plan2{grid-template-columns:minmax(0,1fr)}.tp{flex-wrap:wrap}.tp .tpb{justify-content:flex-start}}
+.pdside .tp{flex-wrap:wrap}.pdside .tp>div:first-child{flex:1 1 160px}.pdday .tp .tpb{flex:1 1 auto}
+.pdweek>.btn{min-width:30px;padding:0 2px}.pdweek .wd em{top:auto;bottom:2px;right:2px}
+.pdweek>.btn.sm{width:40px;min-width:40px;padding:0;justify-content:center}.pdweek .wd em{position:static;display:block;margin:1px auto 0;width:max-content}.pdweek .wd{min-height:60px}
+/* beta 1.74: Check the register (regfix.js) */
+.rfbar .rfctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rfbar .qsearch{max-width:260px}
+.rfrow{background:#fff;border:1px solid #d5dbe5;border-radius:10px;padding:10px 12px;margin:0 0 8px;display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:8px 14px;align-items:start}
+.rfrow.miss{border-left:4px solid #c45f00}.rfrow.dirty{background:#fffaf0;border-color:#c45f00}
+.rf-who{display:flex;gap:8px;align-items:flex-start;min-width:0}.rf-who b{display:block}.rf-who .sub{display:block;font-size:12.5px}
+.rf-miss{display:block;font-size:12.5px;color:#a34f00;margin-top:2px}
+.rf-fields{display:flex;flex-wrap:wrap;gap:6px 8px;min-width:0}
+.rf-f{margin:0;flex:1 1 120px;min-width:110px;max-width:200px}.rf-f>span{font-size:12px;font-weight:600;color:#5b6472}.rf-f .in{min-height:40px;padding-top:4px;padding-bottom:4px}
+.rf-sn{flex:2 1 180px;max-width:260px}.rf-gr{flex:0 1 80px;min-width:70px;max-width:90px}
+.rf-save{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rf-what{flex:1 1 200px;font-size:13.5px;color:#7a3c00;font-weight:600}
+.rf-ro{grid-column:1/-1;margin:0}
+@media (max-width:760px){.rfrow{grid-template-columns:minmax(0,1fr)}.rf-f{max-width:none;flex:1 1 40%}.rf-sn{flex:1 1 100%;max-width:none}.rf-gr{flex:1 1 30%;max-width:none}.rf-save .btn{flex:1 1 40%}}
+.rfrow [hidden],.rfrow[hidden]{display:none!important}
+@media (min-width:900px){.main form.rfrow{max-width:none!important}}.rf-f{max-width:220px}.rfrow .rf-f:first-child{flex-basis:150px}
+/* beta 1.75: To check on Check the register */
+.rfchk{background:var(--surface,#fff);border:1px solid var(--line,#e3e6ec);border-radius:12px;padding:12px;margin:0 0 10px}
+.rfchk .rf-who{display:flex;gap:10px;align-items:flex-start}
+.rfchk .rf-who .sub{display:block}
+.rf-why{display:block;color:#8a4b00;font-size:14px;margin-top:4px}
+.rfbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rfbtns .btn{min-height:44px}
+.rfleft{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}
+.rfleft .f{flex:1 1 220px;margin:0}
+.rfdone .rfdl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#e3e6ec)}
+.rfdone .rfdl:first-of-type{border-top:0}
 
 /* ===== CYP design system, version 2 of the tokens (generated by mkds.py: do not edit by hand) ===== */
 @font-face{font-family:'Ubuntu';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/Ubuntu-Medium.woff2) format('woff2')}
@@ -2661,7 +2738,7 @@ const WEB_BUILD = true;
 'use strict';
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
-const VERSION = 'beta 1.70';
+const VERSION = 'beta 1.75';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2876,6 +2953,9 @@ function inCareOn(c, d) {
 }
 /* where the child sleeps: Resident, In transit (at the centre for a few days, an emergency), Non-resident */
 const RES3 = ['Resident', 'In transit', 'Non-resident'];
+/* beta 1.71 (the owner, 18/12: a list of the computer showed its words cut): the choice is one word, what it means is under the list */
+const RESID_OPTS = [{ v: 'Resident', l: 'Resident' }, { v: 'In transit', l: 'In transit' }, { v: 'Non-resident', l: 'Non-resident' }];
+const RESID_HINT = 'Resident sleeps at Minsundu Centre. In transit stays there a few days. Non-resident sleeps at home.';
 /* beta 1.55 (the owner, 11/12: "Nkwazi as a phase of the project: no, they are non-residents"): only Minsundu has residents; a resident of Minsundu can still go by day to the community school at Nkwazi */
 function sleepsHere(c) { return centreOf(c) === 'Minsundu' && (c.residence === 'Resident' || c.residence === 'In transit'); }
 function addMove(childId, type, date, extra) {
@@ -2954,7 +3034,7 @@ function pendingData0() {
     const def = REPORTS[k]; if (def.quarterly) continue;
     if (def.freq === 'quarterly' && !['03', '06', '09', '12'].includes(lastM.slice(5))) continue;
     const rs = typeof repState === 'function' ? repState(lastM, k).state : ((S.reports[lastM] || {})[k] || {}).checked ? 'checked' : 'open';
-    if (rs !== 'checked') reports.push({ key: k, month: lastM, st: { prepared: rs === 'sent', back: rs === 'back' } });
+    if (rs !== 'checked') reports.push({ key: k, month: lastM, st: { prepared: ['sent', 'reviewed', 'revback'].includes(rs), back: rs === 'back' } });
   }
   const backupDays = typeof syncOn === 'function' && syncOn() ? 0 : S.meta.lastBackup ? daysBetween(S.meta.lastBackup, t) : null; /* the shared database is copied every day on the server */
   const total = due.length + never.length + missing.length + longAbs.length + actions.length + followEnd.length + withIssues + reports.length;
@@ -3610,7 +3690,7 @@ function vHome(r) {
   ${offlineCard()}
   ${installCard(true)}
   ${typeof homeTiles === 'function' ? homeTiles() : ''}
-  ${taskHome(true)}
+  ${taskHome(true)}${taskPromisedHtml()}${referAnswersHtml()}${planTodayHtml()}
   ${typeof wpHome === 'function' ? hfold('h-week', wpHome()) : ''}
   ${centreGuide()}
   ${taskHome(false)}
@@ -3685,7 +3765,7 @@ function filteredChildren(q) {
 }
 /* Children list: the columns sort and filter like a sheet */
 const AGE_BANDS = [['u10', 'Under 10', 0, 9], ['10', '10 to 13', 10, 13], ['14', '14 to 17', 14, 17], ['18', '18 and over', 18, 200], ['none', 'Age not written']];
-const CHILD_SORTS = [['name', 'Name, A to Z'], ['name-desc', 'Name, Z to A'], ['age', 'Age, youngest first'], ['age-desc', 'Age, oldest first'], ['hv', 'Home visit, longest ago first'], ['hv-desc', 'Home visit, most recent first'], ['centre', 'Centre'], ['status', 'Status'], ['edu', 'Education'], ['id', 'ID']];
+const CHILD_SORTS = [['name', 'Name, A to Z'], ['name-desc', 'Name, Z to A'], ['age', 'Age, youngest first'], ['age-desc', 'Age, oldest first'], ['hv', 'Home visit, longest ago first'], ['hv-desc', 'Home visit, most recent first'], ['centre', 'Phase'], ['status', 'Status'], ['edu', 'Education'], ['id', 'ID']];
 /* street situation (A sleeps on the street, B street connected): a filter of the Luigi children (comment of the owner, 25/11) */
 function catOn(q) { return secList(q.get('section')).includes('Luigi'); }
 function catFilter(q) { return catOn(q) ? q.get('cat') || '' : ''; }
@@ -3702,7 +3782,7 @@ function childRows(list) {
   const luigiOn = catOn(q);
   const fs = (name, options, label) => `<select class="in fsel" data-filter="${name}" aria-label="Filter: ${label}">${options}</select>`, secs = secList(q.get('section'));
   const frow = `<tr class="frow"><td class="mh"></td><td class="ph"></td><td></td><td class="mh">${fs('sex', opt([{ v: 'M', l: 'M' }, { v: 'F', l: 'F' }], q.get('sex'), 'All'), 'sex')}</td><td class="mh">${fs('age', opt(AGE_BANDS.map(x => ({ v: x[0], l: x[1] })), q.get('age'), 'All'), 'age')}</td><td class="mh">${fs('edu', opt(uniq(S.children.map(c => dayType(c)).filter(Boolean)).sort((x, y) => dayLabel(x).localeCompare(dayLabel(y))).map(x => ({ v: x, l: dayLabel(x) })).concat([{ v: 'none', l: 'Not written' }]), q.get('edu'), 'All'), 'education')}</td><td>${fs('section', opt([{ v: 'Luigi', l: 'Luigi' }, { v: 'Minsundu', l: 'Minsundu' }, { v: 'UCC', l: 'Minsundu · UCC' }, { v: 'Youth', l: 'Minsundu · Youth' }, { v: 'Nkwazi', l: 'Nkwazi Centre' }], secs.length === 1 ? secs[0] : secs.join(',') === 'UCC,Youth' ? 'Minsundu' : '', secs.length > 1 && secs.join(',') !== 'UCC,Youth' ? 'Several' : 'All'), 'centre')}</td><td class="mh">${fs('res', opt(RES3, q.get('res'), 'All'), 'resident or not')}</td><td>${fs('status', opt([{ v: 'open', l: 'Open files' }, { v: 'current', l: 'Active and semi-active' }].concat(STATUSES.map(s => ({ v: s, l: STATUS_LABEL[s] }))).concat([{ v: 'all', l: 'All' }]), q.get('status') || 'open'), 'status')}</td><td class="mh">${fs('hv', opt([{ v: 'none', l: 'Never' }, { v: 'old', l: 'More than 3 months ago' }, { v: 'new', l: 'In the last 3 months' }], q.get('hv'), 'All'), 'last home visit')}</td><td class="cyp-table__go"></td></tr>`;
-  return `${childFiltersOn(q) ? '<p class="sub chint"><a class="btn sm" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=&cat=">Clear filters and order</a></p>' : ''}<div class="tw"><table class="ctable"><thead><tr>${th('id', 'ID', 'mh')}<th class="ph"><span class="vh">Photo</span></th>${th('name', 'Name')}${th('sex', 'Sex', 'mh')}${th('age', 'Age', 'n mh')}${th('edu', 'Education', 'mh')}${th('centre', 'Centre')}${th('res', 'Resident', 'mh')}${th('status', 'Status')}${th('hv', 'Last home visit', 'mh')}<th class="cyp-table__go"><span class="vh">Open</span></th></tr>${frow}</thead><tbody>${list.length ? '' : '<tr><td colspan="11"><p class="empty">No person matches.</p></td></tr>'}
+  return `${childFiltersOn(q) ? '<p class="sub chint"><a class="btn sm" href="#" data-q="age=&edu=&hv=&sex=&res=&section=&cs=&status=&cat=">Clear filters and order</a></p>' : ''}<div class="tw"><table class="ctable"><thead><tr>${th('id', 'ID', 'mh')}<th class="ph"><span class="vh">Photo</span></th>${th('name', 'Name')}${th('sex', 'Sex', 'mh')}${th('age', 'Age', 'n mh')}${th('edu', 'Education', 'mh')}${th('centre', 'Phase')}${th('res', 'Resident', 'mh')}${th('status', 'Status')}${th('hv', 'Last home visit', 'mh')}<th class="cyp-table__go"><span class="vh">Open</span></th></tr>${frow}</thead><tbody>${list.length ? '' : '<tr><td colspan="11"><p class="empty">No person matches.</p></td></tr>'}
   ${(isPhone() && q.get('call') !== '1' ? list.slice(0, 40) : list).map(c => { const vi = visitInfo(c); return `<tr class="click cyp-tr--link" data-href="#/child/${esc(c.id)}"><td class="mh">${esc(c.id)}</td><td class="ph">${dsAvatar(c)}</td><td><a class="cname" href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>${c.nickname ? ` <span class="sub">"${esc(c.nickname)}"</span>` : ''}<div class="sub mo">ID ${esc(c.id)} · ${esc(c.sex || '')}${curAge(c) !== '' ? ' · ' + esc(curAge(c)) + ' years' : ''}</div></td><td class="mh">${esc(c.sex || '')}</td><td class="n mh">${esc(curAge(c))}</td><td class="mh edu">${eduCell(c)}</td><td>${secChip(c.section)}${c.sectionToCheck ? ' <span class="sub" title="Proposed from age at import">?</span>' : ''}${luigiOn && c.section === 'Luigi' && c.streetCat ? `<div class="sub">${esc(STREET_CATS[c.streetCat].split(' (')[0])}</div>` : ''}</td><td class="mh">${esc(c.residence || '')}</td><td>${c.status === 'Follow-up' ? `<span class="chip ${STATUS_CHIP[c.status] || ''}" title="${esc(STATUS_LABEL[c.status])}">Reintegrated</span>` : chip(c.status)}</td><td class="mh">${vi.last ? esc(fmtDate(vi.last)) : '<span class="sub">none</span>'}</td><td class="cyp-table__go">${dsIcon('go').replace('cyp-icon', 'cyp-icon cyp-go')}</td></tr>`; }).join('')}
   </tbody></table></div>${isPhone() && q.get('call') !== '1' && list.length > 40 ? `<p style="margin:12px 4px 6px"><a class="btn" href="#" data-q="call=1" style="width:100%">Show all ${list.length} people</a></p><p class="sub" style="margin:0 6px 8px">The first 40 are shown. Type a name above to find a person.</p>` : ''}`;
 }
@@ -3728,7 +3808,7 @@ function vChildren(r) {
     ${sel('res', opt(RES3, q.get('res'), 'All'), '', 'Residence', 'mo')}
     ${sel('sex', opt([{ v: 'M', l: 'Boys' }, { v: 'F', l: 'Girls' }], q.get('sex'), 'All'), '', 'Sex', 'mo')}
     ${catSelect(q, 'mh')}
-    ${sel('who', opt(S.staff.map(s => ({ v: s.id, l: s.name })), q.get('who'), 'Anyone'), '', 'Followed by')}
+    ${sel('who', opt(S.staff.map(s => ({ v: s.id, l: s.name })), q.get('who'), 'Anyone'), '', 'Received by')}
     ${sel('grp', opt(GROUPS.map(([k, l]) => ({ v: k, l })).concat(actAll().map(x => ({ v: 'sp:' + x, l: 'Sport or training: ' + x }))), q.get('grp'), 'All people'), '', 'Group or sport')}
     ${sel('issue', opt(Object.entries(ISSUES).map(([k, l]) => ({ v: k, l })), q.get('issue'), 'Any'), '', 'Missing information')}
     ${typeof casesOn === 'function' && casesOn() ? sel('cst', opt([{ v: 'yes', l: 'With a case study' }].concat(spSports().map(x => ({ v: x, l: 'With a ' + x + ' case study' }))).concat([{ v: 'no', l: 'Without a case study' }]), q.get('cst'), 'All people'), '', 'Case study') : ''}
@@ -3741,7 +3821,7 @@ function vChildren(r) {
 }
 
 function secList(v) { const out = []; for (const k of String(v || '').split(',')) { if (k === 'Minsundu') out.push('UCC', 'Youth'); else if (SECTIONS[k]) out.push(k); } return out; }
-function secChips(v) { const on = secList(v); return `<div class="f secf"><span>Centre (tap one or more)</span><div class="qchips">${['Luigi', 'UCC', 'Youth', 'Nkwazi'].map(k => { const next = on.includes(k) ? on.filter(x => x !== k) : on.concat([k]); return `<a href="#" data-q="section=${next.join(',')}" class="${on.includes(k) ? 'on' : ''}" aria-pressed="${on.includes(k)}">${esc(SECTIONS[k].label)}</a>`; }).join('')}</div></div>`; }
+function secChips(v) { const on = secList(v); return `<div class="f secf"><span>Phase (tap one or more)</span><div class="qchips">${['Luigi', 'UCC', 'Youth', 'Nkwazi'].map(k => { const next = on.includes(k) ? on.filter(x => x !== k) : on.concat([k]); return `<a href="#" data-q="section=${next.join(',')}" class="${on.includes(k) ? 'on' : ''}" aria-pressed="${on.includes(k)}">${esc(SECTIONS[k].label)}</a>`; }).join('')}</div></div>`; }
 function field(label, name, val, type, extra) {
   extra = extra || {};
   const req = extra.req ? ' <span class="req">*</span>' : '';
@@ -3775,19 +3855,19 @@ function vChildForm(c) {
     <div><p class="sec">Identity</p><fieldset class="fs">
       ${field('First name', 'name', c.name, 'text', { req: true })}${field('Surname', 'surname', c.surname, 'text', { req: isNew && kc !== 'Luigi' })}${field('Nickname', 'nickname', c.nickname)}
       ${field('Sex', 'sex', '', 'select', { req: true, options: opt([{ v: 'M', l: 'Male' }, { v: 'F', l: 'Female' }], c.sex, '') })}
-      ${field('Date of birth', 'dob', c.dobNV ? '' : c.dob, 'date', { hint: 'The age changes by itself on the birthday.', attrs: ' max="' + today() + '"' })}${field('Age, if the date of birth is not known', 'age', c.dob && !c.dobNV ? '' : curAge(c), 'number', { attrs: ' min="0" max="40"', hint: 'With the age only, the app writes 1 January of the year and "date of birth not verified".' })}
+      ${field('Date of birth', 'dob', c.dobNV ? '' : c.dob, 'date', { hint: 'The age changes by itself on the birthday.', attrs: ' max="' + today() + '"' })}${field('Age, if the date of birth is not known', 'age', c.dob && !c.dobNV ? '' : curAge(c), 'number', { attrs: ' min="0" max="120"', hint: 'With the age only, the app writes 1 January of the year and "date of birth not verified".' })}
       ${field('Languages', 'languages', c.languages)}
-      <label class="f"><span>Photo</span><span style="display:flex;gap:10px;align-items:center"><span id="photoprev">${UI.photoPending && UI.photoFor === draftKey() ? `<img src="${UI.photoPending}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">` : c.id && photoOf(c) ? `<img src="${photoOf(c)}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">` : ''}</span><input type="file" accept="image/*" id="photofile" class="in"></span><span class="sub" style="font-weight:400"></span></label>
+      <div class="f wide"><span>Photo</span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="photoprev">${UI.photoPending && UI.photoFor === draftKey() ? `<img src="${UI.photoPending}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">` : c.id && photoOf(c) ? `<img src="${photoOf(c)}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">` : ''}</span><input type="file" accept="image/*" id="photofile" class="in" aria-label="Photo">${isPhone() ? '' : '<button type="button" class="btn" data-pcam="1">Take a photo with the camera</button>'}</span><span class="sub" style="font-weight:400"></span></div>
     </fieldset>${isNew ? `<div id="dupbox" style="margin-top:10px">${c.name ? knownHtml([c.name, c.surname].join(' '), 'form') : ''}</div>` : ''}</div>
     <input type="hidden" name="hideStreet" value=""><input type="hidden" name="hideSupport" value="">
     <div><p class="sec">In the programme</p><fieldset class="fs">
-      ${isNew ? field('Centre', 'section', '', 'select', { req: true, options: opt(secs.map(k => ({ v: k, l: SECTIONS[k].label })), c.section, secs.length > 1 && !c.section ? 'Choose' : null), hint: '' })
-        : `<input type="hidden" name="section" value="${esc(c.section)}"><input type="hidden" name="residence" value="${esc(c.residence || '')}"><p class="f wide kidnow"><span>Centre</span><b>${esc((SECTIONS[c.section] || {}).label || '')}${kc === 'Minsundu' && c.residence ? ' · ' + esc(c.residence) : ''}</b> <a class="btn sm" href="#/child/${esc(c.id)}/status">Change status or centre</a></p>`}
-      ${isNew ? `<span${cw('Minsundu')} class="kidwhen">${field('Where the person sleeps', 'residence', '', 'select', { req: true, options: opt([{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }], c.residence, 'Choose') })}</span>` : ''}
+      ${isNew ? field('Phase', 'section', '', 'select', { req: true, options: opt(secs.map(k => ({ v: k, l: SECTIONS[k].label })), c.section, secs.length > 1 && !c.section ? 'Choose' : null), hint: '' })
+        : `<input type="hidden" name="section" value="${esc(c.section)}"><input type="hidden" name="residence" value="${esc(c.residence || '')}"><p class="f wide kidnow"><span>Phase</span><b>${esc((SECTIONS[c.section] || {}).label || '')}${kc === 'Minsundu' && c.residence ? ' · ' + esc(c.residence) : ''}</b> <a class="btn sm" href="#/child/${esc(c.id)}/status">Change status or centre</a></p>`}
+      ${isNew ? `<span${cw('Minsundu')} class="kidwhen">${field('Where the person sleeps', 'residence', '', 'select', { req: true, options: opt(RESID_OPTS, c.residence, 'Choose'), hint: RESID_HINT })}</span>` : ''}
       ${field('Date of entry', 'entryDate', c.entryDate, 'date', { req: isNew, attrs: ' max="' + today() + '"' })}${isNew ? '' : field('Year of entry, if the date is not known', 'entryYear', c.entryYear, 'text', { attrs: ' inputmode="numeric" pattern="[0-9]{4}" maxlength="4"' })}
       ${field('Came from (referred by)', 'referredSel', '', 'select', { options: opt(srcs.map(x => ({ v: x, l: x })).concat([{ v: '__other', l: 'Somebody else (write who)' }]), refOther ? '__other' : c.referredBy, 'Not written') })}
       <label class="f" id="refother"${refOther ? '' : ' hidden'}><span>Who referred the person</span><input class="in" type="text" name="referredBy" value="${esc(refOther ? c.referredBy : '')}"></label>
-      ${field('Followed by', 'responsible', '', 'select', { options: opt(activeStaff().map(s => ({ v: s.id, l: s.name })), c.responsible, '') })}
+      ${field('Received by', 'responsible', '', 'select', { options: opt(activeStaff().map(s => ({ v: s.id, l: s.name })), c.responsible, '') })}
       ${isNew || kc !== 'Luigi' ? `<span${isNew ? ' data-cnot="Luigi"' : ''} class="kidwhen wide"><label class="f wide"><span>Programmes (ABA = distance adoption)</span>${checks('programmes', PROGRAMMES, c.programmes)}</label></span>` : ''}
       <span${cw('Nkwazi')} class="kidwhen wide"><label class="f wide"><span>Support received</span>${checks('support', SUPPORT, c.support)}</label></span>
     </fieldset></div>
@@ -3870,7 +3950,7 @@ function vChild(r) {
       </section>`;
   const detHtml = `<section class="card"><div class="cardhead"><h2>Details</h2>${lite || ro ? '' : `<a class="btn sm" href="#/child/${esc(c.id)}/edit">Change</a>`}</div>
         <p class="sec" style="margin-top:12px">Age</p>${dl([['Date of birth', dobText(c)], ['Age today', ageText(c)]])}
-        <p class="sec" style="margin-top:12px">In the programme</p>${dl([['Centre', SECTIONS[c.section] ? SECTIONS[c.section].label : ''], ['Date of entry', entryText(c)], ['Came from', c.referredBy], ['Note at admission', c.admissionNote], ['No in the Nkwazi Data Tool', c.toolNo], ['Followed by', staffName(c.responsible)], ['Programmes', c.programmes], ['Support received', c.support], ['Street situation', STREET_CATS[c.streetCat] || ''], ['Relatives on the street', c.relStreet ? c.relStreet + (c.relStreetWho ? ' · ' + c.relStreetWho : '') : ''], ['Back on the street', c.backStreet ? backLabel(c.backStreet) + (c.backStreetDate ? ' · found again on ' + fmtDate(c.backStreetDate) : '') : ''], ['Where now', [c.whereNow && c.whereNow !== 'InCity' ? c.whereNow : '', c.streetPlace].filter(Boolean).join(', ')], ['Taken to another place on', fmtDate(c.transferDate)], ['Connected (A to B) on', fmtDate(c.connectionDate)], ['Reintegrated on', fmtDate(c.reintegrationDate)], ['File closed', c.closeDate ? fmtDate(c.closeDate) + ' · ' + (c.closeReason || '') : '']])}
+        <p class="sec" style="margin-top:12px">In the programme</p>${dl([['Phase', SECTIONS[c.section] ? SECTIONS[c.section].label : ''], ['Date of entry', entryText(c)], ['Came from', c.referredBy], ['Note at admission', c.admissionNote], ['No in the Nkwazi Data Tool', c.toolNo], ['Received by', staffName(c.responsible)], ['Programmes', c.programmes], ['Support received', c.support], ['Street situation', STREET_CATS[c.streetCat] || ''], ['Relatives on the street', c.relStreet ? c.relStreet + (c.relStreetWho ? ' · ' + c.relStreetWho : '') : ''], ['Back on the street', c.backStreet ? backLabel(c.backStreet) + (c.backStreetDate ? ' · found again on ' + fmtDate(c.backStreetDate) : '') : ''], ['Where now', [c.whereNow && c.whereNow !== 'InCity' ? c.whereNow : '', c.streetPlace].filter(Boolean).join(', ')], ['Taken to another place on', fmtDate(c.transferDate)], ['Connected (A to B) on', fmtDate(c.connectionDate)], ['Reintegrated on', fmtDate(c.reintegrationDate)], ['File closed', c.closeDate ? fmtDate(c.closeDate) + ' · ' + (c.closeReason || '') : '']])}
         ${lite ? '' : '<p class="sec" style="margin-top:14px">Family</p>' + dl([['Compound', c.compound], ['Family address', c.familyAddress], ['Contact', c.contact], ['Guardian', [c.guardianName, c.guardianRelation ? '(' + c.guardianRelation + ')' : ''].filter(Boolean).join(' ')], ['Father', c.father], ['Mother', c.mother], ['Other relatives', c.otherRelatives], ['Family background', c.familyBackground], ['Languages', c.languages]])}
         <p class="sec" style="margin-top:14px">School ${lite || ro ? '' : `<a class="btn sm" href="#/child/${esc(c.id)}/edu" style="margin-left:8px">Change</a>`}</p>${dl([['School type', c.schoolType ? c.schoolType + (c.schoolTypeToCheck ? ' (from the Nkwazi file: GRZ or private to confirm)' : '') : ''], ['School', c.schoolName], ['Grade', c.grade], ['Class (stream)', c.stream], ['Skill', c.skill], ['Education at entry', c.educationAtEntry]])}
         <p class="sec" style="margin-top:14px">Health and notes</p>${seesHealth(c) ? dl([['Medical', c.medical], ['Disabilities', c.disabilities], ['Objectives', c.objectives], ['Notes', c.notes]]) : seesConditions(c) ? dl([['Medical', c.medical || 'Nothing written'], ['Disabilities', c.disabilities || 'Nothing written'], ['Objectives', c.objectives]]) + (c.notes ? `<p style="margin:6px 0 0">Notes: ${hiddenChip()}</p>` : '') : dl([['Objectives', c.objectives]]) + (c.medical || c.disabilities || c.notes ? `<p style="margin:6px 0 0">${hiddenChip()}</p>` : '')}
@@ -3967,7 +4047,7 @@ function moveLabel(m) {
 /* beta 1.48 (comment of 10/12 on this page: "too confusing, three screens in one; resident, in transit or non-resident only when he moves to Minsundu;
    in Luigi we need to know if he is A or B"): the page is a list of the changes, one line each with the state of now; a line opens its form alone (?do=).
    Moving to Minsundu asks where the child sleeps, moving to Luigi asks the street situation, moving to Nkwazi Centre asks neither. */
-const RESID_OPTS = [{ v: 'Resident', l: 'Resident: sleeps at Minsundu Centre' }, { v: 'In transit', l: 'In transit: at Minsundu Centre for a few days' }, { v: 'Non-resident', l: 'Non-resident: sleeps at home' }];
+
 function statusNow(c) { return [SECTIONS[c.section].label, STATUS_LABEL[c.status], centreOf(c) === 'Minsundu' ? c.residence : c.section === 'Luigi' && c.streetCat ? STREET_CATS[c.streetCat] : ''].filter(Boolean).join(' · '); }
 function vStatus(c, q) {
   const rm = typeof rmCan === 'function' && rmCan(), closed = c.status === 'Closed', id = esc(c.id), act = rm && q && q.get('do') === 'remove' ? 'remove' : closed ? 'reopen' : (q && q.get('do')) || '', hid = `<input type="hidden" name="id" value="${id}">`;
@@ -3976,7 +4056,7 @@ function vStatus(c, q) {
     reopen: ['Reopen the file', () => `<form class="card stform" data-form="reopen">${hid}<div class="fs two">${field('Date', 'date', today(), 'date', { req: true })}${field('Section', 'section', '', 'select', { options: opt(SECTION_KEYS.map(k => ({ v: k, l: SECTIONS[k].label })), c.section) })}${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn pri">Reopen</button></form>${rm ? `<p><a class="btn" href="#/child/${id}/status?do=remove">Remove this file</a></p>` : ''}`],
     remove: ['Remove this file', () => rmBox(c)],
     move: ['Move to another centre', () => `<form class="card stform" data-form="move">${hid}<div class="fs two">${field('New centre', 'to', '', 'select', { req: true, options: opt(kidTake(c).map(k => ({ v: k, l: SECTIONS[k].label })), kidTake(c).length === 1 ? kidTake(c)[0] : '', 'Choose') })}${field('Date', 'date', today(), 'date', { req: true })}</div>
-      <div class="fs two" data-when="Minsundu" hidden>${field('Where the person sleeps', 'residence', '', 'select', { req: true, options: opt(RESID_OPTS, centreOf(c) === 'Minsundu' ? c.residence : '', 'Choose') })}${field('By day goes to', 'schoolType', '', 'select', { options: opt(dayOpts(), dayType(c), 'Not written') })}</div>
+      <div class="fs two" data-when="Minsundu" hidden>${field('Where the person sleeps', 'residence', '', 'select', { req: true, options: opt(RESID_OPTS, centreOf(c) === 'Minsundu' ? c.residence : '', 'Choose'), hint: RESID_HINT })}${field('By day goes to', 'schoolType', '', 'select', { options: opt(dayOpts(), dayType(c), 'Not written') })}</div>
       <div class="fs two" data-when="Luigi" hidden>${field('Street situation', 'cat', '', 'select', { req: true, wide: true, options: opt([{ v: 'A', l: STREET_CATS.A }, { v: 'B', l: STREET_CATS.B }], c.streetCat || '', 'Choose') })}</div>
       <div class="fs two" data-when="Nkwazi" hidden>${field('By day goes to', 'schoolType', '', 'select', { wide: true, options: opt(dayOpts(), dayType(c), 'Not written') })}</div>
       <div class="fs two">${field('Note', 'note', '', 'text', { wide: true })}</div><button class="btn pri">Move</button></form>`],
@@ -4034,7 +4114,8 @@ function vVisitForm(r) {
       ${referFields()}
       ${filePickField('visit', 'Photo of the visit')}
     </div>
-    <div style="display:flex;gap:10px"><button class="btn pri">${ed ? 'Save the changes' : 'Save visit'}</button><a class="btn" href="${ed ? '#/visitrep/' + esc(ed.id) : c ? '#/child/' + esc(c.id) : '#/visits'}">${ed ? 'Leave as it is' : 'Cancel'}</a></div>
+    ${r.q.get('draft') ? `<input type="hidden" name="vdraft" value="${esc(r.q.get('draft'))}">` : ''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri">${ed ? 'Save the changes' : VALID_TEAMS.includes(team) ? 'Send the visit' : 'Save visit'}</button>${ed ? '' : '<button type="button" class="btn" data-vdraft="1">Finish later</button>'}<a class="btn" href="${ed ? '#/visitrep/' + esc(ed.id) : c ? '#/child/' + esc(c.id) : '#/visits'}">${ed ? 'Leave as it is' : 'Cancel'}</a></div>
   </form>`;
 }
 /* visits done: every column can be filtered and sorted; the export gives what is on the screen */
@@ -4080,7 +4161,7 @@ function vVisits(r) {
   let body;
   if (tab === 'check') body = q.get('vt') === 'all' ? checkHtml('all', 'all') : checkHtml(team, centre); /* beta 1.21 (comment of 2/12): the line and the tile of the To do open the visits to validate of every section */
   else if (tab === 'need') body = abaHtml + referTeamBox(team, centre) + needHtml(r, team, centre, Na);
-  else if (tab === 'plan') body = monthBar(m) + planReminder() + referTeamBox(team, centre) + planCard(m, team, centre);
+  else if (tab === 'plan') body = monthBar(m) + planReminder() + referTeamBox(team, centre) + planDays(m, team, centre) + planCard(m, team, centre); /* beta 1.73: the days of the plan */
   else if (tab === 'actions') body = actionsHtml(acts);
   else {
     const base = visitsBase(q), vs = filteredVisits(q), any = VISIT_FK.some(k => q.get(k)), per = q.get('vper') || '', yy = String(m).slice(0, 4);
@@ -4111,6 +4192,7 @@ function vVisits(r) {
   /* a phone (beta 1.16): the title with the button to record, the month, the tabs, the list. The referrals and the target of the month come after the list */
   const ph = isPhone();
   if (ph) return `<div class="top attop"><div><h1>Monitoring</h1></div>${team === 'School' ? '<a class="btn pri sm" href="#/schoolvisit">Record a school visit</a>' : `<a class="btn pri sm" href="#/visit/new?t=${team}">Record a visit</a>`}</div>
+  ${vdraftCard()}
   ${visitPick(team, centre)}
   ${tab === 'done' ? monthPicker(m) : ''}
   ${team === 'School' ? schoolSpot() : ''}
@@ -4119,6 +4201,7 @@ function vVisits(r) {
   <div class="cafter"><a class="btn" href="#/referrals${TEAM_KEYS.includes(team) ? '?to=' + team : ''}">Referrals${referOpen(TEAM_KEYS.includes(team) ? team : '').length ? ' · ' + referOpen(TEAM_KEYS.includes(team) ? team : '').length : ''}</a></div>
   ${pf('target', 'Target of ' + fmtMonth(m), tgCard(team, m))}`;
   return `<div class="top"><div><h1>Monitoring</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap">${tab === 'done' ? monthPicker(m) : ''}<a class="btn" href="#/referrals${TEAM_KEYS.includes(team) ? '?to=' + team : ''}">Referrals${referOpen(TEAM_KEYS.includes(team) ? team : '').length ? ' · ' + referOpen(TEAM_KEYS.includes(team) ? team : '').length : ''}</a>${team === 'School' ? '<a class="btn pri" href="#/schoolvisit">Record a school visit</a>' : `<a class="btn pri" href="#/visit/new?t=${team}">Record a visit</a>`}</div></div>
+  ${vdraftCard()}
   ${visitChooser(q, m)}
   ${team === 'School' ? schoolSpot() : ''}
   ${tgCard(team, m)}
@@ -4196,7 +4279,7 @@ function vAttendance0(r) {
   <div class="attctl">
     ${ph ? `<div class="card attmore" id="attmore"${UI.attMore ? '' : ' hidden'}><p class="sec" style="margin:0">Another register</p>${centreSeg(centre)}<p class="sec" style="margin:0">Another group, day or view</p>` : quick ? `<details class="qctl" open><summary>Change group, day or view</summary>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap">${own ? (own.classes || own.home ? '' : regNamesBtn(centre)) : `<div class="seg" role="group" aria-label="Group">${attGroups(centre).map(([k, l]) => `<a href="#" data-q="g=${k}" class="${grp === k ? 'on' : ''}">${l} · ${S.children.filter(c => isCurrent(c) && attIn(c, centre, k)).length}</a>`).join('')}</div>`}
     <input class="in" type="date" value="${d}" max="${today()}" data-filter="d" style="width:auto" aria-label="Another day">
-    <div class="seg" role="group" aria-label="How to mark"><a href="#" data-q="av=quick" class="${quick ? 'on' : ''}">Quick marking</a><a href="#" data-q="av=day" class="${mode === 'day' ? 'on' : ''}">Full list</a><a href="#" data-q="av=month" class="${month ? 'on' : ''}">Month register</a></div></div>${ph ? '</div>' : quick ? '</details>' : ''}</div>
+    <div class="seg" role="group" aria-label="How to mark"><a href="#" data-q="av=quick" class="${quick ? 'on' : ''}">Quick marking</a><a href="#" data-q="av=day" class="${mode === 'day' ? 'on' : ''}">Full list</a><a href="#" data-q="av=month" class="${month ? 'on' : ''}">Month register</a></div>${RF_CENTRES.includes(centre) && !GUEST && (regTake(centre) || seesOverview()) ? `<a class="btn" id="rflink" href="#/regfix?c=${esc(centre)}${grp && grp !== 'All' ? '&g=' + esc(grp) : ''}">Check the register</a>` : ''}</div>${ph ? '</div>' : quick ? '</details>' : ''}</div>
   ${centre === 'Nkwazi' && !quick ? nkzSchoolSeg(q) : ''}
   ${own ? regDropBox(centre) : ''}
   ${quick ? attQuick(q, centre, grp, d) + attWho(centre) + attCheckTop(centre, grp, d) : `${attWho(centre)}
@@ -4467,7 +4550,7 @@ const XL = {
   pending() {
     const P = pendingData();
     const base = c => [c.id, fullName(c), (SECTIONS[c.section] || {}).label || '', c.residence || '', STATUS_LABEL[c.status], c.compound || c.familyAddress || '', staffName(c.responsible)];
-    const H = ['ID', 'Name', 'Section', 'Residence', 'Status', 'Compound', 'Followed by'];
+    const H = ['ID', 'Name', 'Section', 'Residence', 'Status', 'Compound', 'Received by'];
     const sheets = [
       { name: 'Home visits due', rows: [H.concat(['Last home visit', 'Due', 'Days late'])].concat(P.due.concat(P.never).map(x => base(x.c).concat([x.vi.last, x.vi.due, x.vi.never ? 'no visit recorded' : x.vi.late]))) },
       { name: 'Missing', rows: [H.concat(['Absent since', 'Days in a row'])].concat(P.missing.map(x => base(x.c).concat([x.since, x.run]))) },
@@ -4487,7 +4570,7 @@ const XL = {
 };
 
 /* ---------- render ---------- */
-function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location.hash.split('?')[0]) UI.pf = null; /* the parts opened on a phone close when the person leaves the page */ if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save(); if (typeof applyRemovals === 'function' && applyRemovals()) save();
+function render() { if (!S) return; /* beta 1.71: a render asked before the records are read (Google answering early, another window) found S empty: error in vLogin, 17-18/12 */ _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location.hash.split('?')[0]) UI.pf = null; /* the parts opened on a phone close when the person leaves the page */ if (typeof _QUIET !== 'undefined') _QUIET = null; UI.staleView = false; document.body.classList.toggle('guest', !!GUEST); dropCancelled(); if (typeof applyJoins === 'function' && applyJoins()) save(); if (typeof applyRemovals === 'function' && applyRemovals()) save();
   const app = $('#app');
   if (!USER) { app.innerHTML = vLogin(); linkKeep(true); return; }
   if (!UI.trBoot && !GUEST) { UI.trBoot = 1; troubleFlush(false); } /* what the app counted before this opening goes to the records, once (beta 1.38) */
@@ -4522,7 +4605,8 @@ function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location
       case 'school': body = r.id === 'leavers' ? vLeavers(r) : vSchool(r); active = 'visits'; break;
       case 'schoolvisit': body = vSchoolVisit(r); active = 'visits'; break;
       case 'pupil': body = vPupil(r); active = 'visits'; break;
-      case 'referrals': body = r.id === 'new' ? vReferNew(r) : vReferrals(r); active = 'visits'; break;
+      case 'regfix': body = vRegFix(r); active = 'attendance'; break; /* beta 1.74 */
+      case 'referrals': body = r.id === 'new' ? vReferNew(r) : r.id ? vReferOne(r) : vReferrals(r); active = 'visits'; break;
       case 'tasks': body = vTasks(r); active = 'tasks'; break;
       case 'groups': body = r.id === 'new' ? vGroupNew(r) : vGroups(r); active = 'reports'; break;
       case 'case': body = r.id === 'new' || r.sub === 'edit' ? vCaseForm(r) : vCase(r); active = 'children'; break;
@@ -4542,7 +4626,7 @@ function render() { _SI = null; memoDrop(); if (UI.pf && UI.pf.page !== location
   if (mgmtOnly()) mgmtRead();
   const s = $('#search'); if (s && UI.focusSearch) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); UI.focusSearch = false; }
   if (IS_DEMO && typeof tourDraw === 'function') setTimeout(tourDraw, 0);
-  fbDraw(); editFill(); { const mf = document.querySelector('form[data-form="move"]'); if (mf) moveWhen(mf); const kf = document.querySelector('form[data-form="child"]'); if (kf) kidWhen(kf); draftRestore(); if (mf) moveWhen(mf); if (kf) kidWhen(kf); } /* beta 1.65: the parts that follow the centre are drawn before a draft comes back, and again after it */ luigiGridToday(); linkKeep(); sessGroupDraw(); if (typeof grpKidsDraw === 'function') grpKidsDraw(); if (typeof wkFileDraw === 'function') wkFileDraw(); if (typeof dsAfter === 'function') dsAfter();
+  fbDraw(); editFill(); { const mf = document.querySelector('form[data-form="move"]'); if (mf) moveWhen(mf); const kf = document.querySelector('form[data-form="child"]'); if (kf) kidWhen(kf); draftRestore(); vdraftFill(); if (mf) moveWhen(mf); if (kf) kidWhen(kf); } /* beta 1.65: the parts that follow the centre are drawn before a draft comes back, and again after it */ luigiGridToday(); linkKeep(); sessGroupDraw(); if (typeof grpKidsDraw === 'function') grpKidsDraw(); if (typeof wkFileDraw === 'function') wkFileDraw(); if (typeof dsAfter === 'function') dsAfter();
 }
 
 /* ---------- actions ---------- */
@@ -4563,7 +4647,7 @@ const FORMS = {
       if (same.length) { const x = same[0]; return askBox({ title: 'This person may have a file already', body: `${fullName(x)}${x.nickname ? ' "' + x.nickname + '"' : ''}, ID ${x.id}, ${(SECTIONS[x.section] || {}).label || ''}${x.status === 'Closed' ? ', file closed' : ''}.\nOpen that file, or save a new file for another person with the same name.`, ok: 'Save a new file', okCls: 'pri', keep: 'Open that file' }).then(v => { if (v === undefined) return; /* the box closed with no answer: the form stays as it is */ if (v === null) go('#/child/' + x.id); else FORMS.child(Object.assign({}, o, { dupOk: 1 })); }); } }
 
     if (!isNew && !kidMine(child(o.id))) return toast(RO_WORDS, 'no');
-    if (!o.section || !SECTIONS[o.section]) return toast('Choose the centre', 'no');
+    if (!o.section || !SECTIONS[o.section]) return toast('Choose the phase', 'no');
     if (isNew && !centreOpen(SECTIONS[o.section].centre)) return toast('Choose one of your centres', 'no');
     if (isNew && SECTIONS[o.section].centre === 'Minsundu' && !o.residence) return toast('Choose where the person sleeps', 'no');
     if (isNew && SECTIONS[o.section].centre !== 'Luigi' && !String(o.surname || '').trim()) return toast('Write the surname', 'no');
@@ -4598,7 +4682,7 @@ const FORMS = {
     if (v.purpose === 'School visit') { for (const k of SCH_KEYS) if (o[k]) v[k] = String(o[k]).trim(); if (!v.findings) v.findings = schoolFindings(o); }
     { const ph = fileKeep('visit', v.childId, 'Visit photo'); if (ph) v.photo = ph.id; else if (old && old.photo) v.photo = old.photo; }
     if (old) { const back = visitState(old) === 'back', t = Date.now(); S.events.push({ id: uid('e'), childId: String(old.childId), type: 'Visit corrected', ref: old.id, date: today(), ts: t, by: USER.id }); if (back) S.events.push({ id: uid('e'), childId: v.childId, type: 'Visit sent again', ref: v.root, date: today(), ts: t + 1, note: 'Report changed', by: USER.id }); }
-    S.visits.push(v); dropCancelled(); if (o.referTo) referAdd(v.childId, v.team, o.referTo, o.referWhy, o.referNote, v.date, v.id);
+    S.visits.push(v); dropCancelled(); if (o.vdraft) vdraftDrop(o.vdraft); if (o.referTo) referAdd(v.childId, v.team, o.referTo, o.referWhy, o.referNote, v.date, v.id);
     save(); toast(old ? 'Changes saved' : o.referTo ? 'Visit saved. Referred to ' + referLabel(o.referTo) : 'Visit saved', 'ok'); go(old ? '#/visitrep/' + v.id : o.back === 'pu' && v.purpose === 'School visit' ? '#/pupil/' + v.childId : o.back === 'sv' && v.purpose === 'School visit' && visitSchool(v) ? '#/schoolvisit?sn=' + encodeURIComponent(visitSchool(v)) + '&d=' + v.date : '#/visits?vt=' + v.team + '&m=' + v.date.slice(0, 7));
   },
   edu(o) {
@@ -4653,7 +4737,7 @@ const FORMS = {
   handover(o) {
     if (!o.from || !o.to || o.from === o.to) return toast('Choose two different people', 'no');
     const list = S.children.filter(c => c.responsible === o.from && c.status !== 'Closed');
-    for (const c of list) { c.responsible = o.to; addMove(c.id, 'handover', today(), { from: o.from, to: o.to, note: 'Followed by ' + staffName(o.to) + ' instead of ' + staffName(o.from) }); }
+    for (const c of list) { c.responsible = o.to; addMove(c.id, 'handover', today(), { from: o.from, to: o.to, note: 'Handed over from ' + staffName(o.from) + ' to ' + staffName(o.to) }); }
     save(); toast(list.length + ' people moved to ' + staffName(o.to), 'ok'); render();
   },
   bulkclose(o) {
@@ -4705,14 +4789,51 @@ function draftRestore() {
   const cq = route().q.get('child'), tq = route().q.get('t'); if (cq && d.vals.childId && String(d.vals.childId) !== String(cq)) return; if (tq && d.vals.team && d.vals.team !== tq) return;
   if ((d.hid || '') !== draftHid(f)) return;
   if (d.vals.childId && !cq && f.querySelector('.cpick') && child(d.vals.childId)) { const cp = f.querySelector('.cpick'); cp.innerHTML = `<span>${cp.querySelector('span') ? cp.querySelector('span').innerHTML : ''}</span>` + childPickInner(cp.dataset.name, d.vals.childId); }
+  const n = formFill(f, d.vals);
+  if (n && UI.draftTold !== d.at) { UI.draftTold = d.at; toast(d.photo && !UI.photoPending ? 'Your text is back. Choose the photo again.' : 'Your text is back'); /* beta 1.65: a photo chosen and not saved does not come back, and nothing said so */ }
+}
+function formFill(f, vals) {
   let n = 0;
-  for (const el of f.elements) { if (!el.name || !(el.name in d.vals) || el.type === 'file' || el.type === 'hidden') continue; const v = d.vals[el.name];
+  for (const el of f.elements) { if (!el.name || !(el.name in vals) || el.type === 'file' || el.type === 'hidden') continue; const v = vals[el.name];
     if (el.type === 'checkbox') { const hit = v && v.cb && v.cb.find(x => x[0] === el.value); if (hit && el.checked !== hit[1]) { el.checked = hit[1]; n++; } }
     else if (el.type === 'radio') { if (el.value === v && !el.checked) { el.checked = true; n++; } }
     else if (el.tagName === 'SELECT') { if (el.value !== v && [...el.options].some(x => x.value === v)) { el.value = v; n++; } }
     else if (el.value !== v) { el.value = v; n++; } }
-  if (n && UI.draftTold !== d.at) { UI.draftTold = d.at; toast(d.photo && !UI.photoPending ? 'Your text is back. Choose the photo again.' : 'Your text is back'); /* beta 1.65: a photo chosen and not saved does not come back, and nothing said so */ }
+  return n;
 }
+/* beta 1.71 (the owner, 18/12: "home visits: when you save it sends it at once; save it to continue later, then send"). A visit kept with
+   Finish later stays on this device, for the person who wrote it, until it is sent or deleted; Monitoring lists it on top. It is never
+   sent to the database, so it is counted nowhere and the Education office does not see it */
+const VDRAFT_KEY = 'cyp-visit-drafts';
+function vdrafts() { let a = []; try { a = JSON.parse(lsGet(VDRAFT_KEY) || '[]'); } catch (e) {} return Array.isArray(a) ? a : []; }
+function vdraftsMine() { return USER ? vdrafts().filter(d => d.by === USER.id) : []; }
+function vdraftDrop(id) { lsSet(VDRAFT_KEY, JSON.stringify(vdrafts().filter(d => d.id !== id))); }
+function vdraftKeep(f) {
+  const vals = {}; for (const el of f.elements) { if (!el.name || el.type === 'file' || el.type === 'submit' || el.type === 'button') continue;
+    if (el.type === 'checkbox') (vals[el.name] = vals[el.name] || { cb: [] }).cb.push([el.value, el.checked]); else if (el.type === 'radio') { if (el.checked) vals[el.name] = el.value; } else vals[el.name] = el.value; }
+  if (!vals.childId) { toast('Choose a person', 'no'); return; }
+  const id = vals.vdraft || uid('vd'); delete vals.vdraft;
+  const list = vdrafts().filter(d => d.id !== id); list.push({ id, by: USER.id, at: Date.now(), team: vals.team || '', childId: String(vals.childId), back: vals.back || '', vals });
+  lsSet(VDRAFT_KEY, JSON.stringify(list)); draftClear(); toast('Kept on this ' + (isPhone() ? 'phone' : 'computer') + '. Not sent', 'ok'); go('#/visits' + (vals.team ? '?vt=' + vals.team : ''));
+}
+function vdraftFill() {
+  const id = route().q.get('draft'), f = id && document.querySelector('form[data-form="visit"]'); if (!f || f.dataset.vdone === id) return;
+  const d = vdraftsMine().find(x => x.id === id); if (!d) return; f.dataset.vdone = id;
+  let a = null; try { a = JSON.parse(lsGet(DRAFT_KEY) || 'null'); } catch (e) {} if (a && a.key === draftKey() && a.at > d.at && a.by === USER.id) return; /* the text typed after Continue is newer */
+  formFill(f, d.vals);
+}
+function vdraftCard() {
+  const L = vdraftsMine().sort((a, b) => b.at - a.at); if (!L.length) return '';
+  return `<section class="card vdrafts" id="vdrafts"><h2>Visits not sent · ${L.length}</h2><p class="sub">Kept on this ${isPhone() ? 'phone' : 'computer'} only.</p>${L.map(d => { const c = child(d.childId);
+    return `<div class="vdraft"><div><b>${c ? esc(fullName(c)) : 'A person no longer here'}</b><div class="sub">${esc(d.team ? teamLabel(d.team) : '')}${d.vals.date ? ' · visit of ' + esc(fmtDate(d.vals.date)) : ''} · kept ${esc(fmtDate(new Date(d.at).toISOString().slice(0, 10)))}</div></div>
+    <div class="tbtns">${c ? `<a class="btn sm pri" href="#/visit/new?child=${esc(c.id)}${d.team ? '&t=' + esc(d.team) : ''}${d.back ? '&back=' + esc(d.back) : ''}&draft=${esc(d.id)}">Continue</a>` : ''}<button type="button" class="btn sm" data-vdrop="${esc(d.id)}">Delete</button></div></div>`; }).join('')}</section>`;
+}
+document.addEventListener('click', async e => {
+  const k = e.target.closest && e.target.closest('[data-vdraft]'); if (k) { e.preventDefault(); const f = k.closest('form'); if (f) vdraftKeep(f); return; }
+  const x = e.target.closest && e.target.closest('[data-vdrop]'); if (!x) return; e.preventDefault();
+  const a = await askBox({ title: 'Delete this visit not sent?', body: 'What was written is lost.', ok: 'Delete', keep: 'Keep it' }); if (a == null) return;
+  vdraftDrop(x.dataset.vdrop); toast('Deleted', 'ok'); render();
+});
 document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('form[data-form]'); if (f) draftSave(f); });
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('form[data-form] a.btn'); if (a) draftClear(); }, true);
 document.addEventListener('click', e => {
@@ -4834,9 +4955,9 @@ window.addEventListener('hashchange', () => { UI.photoPending = null; UI.photoFo
 
 const CHILD_COLS = [
   { key: 'id', label: 'ID' }, { key: 'name', label: 'First name' }, { key: 'surname', label: 'Surname' }, { key: 'nickname', label: 'Nickname' }, { key: 'sex', label: 'Sex' },
-  { label: 'Age', get: c => curAge(c) }, { key: 'dob', label: 'Date of birth' }, { label: 'Centre', get: c => (SECTIONS[c.section] || {}).label || c.section },
+  { label: 'Age', get: c => curAge(c) }, { key: 'dob', label: 'Date of birth' }, { label: 'Phase', get: c => (SECTIONS[c.section] || {}).label || c.section },
   { key: 'residence', label: 'Residence' }, { label: 'Status', get: c => STATUS_LABEL[c.status] || c.status }, { key: 'entryDate', label: 'Date of entry' }, { key: 'referredBy', label: 'Referred by' },
-  { label: 'Followed by', get: c => staffName(c.responsible) }, { label: 'Programmes', get: c => (c.programmes || []).join('; ') }, { label: 'ABA', get: c => isAba(c) ? 'Yes' : '' }, { key: 'streetCat', label: 'Street situation' }, { key: 'relStreet', label: 'Relatives on the street' }, { key: 'relStreetWho', label: 'Which relatives' }, { label: 'Back on the street', get: c => backLabel(c.backStreet) }, { key: 'backStreetDate', label: 'Found on the street again on' }, { label: 'Support', get: c => (c.support || []).join('; ') },
+  { label: 'Received by', get: c => staffName(c.responsible) }, { label: 'Programmes', get: c => (c.programmes || []).join('; ') }, { label: 'ABA', get: c => isAba(c) ? 'Yes' : '' }, { key: 'streetCat', label: 'Street situation' }, { key: 'relStreet', label: 'Relatives on the street' }, { key: 'relStreetWho', label: 'Which relatives' }, { label: 'Back on the street', get: c => backLabel(c.backStreet) }, { key: 'backStreetDate', label: 'Found on the street again on' }, { label: 'Support', get: c => (c.support || []).join('; ') },
   { key: 'compound', label: 'Compound' }, { key: 'familyAddress', label: 'Family address' }, { key: 'contact', label: 'Contact' }, { key: 'guardianName', label: 'Guardian' }, { key: 'guardianRelation', label: 'Guardian relation' },
   { key: 'schoolType', label: 'School type' }, { key: 'schoolName', label: 'School' }, { key: 'grade', label: 'Grade' }, { key: 'reintegrationDate', label: 'Reintegrated on' }, { key: 'closeDate', label: 'Closed on' }, { key: 'closeReason', label: 'Close reason' },
   { label: 'Last home visit', get: c => lastHomeVisit(c) }
@@ -5534,13 +5655,7 @@ document.addEventListener('change', e => {
     s.staffIds = Array.from(ids); s.staff = s.staffIds.map(staffName).join(', '); luigiClean(); save(); render(); return;
   }
   if (el.dataset.lnote) { const sh = lSheet(el.dataset.lnote), v = el.value.trim(), f = el.dataset.lf === 'findings' ? 'findings' : 'notes'; const s = luigiSess(el.dataset.d, sh.type, !!v); touchSheet(el.dataset.d, sh.type)[f] = 1; if (s) { s[f] = v; luigiClean(); save(); toast(f === 'findings' ? 'Findings saved' : 'Note saved', 'ok'); } return; }
-  if (el.id === 'photofile' && el.files[0]) {
-    const img = new Image(), url = URL.createObjectURL(el.files[0]);
-    img.onload = () => { const k = Math.min(1, 280 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      UI.photoPending = cv.toDataURL('image/jpeg', 0.7); UI.photoFor = draftKey(); URL.revokeObjectURL(url); const pv = $('#photoprev'); if (pv) pv.innerHTML = `<img src="${UI.photoPending}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`; };
-    img.onerror = () => toast('Could not read this picture', 'no');
-    img.src = url;
-  }
+  if (el.id === 'photofile' && el.files[0]) { const f = el.files[0]; photoSmall(f).then(d => d ? photoSet(d) : toast(photoBadText(f), 'no')); }
 });
 
 /* ================= Monthly plan of home visits, Luigi family steps, "where to go" by centre ================= */
@@ -5695,7 +5810,7 @@ function planCard(m, team, centre) {
   const P = pendingData(), due = (team === 'all' || team === 'Family') ? P.due.filter(x => vcIn(x.c, 'Family', centre) && !plans().some(p => String(p.childId) === String(x.c.id) && p.month === m && planTeam(p) === 'Family')) : [];
   const chipOf = st => st.k === 'done' ? `<span class="chip c-green">Done ${esc(fmtDate(st.v.date))}</span>` : st.k === 'tried' ? `<span class="chip c-orange">Tried ${esc(fmtDate(st.v.date))}, nobody found</span>` : '<span class="chip">To do</span>';
   const past = m < thisMonth();
-  const row = ({ p, c, st }) => `<div class="it">${avatar(c, 34)}<div class="w"><b>${childLink(c)}</b><span>${team === 'all' ? '<em class="tm">' + esc(teamLabel(planTeam(p))) + '</em> · ' : ''}${esc(SECTIONS[c.section].label)} · ${team === 'School' ? esc(gradeLabel(c.grade) || 'class not written') : esc(p.purpose) + (c.familyAddress ? ' · ' + esc(c.familyAddress) : '') + (c.guardianName ? ' · ' + esc(c.guardianName) : '') + (c.contact ? ' · ' + esc(c.contact) : '')}</span></div>${chipOf(st)}${st.k !== 'done' ? (team === 'School' ? `<a class="btn sm" href="#/visit/new?child=${esc(c.id)}&t=School&back=sv">Fill the form</a>` : `<a class="btn sm" href="#/visit/new?child=${esc(c.id)}&t=${planTeam(p)}">Record a visit</a>`) : ''}${st.k === 'planned' ? `<button class="btn sm" data-pact="unplan" data-id="${esc(p.id)}" aria-label="Remove ${esc(fullName(c))} from the plan">Remove</button>` : ''}</div>`;
+  const row = ({ p, c, st }) => `<div class="it">${avatar(c, 34)}<div class="w"><b>${childLink(c)}</b><span>${team === 'all' ? '<em class="tm">' + esc(teamLabel(planTeam(p))) + '</em> · ' : ''}${esc(SECTIONS[c.section].label)} · ${team === 'School' ? esc(gradeLabel(c.grade) || 'class not written') : esc(p.purpose) + (c.familyAddress ? ' · ' + esc(c.familyAddress) : '') + (c.guardianName ? ' · ' + esc(c.guardianName) : '') + (c.contact ? ' · ' + esc(c.contact) : '')}</span></div>${p.day ? `<span class="chip c-blue">${esc(pdShort(p.day))}</span>` : ''}${chipOf(st)}${st.k !== 'done' ? (team === 'School' ? `<a class="btn sm" href="#/visit/new?child=${esc(c.id)}&t=School&back=sv">Fill the form</a>` : `<a class="btn sm" href="#/visit/new?child=${esc(c.id)}&t=${planTeam(p)}">Record a visit</a>`) : ''}${st.k === 'planned' ? `<button class="btn sm" data-pact="unplan" data-id="${esc(p.id)}" aria-label="Remove ${esc(fullName(c))} from the plan">Remove</button>` : ''}</div>`;
   const block = k => { const l = list.filter(x => centreOf(x.c) === k); if (!l.length) return centre === k ? '' : '';
     const groups = {}; for (const x of l) (groups[place(x.c)] = groups[place(x.c)] || []).push(x);
     return `<div class="cgrp" style="--c:${CENTRE_COLOR[k]}"><b>${esc(CENTRE_LABEL[k])}</b><span>${l.length} ${l.length === 1 ? 'person' : 'people'} · ${l.filter(x => x.st.k === 'done').length} done</span></div>` + Object.entries(groups).sort((a, b) => b[1].length - a[1].length).map(([g, gl]) => `<div class="grp">${esc(g)} · ${gl.length}</div>` + gl.map(row).join('')).join(''); };
@@ -5802,7 +5917,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-pact]'); if (!b) return;
   const act = b.dataset.pact;
   if (act === 'plan') { const c = child(b.dataset.id), tm = b.dataset.team || teamFor(c), rf = b.dataset.ref && S.events.find(x => x.id === b.dataset.ref);
-    if (rf && !referClosed(rf.id) && referCan(rf)) { addPlan(b.dataset.id, b.dataset.m, tm); S.events.push({ id: uid('e'), childId: String(rf.childId), type: 'Referral closed', ref: rf.id, date: today(), note: 'Visit planned for ' + fmtMonth(b.dataset.m), by: USER.id }); save(); toast(fullName(c) + ' is in the plan of ' + fmtMonth(b.dataset.m) + '. The referral is closed', 'ok'); render(); return; } /* beta 1.22: planning the visit closes the referral */
+    if (rf && !referClosed(rf.id) && referCan(rf)) { addPlan(b.dataset.id, b.dataset.m, tm); if (!referSteps(rf).some(x => x.kind === 'received')) referStep(rf, 'received'); referStep(rf, 'planned', { m: b.dataset.m }); save(); toast(fullName(c) + ' is in the plan of ' + fmtMonth(b.dataset.m) + '. The referral stays open until ' + referFromText(rf) + ' closes it', 'ok'); render(); return; } /* beta 1.72: planning the visit is a step of the chain (1.22 to 1.71 closed the referral) */
     if (addPlan(b.dataset.id, b.dataset.m, tm)) { save(); toast(fullName(c) + ' is in the plan of ' + teamLabel(tm) + ' for ' + fmtMonth(b.dataset.m), 'ok'); } const q = $('#planq'), keep = q ? q.value : ''; render(); const q2 = $('#planq'); if (keep && q2) { q2.value = keep; $('#planbox').innerHTML = planSearchHtml(keep, q2.dataset.m, q2.dataset.team, q2.dataset.centre); } }
   else if (act === 'ptoggle') {
     const c = child(b.dataset.id), tm = b.dataset.team, m = b.dataset.m; if (!c) return;
@@ -5821,9 +5936,9 @@ document.addEventListener('click', e => {
   else if (act === 'unplan') { S.plans = plans().filter(p => p.id !== b.dataset.id); syncMeta().rmPlans[b.dataset.id] = Date.now(); save(); render(); }
   else if (act === 'plandue') { let n = 0; const ce = b.dataset.centre || 'all'; for (const x of pendingData().due) if (vcIn(x.c, 'Family', ce) && addPlan(x.c.id, b.dataset.m, 'Family')) n++; save(); toast(n + ' people added to the plan of the Family Section', 'ok'); render(); }
   else if (act === 'xlplan') {
-    const m = b.dataset.m, tm = b.dataset.team || 'all', ce = b.dataset.centre || 'all', rows = [['Visits by', 'Centre of the person', 'Person ID', 'Name', 'Section', 'Purpose', 'Family address', 'Compound', 'Guardian', 'Contact', 'Status', 'Visit date', 'Visited by']];
+    const m = b.dataset.m, tm = b.dataset.team || 'all', ce = b.dataset.centre || 'all', rows = [['Visits by', 'Centre of the person', 'Person ID', 'Name', 'Section', 'Purpose', 'Family address', 'Compound', 'Guardian', 'Contact', 'Status', 'Visit date', 'Visited by', 'Day planned']];
     const pl = planFor(m, tm, ce).sort((x, y) => (planTeam(x) + centreOf(child(x.childId))).localeCompare(planTeam(y) + centreOf(child(y.childId))));
-    for (const p of pl) { const c = child(p.childId), st = planStatus(p); rows.push([teamLabel(planTeam(p)), centreOf(c), c.id, fullName(c), SECTIONS[c.section].label, p.purpose, c.familyAddress || '', c.compound || '', c.guardianName || '', c.contact || '', st.k === 'done' ? 'Done' : st.k === 'tried' ? 'Tried, nobody found' : 'To do', st.v ? st.v.date : '', st.v ? byText(st.v) : '']); }
+    for (const p of pl) { const c = child(p.childId), st = planStatus(p); rows.push([teamLabel(planTeam(p)), centreOf(c), c.id, fullName(c), SECTIONS[c.section].label, p.purpose, c.familyAddress || '', c.compound || '', c.guardianName || '', c.contact || '', st.k === 'done' ? 'Done' : st.k === 'tried' ? 'Tried, nobody found' : 'To do', st.v ? st.v.date : '', st.v ? byText(st.v) : '', p.day || '']); }
     downloadXlsx('plan-of-visits-' + m + (tm === 'all' ? '' : '-' + tm.toLowerCase()) + (ce === 'all' ? '' : '-' + ce.toLowerCase()), [{ name: fmtMonth(m), rows }]);
   }
 });
@@ -5934,7 +6049,7 @@ function centreOpen(k, s) { s = s || USER; if (!s) return false; if (seesOvervie
    The others read what the child did in the file (attSumBox) */
 /* beta 1.69 (the owner, 17/12, on the proposal of the role types: "only their things"): the Education office and the Administration read the registers and no longer mark them;
    a site admin still corrects every register. The teacher of an own register marks that register only, even with the box of a centre ticked */
-function regTake(k, s) { s = s || USER; if (!s || GUEST) return false; if (!centreOpen(k, s)) return false; const R = typeof ownReg === 'function' ? ownReg(k) : null; if (R && R.keeper === s.id) return true; if (isSite(s)) return true; if (regOnly(s)) return false; return myCentres(s).includes(CENTRE_OF_REG[k] || k); }
+function regTake(k, s) { s = s || USER; if (!s || GUEST) return false; if (!centreOpen(k, s)) return false; const R = typeof ownReg === 'function' ? ownReg(k) : null; if (R && R.keeper === s.id) return true; if (isSite(s) || s.admin) return true; /* beta 1.71 (the owner, 18/12: "the head of education has no right to take attendance, why? fix"): the Education office takes every register */ if (regOnly(s)) return false; return myCentres(s).includes(CENTRE_OF_REG[k] || k); }
 /* a section of the group activities: a centre of the person, or a section whose box the person has */
 function secOpen(k, s) { s = s || USER; if (!s) return false; if (mgmtOnly(s)) return false; /* beta 1.69: the Administration records no group activity */ if (regOnly(s)) return !['Minsundu', 'Luigi', 'Nkwazi'].includes(CENTRE_OF_REG[k] || k) && hasFlag(k, s); /* beta 1.65: the teacher of such a register records no group activity of a centre */ const c = CENTRE_OF_REG[k] || k; if (['Minsundu', 'Luigi', 'Nkwazi'].includes(c)) return centreOpen(c, s); return seesOverview(s) || !myCentres(s).length || hasFlag(k, s); }
 /* a person a task can go to: the same centre, a section that works across the centres, the Education office */
@@ -6402,13 +6517,15 @@ function overviewData() {
     repDueLine(lines, ['Counseling']); referLine(lines, 'Counseling'); backLine(lines, 'Counseling'); cards.push({ k: 'Counseling', title: 'Counselling', color: '#73726E', lines }); }
   // Education office
   { const lines = [];
-    for (const x of P.reports) lines.push(L('', `${REPORTS[x.key].short || REPORTS[x.key].label} report of ${fmtMonth(x.month)}: ${x.st.prepared ? 'sent, to check' : (x.st.back ? 'sent back' : 'not sent') + ', ' + repDueText(x.month)}`, `#/reports?s=${x.key}&m=${x.month}`, x.st.prepared || !repLate(x.month) ? 'orange' : 'red'));
-    if (typeof repWaiting === 'function') { const seen = new Set(P.reports.map(x => x.month + '|' + x.key)); for (const w of repWaiting()) if (w.state === 'sent' && !seen.has(w.m + '|' + w.k)) lines.push(L('', `${repLabel(w.k)} report of ${fmtMonth(w.m)}: sent, to check`, `#/reports?s=${w.k}&m=${w.m}`, 'orange')); }
+    for (const x of P.reports) if (!(x.st.prepared && typeof repRev === 'function' && repRev(x.key) && repState(x.month, x.key).state !== 'checked')) lines.push(L('', `${REPORTS[x.key].short || REPORTS[x.key].label} report of ${fmtMonth(x.month)}: ${x.st.prepared ? 'sent, to check' : (x.st.back ? 'sent back' : 'not sent') + ', ' + repDueText(x.month)}`, `#/reports?s=${x.key}&m=${x.month}`, x.st.prepared || !repLate(x.month) ? 'orange' : 'red'));
+    if (typeof repWaiting === 'function') { const seen = new Set(P.reports.filter(x => !(x.st.prepared && repRev(x.key))).map(x => x.month + '|' + x.key)); for (const w of repWaiting()) if ((w.state === 'reviewed' || (w.state === 'sent' && !repRev(w.k))) && !seen.has(w.m + '|' + w.k)) lines.push(L('', `${repLabel(w.k)} report of ${fmtMonth(w.m)}: ${w.state === 'reviewed' ? 'with the feedback of ' + revWho() + ', to check' : 'sent, to check'}`, `#/reports?s=${w.k}&m=${w.m}`, 'orange')); }
     if (P.withIssues) lines.push(L(P.withIssues, 'open files with information missing', '#/children?go=records', 'orange'));
     if (P.review) lines.push(L(P.review, 'open files of people who seem to have left', '#/review', 'orange'));
     if (S.children.length && (P.backupDays == null || P.backupDays > 7)) lines.push(L(P.backupDays == null ? '!' : P.backupDays, P.backupDays == null ? 'No backup made on this ' + (isPhone() ? 'phone' : 'computer') + ' yet' : 'days since the last backup', USER && USER.admin ? '#/staff/data' : '#/help', 'red'));
     { const sl = spAbsentLine(spTodoLine(wkLine(referLine([], 'Sports'), 'Sports'))); if (sl.length) cards.push({ k: 'Sports', title: 'Sports', color: '#73726E', lines: sl }); }
     lines.push(...tgOfficeLines(m)); checkLine(lines); taskLine(lines); cards.push({ k: 'Admin', title: 'Education office', color: '#37352F', lines: lookOnce(cards, lines) }); }
+  /* beta 1.75: the reports that wait for the review of the supervisors of Minsundu */
+  if (typeof repWaiting === 'function' && revCan()) { const card = cards.find(c => c.k === 'Minsundu') || cards[0]; if (card) for (const w of repWaiting()) if (repRev(w.k) && (w.state === 'sent' || w.state === 'revback')) { card.lines = card.lines || []; card.lines.unshift(L('', `${repLabel(w.k)} report of ${fmtMonth(w.m)}: your feedback, by ${fmtDate(revDueDate(w.m)).replace(/ \d{4}$/, '')}`, `#/reports?s=${w.k}&m=${w.m}`, revLate(w.m) ? 'red' : 'orange')); card.empty = ''; } }
   /* a report sent back by the Education office: first line of the card of its section */
   if (typeof repWaiting === 'function') for (const w of repWaiting()) if (w.state === 'back') { const ck = w.k === 'UCC' || w.k === 'Youth' ? 'Minsundu' : w.k, card = cards.find(c => c.k === ck); if (card) { const h = `#/reports?s=${w.k}&m=${w.m}`; card.lines = (card.lines || []).filter(l => !(l && l.href === h)); /* beta 1.65: the line of the report not sent said the same report again */ card.lines.unshift(L('', `${repLabel(w.k)} report of ${fmtMonth(w.m)} sent back: ${w.R.last.note || ''}`, h, 'red')); card.empty = ''; } }
   return cards;
@@ -7027,7 +7144,7 @@ function whereHtml(c) {
   const day = t ? dayLabel(t) + (c.schoolName && !/community school|Minsundu school|Literacy class|Luigi Special|Not in school/.test(t) ? ' · ' + c.schoolName : '') : c.section === 'Luigi' ? 'Luigi Drop-in' : 'Not written';
   const lists = attCentres(c).filter(k => k !== 'Luigi');
   const cell = (q, a, s) => `<div class="w3"><span>${q}</span><b>${esc(a)}</b>${s ? `<small>${s}</small>` : ''}</div>`;
-  return `<div class="where3">${cell('Centre', sec.label || '', '')}${cell('Sleeps', sleepsText(c), '')}${cell('Education', day, (lists.length > 1 ? 'Registers: ' + lists.map(k => CENTRE_LABEL[k] || k).join(', ') : '') + (auto ? ' · to confirm' : ''))}</div>`;
+  return `<div class="where3">${cell('Phase', sec.label || '', '')}${cell('Sleeps', sleepsText(c), '')}${cell('Education', day, (lists.length > 1 ? 'Registers: ' + lists.map(k => CENTRE_LABEL[k] || k).join(', ') : '') + (auto ? ' · to confirm' : ''))}</div>`;
 }
 /* beta 1.66 (the owner, 17/12: "the centres must always share all that is produced on the children: how many times the child was at the centre, the school results;
    to see yes, to take the registers is for who works in that centre"): every person who opens a file reads the days present in each register of the child,
@@ -7052,7 +7169,7 @@ function attSumBox(c) {
 function secExplain() {
   const cell = (q, t) => `<div class="w3"><span>${q}</span><b style="font-weight:500">${t}</b></div>`;
   return `<section class="card" id="sections"><h2>Centre, where the person sleeps, education</h2>
-  <div class="where3" style="margin:10px 0 0">${cell('Centre', 'Luigi, Minsundu or Nkwazi Centre')}${cell('Sleeps', 'At Minsundu (resident) or at home')}${cell('Education', 'The school or centre of the day')}</div></section>`;
+  <div class="where3" style="margin:10px 0 0">${cell('Phase', 'Luigi, Minsundu or Nkwazi Centre')}${cell('Sleeps', 'At Minsundu (resident) or at home')}${cell('Education', 'The school or centre of the day')}</div></section>`;
 }
 function attWho(centre) { return ''; }
 
@@ -7197,7 +7314,7 @@ function reportNamesXlsx() {
   const inds = rows.filter(x => Array.isArray(x[3])), sets = inds.map(x => new Set(x[3].map(c => String(c.id))));
   const seen = new Set(), kids = []; for (const x of inds) for (const c of x[3]) if (!seen.has(String(c.id))) { seen.add(String(c.id)); kids.push(c); }
   kids.sort((x, y) => fullName(x).localeCompare(fullName(y)));
-  const head = ['ID', 'Name', 'Nickname', 'Sex', 'Age', 'Centre', 'Sleeps', 'Status', 'Compound', 'School', 'Grade'].concat(inds.map(x => (x[0] + ' ' + x[1]).trim()));
+  const head = ['ID', 'Name', 'Nickname', 'Sex', 'Age', 'Phase', 'Sleeps', 'Status', 'Compound', 'School', 'Grade'].concat(inds.map(x => (x[0] + ' ' + x[1]).trim()));
   const body = kids.map(c => [c.id, fullName(c), c.nickname || '', c.sex || '', curAge(c), (SECTIONS[c.section] || {}).label || '', c.residence || '', STATUS_LABEL[c.status] || c.status || '', c.compound || c.familyAddress || '', c.schoolName || c.schoolType || '', c.grade || ''].concat(sets.map(s => s.has(String(c.id)) ? 1 : '')));
   const tot = ['', 'Total: ' + kids.length + ' people', '', '', '', '', '', '', '', '', ''].concat(sets.map(s => s.size));
   downloadXlsx(k + (aba ? '-ABA' : '') + '-with-names-' + (p === 'M' ? m : rg.a.slice(0, 7) + '-to-' + rg.b.slice(0, 7)), [{ name: 'People', rows: [head].concat(body).concat([tot]), filter: body.length + 1 }]);
@@ -7288,22 +7405,44 @@ function photoCands(fileName) {
   near.sort((x, y) => y.common - x.common || (y.c.status !== 'Closed') - (x.c.status !== 'Closed'));
   return { exact, near: near.slice(0, 8).map(x => x.c) };
 }
+/* beta 1.71 (the owner, 18/12: some photos would not load): a picture the browser cannot open as an image is tried once more with createImageBitmap; a HEIC photo says what to do */
+function photoShrink(src, w, h) { const k = Math.min(1, 280 / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height); return cv.toDataURL('image/jpeg', 0.7); }
 function photoSmall(file) {
   return new Promise(res => { const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { const k = Math.min(1, 280 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', 0.7)); };
-    img.onerror = () => { URL.revokeObjectURL(url); res(''); }; img.src = url; });
+    img.onload = () => { URL.revokeObjectURL(url); try { res(photoShrink(img, img.naturalWidth, img.naturalHeight)); } catch (e) { res(''); } };
+    img.onerror = () => { URL.revokeObjectURL(url); (window.createImageBitmap ? createImageBitmap(file) : Promise.reject()).then(bm => res(photoShrink(bm, bm.width, bm.height))).catch(() => res('')); };
+    img.src = url; });
 }
+function photoBadText(f) {
+  const n = String((f && f.name) || '') + ' ' + String((f && f.type) || '');
+  if (/hei[cf]/i.test(n)) return 'This is a HEIC photo of an iPhone. Choose a JPG photo, or take the photo with the camera';
+  if (f && !f.size) return 'This file is empty';
+  return 'Could not read this picture. Choose a JPG or PNG photo';
+}
+function photoSet(data) { UI.photoPending = data; UI.photoFor = draftKey(); const pv = $('#photoprev'); if (pv) pv.innerHTML = `<img src="${data}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`; }
+/* beta 1.71 (the owner, 18/12: "ask access to the webcam to take a photo from the computer") */
+async function photoCam() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('This browser cannot open the camera. Choose a photo file', 'no');
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 } }, audio: false }); }
+  catch (e) { return toast(e && e.name === 'NotAllowedError' ? 'The camera is not allowed. Allow it in the browser, left of the address' : 'No camera found on this computer', 'no'); }
+  const ask = askBox({ title: 'Take a photo', html: '<video autoplay playsinline muted class="camv"></video>', ok: 'Take the photo', okCls: 'pri', keep: 'Cancel',
+    read: d => { const v = d.querySelector('video'); try { return v && v.videoWidth ? photoShrink(v, v.videoWidth, v.videoHeight) : ''; } catch (e) { return ''; } } });
+  const v = document.querySelector('#dlg video'); if (v) v.srcObject = st;
+  const data = await ask; st.getTracks().forEach(t => t.stop());
+  if (data) photoSet(data); else if (data === '') toast('The camera gave no picture. Try again', 'no');
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pcam]'); if (!b) return; e.preventDefault(); photoCam(); });
 function photosBatchHtml() {
   const B = UI.photoBatch || []; if (!B.length) return '';
   const lab = c => `${fullName(c)} · ${(SECTIONS[c.section] || {}).label || c.section} · ID ${c.id}${c.status === 'Closed' ? ' · closed' : ''}${photos()[c.id] ? ' · has a photo, it will be replaced' : ''}`;
   const n = B.filter(x => x.pick).length;
-  return `<div class="tw"><table><thead><tr><th>Picture</th><th>File</th><th>Person</th></tr></thead><tbody>${B.map((x, i) => `<tr><td>${x.src ? `<img src="${x.src}" alt="" style="width:56px;height:56px;border-radius:8px;object-fit:cover">` : 'Could not read'}</td><td>${esc(x.name)}</td><td>${x.src ? `<select class="in" data-photopick="${i}"><option value="">Do not add</option>${x.cands.map(c => `<option value="${esc(c.id)}"${String(x.pick) === String(c.id) ? ' selected' : ''}>${esc(lab(c))}</option>`).join('')}</select>${x.cands.length ? (x.sure ? '' : '<div class="sub">Not sure: choose the person, or leave "Do not add".</div>') : '<div class="sub">No person with this name.</div>'}` : ''}</td></tr>`).join('')}</tbody></table></div>
+  return `<div class="tw"><table><thead><tr><th>Picture</th><th>File</th><th>Person</th></tr></thead><tbody>${B.map((x, i) => `<tr><td>${x.src ? `<img src="${x.src}" alt="" style="width:56px;height:56px;border-radius:8px;object-fit:cover">` : esc(x.bad || 'Could not read this picture')}</td><td>${esc(x.name)}</td><td>${x.src ? `<select class="in" data-photopick="${i}"><option value="">Do not add</option>${x.cands.map(c => `<option value="${esc(c.id)}"${String(x.pick) === String(c.id) ? ' selected' : ''}>${esc(lab(c))}</option>`).join('')}</select>${x.cands.length ? (x.sure ? '' : '<div class="sub">Not sure: choose the person, or leave "Do not add".</div>') : '<div class="sub">No person with this name.</div>'}` : ''}</td></tr>`).join('')}</tbody></table></div>
   <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-act="photossave"${n ? '' : ' disabled'}>Save ${n} ${n === 1 ? 'photo' : 'photos'}</button><span class="sub">${B.length} files chosen</span></div>`;
 }
 async function photosBatchLoad(files) {
   const msg = $('#photosmsg'); if (msg) msg.innerHTML = '<p class="sub">Reading the pictures…</p>';
   const B = [];
-  for (const f of files) { const src = await photoSmall(f), k = photoCands(f.name), sure = k.exact.length === 1; B.push({ name: f.name, src, cands: k.exact.concat(k.near.filter(c => !k.exact.includes(c))), sure, pick: sure ? k.exact[0].id : '' }); }
+  for (const f of files) { const src = await photoSmall(f), k = photoCands(f.name), sure = k.exact.length === 1; B.push({ name: f.name, src, bad: src ? '' : photoBadText(f), cands: k.exact.concat(k.near.filter(c => !k.exact.includes(c))), sure, pick: sure ? k.exact[0].id : '' }); }
   B.sort((x, y) => (x.sure === y.sure ? 0 : x.sure ? 1 : -1) || x.name.localeCompare(y.name));
   UI.photoBatch = B; if (msg) msg.innerHTML = photosBatchHtml();
 }
@@ -7554,6 +7693,12 @@ document.addEventListener('change', e => {
   const el = e.target, f = el.closest ? el.closest('form[data-form="session"]') : null; if (!f) return;
   if (['type', 'date', 'centre'].includes(el.name)) { pickReset('sess'); sessGroupDraw(); }
 });
+/* beta 1.71 (the owner, 18/12: "monthly register: double click brings me to another day, on the computer, fix it for every register").
+   A box of a month register changes at each click and is drawn again; the second click of a double click changed it once more.
+   The second click of a double click on a box of a register is let go */
+const REG_CELLS = '[data-act="mcell"],[data-act="att"],[data-act="qatt"],[data-lact="cell"],[data-lact="wcell"],[data-lact="day"],[data-sact="cell"]';
+document.addEventListener('click', e => { if (!(e.detail > 1) || !e.target.closest || isPhone()) return; /* a phone: two taps in a row are two answers */ const b = e.target.closest(REG_CELLS); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest(REG_CELLS)) { e.preventDefault(); const s = getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); } }, true);
 
 /* ====================================================================
    School Section: the school visit as on the paper School Monitoring Form,
@@ -7619,20 +7764,21 @@ function attLast(c, key, days) {
 function referClosed(id) { return S.events.find(e => e.type === 'Referral closed' && e.ref === id); }
 function referOpen(to) { return S.events.filter(e => e.type === 'Referral' && !referClosed(e.id) && (!to || e.to === to) && child(e.childId)).sort((a, b) => (a.date || '').localeCompare(b.date || '')); }
 /* one open referral of a person to a section: a second one is not written (false) */
-function referAdd(childId, from, to, reason, note, date, visitId) { if (referOpen(to).some(e => String(e.childId) === String(childId))) return false; S.events.push({ id: uid('e'), childId: String(childId), type: 'Referral', date: date || today(), from: from || '', to, reason: reason || '', note: note || '', by: USER.id, visitId: visitId || '' }); }
-function referLine(lines, k) { const n = referOpen(k).length; if (n) lines.unshift({ n, text: n === 1 ? 'person referred by colleagues' : 'people referred by colleagues', href: '#/referrals?to=' + k, lvl: 'red' }); return lines; }
+function referAdd(childId, from, to, reason, note, date, visitId, parent) { if (referOpen(to).some(e => String(e.childId) === String(childId))) return false; const why = [].concat(reason || []).filter(Boolean); S.events.push({ id: uid('e'), childId: String(childId), type: 'Referral', date: date || today(), from: from || '', to, reason: why.join('; '), reasons: why, note: note || '', by: USER.id, visitId: visitId || '', parent: parent || '' }); }
 function eventLine(e) {
   if (e.type === 'Task' || TASK_EV.includes(e.type)) return taskEventLine(e);
   if (VISIT_EV.includes(e.type) || e.type === 'Visit corrected') return '';
   if (e.type === 'Record cancelled' || e.type === 'Visit cancelled') return `<b>Cancelled</b> <span class="sub">by ${esc(byText(e))}</span>${e.note ? `<div class="sub">${esc(e.note)}</div>` : ''}`;
-  if (e.type === 'Referral') { const cl = referClosed(e.id); return `<b>Referred to ${esc(referLabel(e.to))}</b>${e.from ? ' by ' + esc(referLabel(e.from)) : ''}: ${esc(e.reason || '')} ${cl ? '<span class="chip c-green">Done</span>' : '<span class="chip c-orange">Open</span>'} <span class="sub">${esc(byText(e))}</span>${e.note ? `<div>${esc(e.note)}</div>` : ''}`; }
+  if (e.type === 'Referral') { const cl = referClosed(e.id); return `<b>Referred to ${esc(referLabel(e.to))}</b> by ${esc(referFromText(e))}: ${esc(e.reason || '')} ${cl ? '<span class="chip c-green">Done</span>' : '<span class="chip c-orange">Open</span>'} <span class="sub">${esc(byText(e))}</span>${e.note ? `<div>${esc(e.note)}</div>` : ''} <a class="btn sm" href="#/referrals/${esc(e.id)}">Open the referral</a>`; }
   if (e.type === 'Case study') return caseSees(e) ? `<b>Case study</b> <span class="sub">${esc(caseSecLabel(e.section))} · by ${esc(byText(e))}</span> <a class="btn sm" href="#/case/${esc(e.id)}">Open the case study</a>` : '<b>Case study</b> <span class="sub">' + HIDDEN_TXT + '</span>';
   if (e.type === 'Case study changed') return '';
   if (e.type === 'Player profile') return `<b>Player profile · ${esc(e.sport)}</b> <span class="sub">by ${esc(byText(e))}</span>`;
   if (e.type === 'Sport player') return `<b>${e.on ? 'Joined' : 'Left'} ${esc(String(e.sport || '').toLowerCase())}</b> <span class="sub">${esc(byText(e))}</span>${e.why ? `<div>${esc(e.why)}</div>` : ''}`;
   if (e.type === 'Sport follow up') return `<b>Follow up · ${esc(e.sport)}</b> <span class="sub">${esc(byText(e))} · ${esc((SP_FOLLOW.find(x => x[0] === e.out) || ['', ''])[1])}</span>${e.note ? `<div>${esc(e.note)}</div>` : ''}`;
   if (e.type === 'Register list') return `<b>${e.on ? 'Put on the register' : 'Taken off the register'} · ${esc(CENTRE_LABEL[e.reg] || e.reg)}</b> <span class="sub">${esc(byText(e))}${e.why ? ' · ' + esc(e.why) : ''}</span>`;
+  if (e.type === 'Register checked') return `<b>Still comes · checked on the register of ${esc(CENTRE_LABEL[e.centre] || e.centre || '')}</b> <span class="sub">${esc(byText(e))}</span>`;
   if (e.type === 'After school') return `<b>After school · ${esc(e.way || 'choice taken off')}</b> <span class="sub">${esc(byText(e))}</span>${e.note ? `<div>${esc(e.note)}</div>` : ''}`;
+  if (e.type === 'Referral step') { const r = S.events.find(x => x.id === e.ref && x.type === 'Referral'); return `<b>${esc(e.kind === 'planned' ? 'Visit planned for ' + (e.d ? pdLong(e.d) : fmtMonth(e.m)) : referStepText(e.kind))}</b>${r ? ' · referral to ' + esc(referLabel(r.to)) : ''} <span class="sub">${esc(byText(e))}</span>${e.note ? `<div>${esc(e.note)}</div>` : ''}${r ? ` <a class="btn sm" href="#/referrals/${esc(r.id)}">Open the referral</a>` : ''}`; }
   if (e.type === 'Referral closed') return `<b>Referral closed</b> <span class="sub">${esc(byText(e))}</span>${e.note ? `<div>${esc(e.note)}</div>` : ''}`;
   const kid = child(e.childId), open = CONF_EVENTS.includes(e.type) ? seesProtection(kid, e) : HEALTH_EVENTS.includes(e.type) ? (seesHealth(kid) || e.by === USER.id) : true;
   return `<b>${esc(e.type)}</b> <span class="sub">recorded by ${esc(byText(e))}</span>${e.note ? `<div>${open ? esc(e.note) : hiddenChip()}</div>` : ''}`;
@@ -7654,45 +7800,46 @@ function refIcon(k) { const p = (typeof PLACE_ICON !== 'undefined' && PLACE_ICON
 /* beta 1.21 (comment of 2/12): the people of the section that receives the child act on a referral; the others, the Education office too, see it */
 function referCan(e) { return !!USER && hasFlag(e.to); }
 function referItem(e) {
-  /* beta 1.22 (comment of 2/12): less to read. The route, the child, the reason, who and when; the Family and School Sections plan the visit,
-     and the plan closes the referral (the visit is then recorded from Monitoring); the other sections write what was done */
-  const c = child(e.childId), can = referCan(e), team = TEAM_KEYS.includes(e.to);
-  const months = [0, 1, 2].map(i => addMonths(thisMonth(), i));
+  /* beta 1.22 (comment of 2/12): less to read. The route, the child, the reason, who and when. Beta 1.72: the state of the chain
+     (who has to act, red after REF_LATE days) and the buttons of the open step (refchain.js) */
+  const c = child(e.childId);
   return `<article class="cyp-card cyp-referral refit">
-    <p class="cyp-referral__route label-caps">${refIcon(e.from)}${esc(referLabel(e.from) || 'A section')} ${dsIcon('arrow')} ${refIcon(e.to)}${esc(referLabel(e.to))}</p>
+    <p class="cyp-referral__route label-caps">${refIcon(e.from)}${esc(referFromText(e))} ${dsIcon('arrow')} ${refIcon(e.to)}${esc(referLabel(e.to))}</p>
     <p class="refchild"><b>${childLink(c)}</b> ${centreChip(c)}</p>
     <p class="refwhy">${esc(e.reason || 'No reason written')}${e.note ? ` · <span class="refnote">${esc(e.note.length > 90 ? e.note.slice(0, 90) + '…' : e.note)}</span>` : ''}</p>
-    <p class="small cyp-referral__meta">${esc(byText(e))}, ${esc(fmtDate(e.date))}</p>
-    ${!can ? `<p class="small refro">${esc(referLabel(e.to))} plans what to do.</p>` : team ? `<div class="refplan"><span class="sec">Plan the visit</span><div class="refmonths">${months.map(m => `<button type="button" class="btn" data-pact="plan" data-ref="${esc(e.id)}" data-id="${esc(c.id)}" data-m="${m}" data-team="${esc(e.to)}" aria-label="Plan the visit for ${esc(fmtMonth(m))}">${esc(fmtMonth(m).replace(/^(\w{3})\w*/, '$1'))}</button>`).join('')}</div></div>`
-      : `<form data-form="referdone" class="refdone"><input type="hidden" name="id" value="${esc(e.id)}"><input class="in" name="note" placeholder="What was done" aria-label="What was done" required><button class="btn sm pri">Done</button></form>`}
+    <p class="small cyp-referral__meta">${esc(fmtDate(e.date))} ${referStateChip(e)} <a class="btn sm" href="#/referrals/${esc(e.id)}">Open the referral</a></p>
+    ${referAct(e)}
   </article>`;
 }
 /* what the colleagues asked of a section: shown where that section works (Monitoring, Activities) */
-function referFor(team, centre) { return referOpen().filter(e => (TEAM_KEYS.includes(team) || team === 'Sports' ? e.to === team : team === 'Others' ? e.to !== 'Family' && e.to !== 'School' : true) && (!centre || centre === 'all' || centreOf(child(e.childId)) === centre)); }
 function referTeamBox(team, centre) { const l = referFor(team, centre); return l.length ? `<section class="card refcard" id="refteam"><h2>Referred by colleagues · ${l.length}</h2>${l.map(referItem).join('')}</section>` : ''; }
 function vReferNew(r) {
   const cid = r.q.get('child'), c = cid ? child(cid) : null;
   return `<div class="top"><div><h1>Refer a person</h1><p class="lead">The section finds it in its To do.</p></div><a class="btn pgb" href="#/referrals">Back</a></div>
-  <form class="card" data-form="refer" style="max-width:720px">
-    <div class="fs two">${childPick('id', c ? c.id : '', 'Person *')}${field('From', 'from', '', 'select', { options: opt(REFER_TO.map(([v, l]) => ({ v, l })), referFrom(), 'Choose') })}${field('To', 'referTo', '', 'select', { req: true, options: opt(REFER_TO.map(([v, l]) => ({ v, l })), '', 'Choose') })}
-      ${field('Why', 'referWhy', '', 'select', { req: true, options: opt(REFER_WHY, '', 'Choose') })}${field('Date', 'date', today(), 'date', { req: true })}${field('Note for that section', 'referNote', '', 'textarea', { wide: true, rows: 3 })}</div>
+  <form class="card" data-form="refer" style="max-width:720px">${r.q.get('parent') ? `<input type="hidden" name="parent" value="${esc(r.q.get('parent'))}">` : ''}
+    <div class="fs two">${childPick('id', c ? c.id : '', 'Person *')}${referFromField()}${field('To', 'referTo', '', 'select', { req: true, options: opt(REFER_TO.map(([v, l]) => ({ v, l })), '', 'Choose') })}
+      ${field('Date', 'date', today(), 'date', { req: true })}${referWhyField(true)}${field('Note for that section', 'referNote', '', 'textarea', { wide: true, rows: 3 })}</div>
     <button class="btn pri" style="margin-top:12px">Refer</button></form>`;
 }
 function referFrom() { return myTeam() || myCentre() || (hasFlag('Sports') ? 'Sports' : ''); }
+/* beta 1.71 (the owner, 18/12: "refer from can be automatic, and can be the name of who is doing the referral"; "put the option to select multiple reasons") */
+function referFromField() { const k = referFrom(); return `<input type="hidden" name="from" value="${esc(k)}"><p class="f"><span>From</span><b>${esc(USER ? byText({ by: USER.id }) : '')}</b>${k ? `<span class="sub" style="font-weight:400">${esc(referLabel(k))}</span>` : ''}</p>`; }
+function referWhyField(req) { return `<div class="f wide refwhyf"><span>Why${req ? ' <span class="req">*</span>' : ''} <span class="sub" style="font-weight:400">One or more</span></span>${checks('referWhy', REFER_WHY, [])}</div>`; }
+function referFromText(e) { return [e.by ? byText(e) : '', referLabel(e.from)].filter(Boolean).join(', ') || 'A section'; }
 function referBox(c) {
   const list = referOpen().filter(e => String(e.childId) === String(c.id)); if (!list.length) return '';
   return `<section class="card refcard"><h2>Referred to another section · ${list.length}</h2>${list.map(referItem).join('')}</section>`;
 }
 function referFields() {
   return `${field('Refer to another section', 'referTo', '', 'select', { options: opt(REFER_TO.map(([v, l]) => ({ v, l })), '', 'No') })}
-      ${field('Why', 'referWhy', '', 'select', { options: opt(REFER_WHY, '', 'Choose') })}
+      ${referWhyField(false)}
       ${field('Note for that section', 'referNote', '', 'text', { wide: true })}`;
 }
 function vRefer(c) {
   return `<div class="top"><div><h1>Refer ${esc(fullName(c))}</h1><p class="lead">The other section finds it in its To do.</p></div><a class="btn pgb" href="#/child/${esc(c.id)}">Back</a></div>
   <form class="card" data-form="refer" style="max-width:720px"><input type="hidden" name="id" value="${esc(c.id)}">
-    <div class="fs two">${field('From', 'from', '', 'select', { options: opt(REFER_TO.map(([v, l]) => ({ v, l })), referFrom(), 'Choose') })}${field('To', 'referTo', '', 'select', { req: true, options: opt(REFER_TO.map(([v, l]) => ({ v, l })), '', 'Choose') })}
-      ${field('Why', 'referWhy', '', 'select', { req: true, options: opt(REFER_WHY, '', 'Choose') })}${field('Date', 'date', today(), 'date', { req: true })}${field('Note for that section', 'referNote', '', 'textarea', { wide: true, rows: 3 })}</div>
+    <div class="fs two">${referFromField()}${field('To', 'referTo', '', 'select', { req: true, options: opt(REFER_TO.map(([v, l]) => ({ v, l })), '', 'Choose') })}
+      ${field('Date', 'date', today(), 'date', { req: true })}${referWhyField(true)}${field('Note for that section', 'referNote', '', 'textarea', { wide: true, rows: 3 })}</div>
     <button class="btn pri" style="margin-top:12px">Refer</button></form>`;
 }
 function vReferrals(r) {
@@ -7700,8 +7847,8 @@ function vReferrals(r) {
   const open = referOpen(to), done = S.events.filter(e => e.type === 'Referral' && referClosed(e.id) && (!to || e.to === to) && child(e.childId)).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 30);
   return `<div class="top"><div><h1>Referrals between sections</h1><p class="lead">One section asks another to follow a person.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="in" data-filter="to" style="width:auto" aria-label="Referred to">${opt([{ v: 'all', l: 'To every section' }].concat(REFER_TO.map(([v, l]) => ({ v, l: 'To ' + l }))), to || 'all')}</select><button class="btn sm" data-act="xl" data-k="referrals">Export in Excel</button><a class="btn pri" href="#/referrals/new">Refer a person</a></div></div>
-  <section class="card refcard"><h2>Open · ${open.length}</h2>${open.some(referCan) ? '<p class="sub" style="margin:2px 0 6px">Plan the visit, or write what was done. The referral then leaves this list.</p>' : ''}${open.length ? open.map(referItem).join('') : '<p class="empty">No open referral.</p>'}</section>
-  <section class="card"><h2>Done · ${done.length}</h2>${done.length ? done.map(e => { const c = child(e.childId), cl = referClosed(e.id); return `<div class="it"><div class="w"><b>${childLink(c)}</b><span>${esc(referLabel(e.from) || 'A section')} → ${esc(referLabel(e.to))}: ${esc(e.reason || '')} · ${esc(fmtDate(e.date))}</span><span>Done ${esc(fmtDate(cl.date))} by ${esc(byText(cl))}: ${esc(cl.note || '')}</span></div></div>`; }).join('') : '<p class="empty">Nothing yet.</p>'}</section>`;
+  <section class="card refcard"><h2>Open · ${open.length}</h2>${open.some(referCan) ? '<p class="sub" style="margin:2px 0 6px">Tap Received, plan the visit or send the answer. Who referred then closes the referral.</p>' : ''}${open.length ? open.map(referItem).join('') : '<p class="empty">No open referral.</p>'}</section>
+  <section class="card"><h2>Closed · ${done.length}</h2>${done.length ? done.map(e => { const c = child(e.childId), cl = referClosed(e.id); return `<div class="it"><div class="w"><b>${childLink(c)}</b><span>${esc(referFromText(e))} → ${esc(referLabel(e.to))}: ${esc(e.reason || '')} · ${esc(fmtDate(e.date))}</span><a class="btn sm" href="#/referrals/${esc(e.id)}" style="margin-top:4px;align-self:flex-start">Open the referral</a><span>Closed ${esc(fmtDate(cl.date))} by ${esc(byText(cl))}: ${esc(cl.note || '')}</span></div></div>`; }).join('') : '<p class="empty">Nothing yet.</p>'}</section>`;
 }
 
 /* ---------- the school visit: the fields of the School Monitoring Form ---------- */
@@ -7864,8 +8011,7 @@ const SCHOOL_COLS = [{ label: 'School', get: r => r.school }, { label: 'ID', get
 function promotedIn(y) { const all = [], ok = []; for (const c of S.children) { const r = (c.terms || []).filter(x => x.y === y && x.yearEnd && x.yearEnd !== 'Results not out yet').sort((a, b) => b.t - a.t)[0]; if (!r) continue; all.push(c); if (/^Promoted|^Completed/.test(r.yearEnd)) ok.push(c); } return { all, ok }; }
 
 /* ---------- saving ---------- */
-FORMS.refer = function (o) { const c = child(o.id); if (!c) return toast('Choose a person', 'no'); if (!o.referTo) return toast('Choose the section', 'no'); if (o.from && o.from === o.referTo) return toast('A referral goes to another section', 'no'); if (referAdd(c.id, o.from, o.referTo, o.referWhy, o.referNote, o.date) === false) return toast('A referral to ' + referLabel(o.referTo) + ' is open for this person already', 'no'); save(); toast('Referred to ' + referLabel(o.referTo), 'ok'); go('#/child/' + c.id); };
-FORMS.referdone = function (o) { const e = S.events.find(x => x.id === o.id); if (!e || referClosed(e.id)) return render(); if (!referCan(e)) { toast('Only ' + referLabel(e.to) + ' closes this referral', 'no'); return render(); } S.events.push({ id: uid('e'), childId: String(e.childId), type: 'Referral closed', ref: e.id, date: today(), note: (o.note || '').trim(), by: USER.id }); save(); toast('Referral closed', 'ok'); render(); };
+FORMS.refer = function (o) { const c = child(o.id); if (!c) return toast('Choose a person', 'no'); if (!o.referTo) return toast('Choose the section', 'no'); if (o.from && o.from === o.referTo) return toast('A referral goes to another section', 'no'); if (![].concat(o.referWhy || []).length) return toast('Tick at least one reason', 'no'); if (referAdd(c.id, o.from, o.referTo, o.referWhy, o.referNote, o.date, '', referParentOk(o.parent, c) ? o.parent : '') === false) return toast('A referral to ' + referLabel(o.referTo) + ' is open for this person already', 'no'); save(); toast('Referred to ' + referLabel(o.referTo), 'ok'); go(referParentOk(o.parent, c) ? '#/referrals/' + o.parent : '#/child/' + c.id); };
 FORMS.term = function (o) {
   const c = child(o.id), y = Number(o.y), t = Number(o.t); if (!c || !y || ![1, 2, 3].includes(t)) return toast('Write the year and the term', 'no');
   const subjects = []; for (let i = 0; i < 10; i++) { const s = (o['ms' + i] || '').trim(); if (s) subjects.push({ s, t1: (o['m1' + i] || '').trim(), t2: (o['m2' + i] || '').trim(), e: (o['me' + i] || '').trim(), g: (o['mg' + i] || '').trim() }); }
@@ -7966,6 +8112,419 @@ function schoolReportLists(m) {
     <h3 style="margin:18px 0 6px">Schools visited in ${esc(fmtMonth(m))} · ${schools.length}</h3>
     ${schools.length ? `<div class="tw"><table><thead><tr><th>School</th><th class="n">Learners visited</th></tr></thead><tbody>${schools.map(([n, set]) => `<tr><td>${esc(n)}</td><td class="n">${set.size}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No validated school visit this month.</p>'}`;
 }
+
+/* beta 1.71 (the owner, 18/12: "the Family Section sees the referrals but cannot open them; they should open the whole referral"; "see the whole history").
+   The page of one referral: who referred, to whom, every reason, the note whole, what the colleague wrote before, what was done, then every referral of the person, oldest first */
+function referStory(c) {
+  return S.events.filter(e => e.type === 'Referral' && String(e.childId) === String(c.id)).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0));
+}
+function referDoneText(e) {
+  const cl = referClosed(e.id); if (!cl) return '<span class="chip c-orange">Open</span>';
+  const pl = (S.plans || []).find(p => p.ref === e.id || (String(p.childId) === String(e.childId) && p.team === e.to && (p.createdAt || '') >= (e.date || '')));
+  return `<span class="chip c-green">Done</span> <span class="sub">${esc(fmtDate(cl.date))}, ${esc(byText(cl))}</span>${cl.note ? `<div>${esc(cl.note)}</div>` : ''}${pl ? `<div class="sub">Visit planned for ${esc(fmtMonth(pl.month))}</div>` : ''}`;
+}
+function refDl(rows) { return '<dl class="dl">' + rows.map(x => '<dt>' + esc(x[0]) + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl>'; }
+/* ====================================================================
+   The chain of a referral (beta 1.72; the owner, 18/12: "the chain of referrals visualised clearly, with the assessment of the other
+   section and the whole history"; 19/12, on the proposal: red after 14 days with no step).
+   A referral stays open until the person who referred closes it. Each step is the event "Referral step" (ref, kind, note, m):
+   received, planned (m = month), answer, back (a question to the section). A visit of the section to the person after the referral
+   is its assessment, a referral made from this one (parent) is "referred on". Older versions read the referral and "Referral closed"
+   as before: the steps are new lines they leave aside.
+   ==================================================================== */
+const REF_LATE = 14;
+function referSteps(e) { return S.events.filter(x => x.type === 'Referral step' && x.ref === e.id).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
+/* who has to act: 'to' the section that receives, 'from' who referred, '' closed */
+function referWait(e) { if (referClosed(e.id)) return ''; const st = referSteps(e).filter(x => x.kind === 'answer' || x.kind === 'back'); const l = st[st.length - 1]; return l && l.kind === 'answer' ? 'from' : 'to'; }
+function referSince(e) { const st = referSteps(e), l = st[st.length - 1]; return (l && l.date) || e.date || today(); }
+function referLate(e) { return !referClosed(e.id) && daysBetween(referSince(e), today()) >= REF_LATE; }
+/* the side that referred: the person, the people of the centre or section it came from, the Education office */
+function referBy(e) { return !!USER && (e.by === USER.id || (!!e.from && hasFlag(e.from) && !hasFlag(e.to)) || !!USER.admin); }
+function referWaitFor(k) { return referOpen(k).filter(e => referWait(e) === 'to'); }
+function referLine(lines, k) { const L = referWaitFor(k), n = L.length; if (n) lines.unshift({ n, text: n === 1 ? 'person referred by colleagues' : 'people referred by colleagues', href: '#/referrals?to=' + k, lvl: L.some(referLate) ? 'red' : 'orange' }); return lines; }
+function referFor(team, centre) { return referWaitFor('').filter(e => (TEAM_KEYS.includes(team) || team === 'Sports' ? e.to === team : team === 'Others' ? e.to !== 'Family' && e.to !== 'School' : true) && (!centre || centre === 'all' || centreOf(child(e.childId)) === centre)); }
+/* the answers that wait for the person who referred */
+function referAnswers() { return USER && !GUEST ? referOpen('').filter(e => referWait(e) === 'from' && (e.by === USER.id || (!!e.from && hasFlag(e.from) && !hasFlag(e.to)))) : []; }
+function referParentOk(id, c) { const p = id && S.events.find(x => x.id === id && x.type === 'Referral'); return !!p && !!c && String(p.childId) === String(c.id) && referCan(p); }
+function referStepText(k) { return { received: 'Received', planned: 'Visit planned', answer: 'Answer', back: 'Sent back with a question' }[k] || k; }
+
+/* the buttons of the step that is open, for who has to act */
+function referAct(e) {
+  if (referClosed(e.id)) return '';
+  const c = child(e.childId), w = referWait(e), team = TEAM_KEYS.includes(e.to), st = referSteps(e), got = st.some(x => x.kind === 'received');
+  if (w === 'to' && referCan(e)) {
+    const months = [0, 1, 2].map(i => addMonths(thisMonth(), i)), pl = st.filter(x => x.kind === 'planned').pop();
+    return `<div class="refacts">${got ? '' : `<button type="button" class="btn" data-ract="received" data-id="${esc(e.id)}">Received</button>`}<a class="btn" href="#/referrals/new?child=${esc(c.id)}&parent=${esc(e.id)}">Refer on to another section</a></div>
+      ${team ? `<div class="refplan"><span class="sec">${pl ? 'Visit planned for ' + esc(fmtMonth(pl.m)) + '. Change the month' : 'Plan the visit'}</span><div class="refmonths">${months.map(m => `<button type="button" class="btn" data-pact="plan" data-ref="${esc(e.id)}" data-id="${esc(c.id)}" data-m="${m}" data-team="${esc(e.to)}" aria-label="Plan the visit for ${esc(fmtMonth(m))}">${esc(fmtMonth(m).replace(/^(\w{3})\w*/, '$1'))}</button>`).join('')}</div></div>` : ''}
+      <form data-form="referdone" class="refdone"><input type="hidden" name="id" value="${esc(e.id)}"><label class="f wide"><span>Answer to ${esc(referFromText(e))}</span><textarea class="in" name="note" rows="2" required placeholder="${team ? 'What the visit found and what you advise' : 'What was done and what you advise'}"></textarea></label><button class="btn sm pri">Send the answer</button></form>`;
+  }
+  if (w === 'from' && referBy(e)) return `<form data-form="referback" class="refdone"><input type="hidden" name="id" value="${esc(e.id)}"><div class="refacts"><button type="button" class="btn pri" data-ract="close" data-id="${esc(e.id)}">Close the referral</button></div>
+      <label class="f wide"><span>Or send it back with a question</span><textarea class="in" name="note" rows="2" placeholder="Your question to ${esc(referLabel(e.to))}"></textarea></label><button class="btn sm">Send back</button></form>`;
+  return `<p class="small refro">${w === 'to' ? 'Waiting for ' + esc(referLabel(e.to)) : 'Waiting for ' + esc(referFromText(e)) + ' to close it or send it back'}.</p>`;
+}
+function referStateChip(e) {
+  if (referClosed(e.id)) return '<span class="chip c-green">Closed</span>';
+  const w = referWait(e), late = referLate(e);
+  return `<span class="chip ${late ? 'c-red' : 'c-orange'}">Waiting for ${esc(w === 'to' ? referLabel(e.to) : referFromText(e))}${late ? ' · ' + daysBetween(referSince(e), today()) + ' days' : ''}</span>`;
+}
+
+/* the chain: every step in the order it happened */
+function referChain(e) {
+  const cl = referClosed(e.id), end = cl ? cl.date : '9999', cid = String(e.childId), out = [];
+  const why = e.reasons && e.reasons.length ? e.reasons : String(e.reason || '').split('; ').filter(Boolean);
+  out.push({ d: e.date, ts: e.ts || 0, who: referFromText(e), what: 'Referred to ' + referLabel(e.to), box: [why.length ? 'Why: ' + esc(why.join(' · ')) : 'No reason written', e.note ? 'Note: ' + esc(e.note).replace(/\n/g, '<br>') : ''].filter(Boolean).join('<br>') });
+  for (const x of referSteps(e)) out.push({ d: x.date, ts: x.ts || 0, who: byText(x) + (x.kind === 'back' ? '' : ', ' + referLabel(e.to)), what: x.kind === 'planned' ? 'Visit planned for ' + (x.d ? pdLong(x.d) : fmtMonth(x.m)) : x.kind === 'answer' ? 'Answer to ' + referLabel(e.from) : referStepText(x.kind), box: x.note ? esc(x.note).replace(/\n/g, '<br>') : '', back: x.kind === 'back' });
+  if (TEAM_KEYS.includes(e.to)) for (const v of S.visits.filter(v => String(v.childId) === cid && visitTeam(v) === e.to && (v.date || '') >= (e.date || '') && (v.date || '') <= end && !v.cancelled))
+    out.push({ d: v.date, ts: 0, who: [staffName(v.by)].filter(Boolean).join('') + ', ' + referLabel(e.to), what: (v.successful === 'No' ? 'Visit tried, nobody found' : (v.purpose || 'Visit') + ' visit made') + '. Assessment of ' + referLabel(e.to), box: (v.findings ? esc(v.findings.length > 300 ? v.findings.slice(0, 300) + '…' : v.findings) + '<br>' : '') + `<a href="#/visitrep/${esc(v.id)}">Open the visit report</a>` });
+  for (const x of S.events.filter(x => x.type === 'Referral' && x.parent === e.id)) out.push({ d: x.date, ts: x.ts || 0, who: referFromText(x), what: 'Referred on to ' + referLabel(x.to), box: esc(x.reason || '') + ` · <a href="#/referrals/${esc(x.id)}">Open that referral</a>` });
+  if (cl) out.push({ d: cl.date, ts: Number.MAX_SAFE_INTEGER, who: byText(cl), what: 'Referral closed', box: cl.note ? esc(cl.note) : '' });
+  return out.sort((a, b) => (a.d || '').localeCompare(b.d || '') || a.ts - b.ts);
+}
+function vReferOne(r) {
+  const e = S.events.find(x => x.id === r.id && x.type === 'Referral'), c = e && child(e.childId);
+  if (!e || !c) return `<div class="top"><div><h1>Referral</h1></div><a class="btn pgb" href="#/referrals">Back</a></div><section class="card"><p class="empty">This referral is not on this ${isPhone() ? 'phone' : 'computer'}.</p></section>`;
+  const src = referSource(e), story = referStory(c), L = referChain(e), cl = referClosed(e.id), act = referAct(e), par = e.parent && S.events.find(x => x.id === e.parent && x.type === 'Referral');
+  return `<div class="top"><div><h1>Referral of ${esc(fullName(c))}</h1><p class="lead">${esc(referLabel(e.from) || referFromText(e))} to ${esc(referLabel(e.to))} · ${referStateChip(e)}</p></div><a class="btn pgb" href="#/referrals">Back</a></div>
+  <section class="card refone"><p class="refchild"><b>${childLink(c)}</b> ${centreChip(c)}</p>${par ? `<p class="sub">Comes from the referral to ${esc(referLabel(par.to))} of ${esc(fmtDate(par.date))}. <a href="#/referrals/${esc(par.id)}">Open it</a></p>` : ''}
+    <h2>The chain</h2><ol class="chain">${L.map((x, i) => `<li><span class="dot ${x.back ? 'now' : 'ok'}">${i + 1}</span><div class="when">${esc(fmtDate(x.d))} · ${esc(x.who)}</div><div class="what">${esc(x.what)}</div>${x.box ? `<div class="box">${x.box}</div>` : ''}</li>`).join('')}
+    ${cl ? '' : `<li><span class="dot next">${L.length + 1}</span><div class="what">${referWait(e) === 'to' ? esc(referLabel(e.to)) + ' answers' : esc(referFromText(e)) + ' closes it or sends it back'}</div><div class="refone-act">${act}</div></li>`}</ol>
+    ${src ? `<p class="sec" style="margin-top:12px">What ${esc(byText(e))} wrote before</p><p><a href="${esc(src.href)}">${esc(src.title)}</a></p>${src.detail ? `<p>${esc(src.detail)}</p>` : ''}` : ''}</section>
+  <section class="card"><h2>Every referral of ${esc(c.name || fullName(c))} · ${story.length}</h2>
+    <ol class="refstory">${story.map(x => `<li${x.id === e.id ? ' class="on"' : ''}><b>${esc(fmtDate(x.date))}</b> · ${esc(referFromText(x))} to ${esc(referLabel(x.to))}<div>${esc(x.reason || 'No reason written')}</div><div>${referStateChip(x)}</div>${x.id === e.id ? '' : `<a class="btn sm" href="#/referrals/${esc(x.id)}">Open</a>`}</li>`).join('')}</ol>
+    <p><a class="btn" href="#/child/${esc(c.id)}">Open the file of ${esc(c.name || fullName(c))}</a></p></section>`;
+}
+/* Home: the answers that wait for who referred */
+function referAnswersHtml() { const L = referAnswers(); if (!L.length) return '';
+  return `<section class="card soft taskline" id="refans"><span><b>${L.length === 1 ? 'An answer to your referral' : L.length + ' answers to your referrals'}</b> · close or send back</span><span class="tbtns"><a class="btn sm" href="#/referrals/${esc(L[0].id)}">Open</a></span></section>`; }
+
+function referStep(e, kind, extra) { S.events.push(Object.assign({ id: uid('e'), childId: String(e.childId), type: 'Referral step', ref: e.id, kind, date: today(), ts: Date.now(), by: USER.id }, extra || {})); }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ract]'); if (!b || !USER || GUEST) return; e.preventDefault();
+  const rf = S.events.find(x => x.id === b.dataset.id && x.type === 'Referral'); if (!rf || referClosed(rf.id)) return render();
+  if (b.dataset.ract === 'received') { if (!referCan(rf)) return toast('Only ' + referLabel(rf.to) + ' receives this referral', 'no'); if (!referSteps(rf).some(x => x.kind === 'received')) { referStep(rf, 'received'); save(); toast(referFromText(rf) + ' sees that you received it', 'ok'); } return render(); }
+  if (b.dataset.ract === 'close') { if (!referBy(rf)) return toast('Only who referred closes it', 'no'); const f = b.closest('form'), note = f && f.elements.note ? f.elements.note.value.trim() : '';
+    S.events.push({ id: uid('e'), childId: String(rf.childId), type: 'Referral closed', ref: rf.id, date: today(), ts: Date.now(), note, by: USER.id }); save(); toast('Referral closed', 'ok'); return render(); }
+});
+FORMS.referdone = function (o) {
+  const e = S.events.find(x => x.id === o.id && x.type === 'Referral'); if (!e || referClosed(e.id)) return render();
+  if (!referCan(e)) return toast('Only ' + referLabel(e.to) + ' answers this referral', 'no');
+  const note = String(o.note || '').trim(); if (!note) return toast('Write the answer', 'no');
+  if (!referSteps(e).some(x => x.kind === 'received')) referStep(e, 'received');
+  referStep(e, 'answer', { note: note.slice(0, 3000) }); save(); toast('Answer sent to ' + referFromText(e), 'ok'); render();
+};
+FORMS.referback = function (o) {
+  const e = S.events.find(x => x.id === o.id && x.type === 'Referral'); if (!e || referClosed(e.id)) return render();
+  if (!referBy(e)) return toast('Only who referred sends it back', 'no');
+  const note = String(o.note || '').trim(); if (!note) return toast('Write your question', 'no');
+  referStep(e, 'back', { note: note.slice(0, 3000) }); save(); toast('Sent back to ' + referLabel(e.to), 'ok'); render();
+};
+/* ====================================================================
+   The days of the plan of visits (beta 1.73; the owner, 18/12: "planning with a calendar, the calendar on the left and the people on
+   the right, suggestions such as people who live near each other, several visits in one day"; 19/12 on the proposal: "also the
+   School Section"). A plan of visits keeps its month; a day is written on it (`day`). Plans travel as new lines only, so a day put
+   or moved replaces the plan with a new line (same child, team, purpose) and takes the old one off (rmPlans): older versions read
+   the month as before. People of the same compound are grouped by sound (`soundKey`), never by a map or an outside service.
+   ==================================================================== */
+const PD_WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function pdPlace(c) { const p = planPlace(c); return p === 'No address' ? '' : p; }
+function pdKey(c) { const p = pdPlace(c).toLowerCase().replace(/\bcompound\b|\btownship\b|\barea\b/g, ''); const k = soundKey(p.replace(/y/g, 'i')); return k.length >= 3 ? k : ''; }
+function pdNear(a, b) { return !!a && !!b && (a === b || (a.length >= 5 && b.length >= 5 && levN(a, b, 1))); }
+function pdLong(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+function pdShort(d) { const x = new Date(d + 'T12:00:00'); return PD_WD[(x.getDay() + 6) % 7] + ' ' + x.getDate(); }
+function pdDays(m) { const out = [], n = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate(); for (let i = 1; i <= n; i++) out.push(m + '-' + String(i).padStart(2, '0')); return out; }
+function pdWd(d) { return (new Date(d + 'T12:00:00').getDay() + 6) % 7; }
+function pdAdd(d, n) { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+/* the day chosen: the address, else the one tapped, else today, else the first working day of the month */
+function pdSel(m) { const q = route().q.get('pd'); if (q && q.slice(0, 7) === m) return q; if (UI.pday && UI.pday.slice(0, 7) === m) return UI.pday; const t = today(); if (t.slice(0, 7) === m) return t; return pdDays(m).find(d => pdWd(d) < 5); }
+function pdSchool(team) { return team === 'School'; }
+/* what is planned, as units: one person, or one school with its pupils (School Section) */
+function pdUnits(L, team) {
+  if (!pdSchool(team)) return L.map(p => ({ key: 'p:' + p.id, plans: [p], c: child(p.childId), name: fullName(child(p.childId)), place: pdPlace(child(p.childId)) }));
+  const g = {}; for (const p of L) { const s = schoolOf(child(p.childId)), k = 's:' + (p.day || '') + ':' + s; (g[k] = g[k] || { key: k, plans: [], school: s, name: s, place: '' }).plans.push(p); }
+  return Object.values(g);
+}
+function pdUnitPlans(key, m, team, centre) { const L = planFor(m, team, centre); if (key.startsWith('p:')) return L.filter(p => p.id === key.slice(2)); const [, d, s] = key.match(/^s:([^:]*):(.*)$/) || []; return L.filter(p => (p.day || '') === d && schoolOf(child(p.childId)) === s); }
+
+/* a new line for the plan with its day (or with none), the old line taken off */
+function planSetDay(p, d) {
+  const n = Object.assign({}, p, { id: uid('p'), month: d ? d.slice(0, 7) : p.month, dayBy: USER ? USER.id : '' }); if (d) n.day = d; else delete n.day;
+  S.plans = plans().filter(x => x.id !== p.id); syncMeta().rmPlans[p.id] = Date.now(); plans().push(n); if (d) pdReferStep(n); return n;
+}
+/* a person referred to this section gets the step "Visit planned" with the day */
+function pdReferStep(p) {
+  if (typeof referStep !== 'function') return; const rf = referOpen(planTeam(p)).find(e => String(e.childId) === String(p.childId));
+  if (!rf || !referCan(rf) || referSteps(rf).some(x => x.kind === 'planned' && x.d === p.day)) return;
+  if (!referSteps(rf).some(x => x.kind === 'received')) referStep(rf, 'received'); referStep(rf, 'planned', { m: p.month, d: p.day });
+}
+function planDayAdd(id, d, team) {
+  const m = d.slice(0, 7), c = child(id); if (!c) return false;
+  const p = plans().find(x => String(x.childId) === String(id) && x.month === m && tmatch(planTeam(x), team));
+  if (p) { if (p.day === d || planStatus(p).k !== 'planned') return false; planSetDay(p, d); return true; }
+  if (!addPlan(id, m, team)) return false; const n = plans()[plans().length - 1]; n.day = d; n.dayBy = USER.id; pdReferStep(n); return true;
+}
+
+/* who is still to plan: the plans of the month with no day, then the people of the usual list who are not in the plan */
+function pdTodo(m, team, centre) {
+  const L = planFor(m, team, centre), have = new Set(L.map(p => String(p.childId)));
+  const noDay = L.filter(p => !p.day && planStatus(p).k === 'planned').map(p => ({ c: child(p.childId), p }));
+  const pool = planPool(team, centre).filter(x => !have.has(String(x.c.id))).map(x => Object.assign({ p: null }, x));
+  return noDay.concat(pool);
+}
+function pdWhy(x) {
+  if (x.p) return 'In the plan of ' + fmtMonth(x.p.month) + ', no day yet';
+  if (x.refer) return 'Referred by ' + (referLabel(x.refer.from) || 'a colleague') + ', ' + fmtDate(x.refer.date);
+  return x.late ? 'Home visit late' : x.never ? 'Never visited' : x.follow ? 'Follow-up' : x.action ? 'Action open' : agoText(x.last);
+}
+function pdSchools(m, team, centre) {
+  const L = planFor(m, team, centre), by = {};
+  for (const x of planPool(team, centre)) { const s = schoolOf(x.c); (by[s] = by[s] || { school: s, kids: [], last: '' }).kids.push(x.c); if ((x.last || '') > by[s].last) by[s].last = x.last; }
+  return Object.values(by).map(o => { const withDay = o.kids.filter(c => L.some(p => String(p.childId) === String(c.id) && p.day)).length; return Object.assign(o, { withDay }); })
+    .filter(o => o.withDay < o.kids.length).sort((a, b) => (a.last || '').localeCompare(b.last || '') || b.kids.length - a.kids.length || a.school.localeCompare(b.school));
+}
+
+function pdCell(d, units, sel, m) {
+  const out = d.slice(0, 7) !== m, today0 = d === today();
+  const names = units.slice(0, 3).map(u => `<span class="v${u.plans.every(p => planStatus(p).k !== 'planned') ? ' ok' : ''}">${esc(u.school ? u.school : shortName(u.c))}</span>`).join('');
+  return `<button type="button" class="d${out ? ' out' : ''}${today0 ? ' today' : ''}${d === sel ? ' sel' : ''}${UI.pmove ? ' pick' : ''}" data-pact="pdsel" data-d="${d}" aria-pressed="${d === sel}" aria-label="${esc(pdLong(d))}${units.length ? ', ' + units.length + (units.length === 1 ? ' visit' : ' visits') : ''}"><span class="n">${Number(d.slice(8))}</span>${names}${units.length > 3 ? `<span class="v more">${units.length - 3} more</span>` : ''}</button>`;
+}
+function shortName(c) { return c ? [c.name, c.surname ? c.surname[0] + '.' : ''].filter(Boolean).join(' ') : ''; }
+
+function pdDayCard(d, units, team, past) {
+  const sch = pdSchool(team), mv = UI.pmove;
+  const row = u => { const st = u.plans.every(p => planStatus(p).k !== 'planned'), c = u.c;
+    const rec = sch ? `<a class="btn sm" href="#/schoolvisit?sn=${encodeURIComponent(u.school)}">Record the visit</a>` : `<a class="btn sm" href="#/visit/new?child=${esc(c.id)}&t=${esc(planTeam(u.plans[0]))}">Record a visit</a>`;
+    return `<div class="tp${mv === u.key ? ' mv' : ''}"><div><b>${sch ? esc(u.school) : childLink(c)}</b><span class="sub">${sch ? u.plans.length + (u.plans.length === 1 ? ' pupil' : ' pupils') : esc([u.place || 'Compound not written', u.plans[0].purpose].filter(Boolean).join(' · '))}</span></div>
+      <div class="tpb">${st ? '<span class="chip c-green">Done</span>' : (past ? '' : rec + `<button type="button" class="btn sm" data-pact="pdmove" data-k="${esc(u.key)}">${mv === u.key ? 'Cancel the move' : 'Move'}</button><button type="button" class="btn sm" data-pact="pdoff" data-k="${esc(u.key)}" aria-label="Take ${esc(u.name)} off this day">Take off</button>`)}</div></div>`; };
+  const mvU = mv && units.find(u => u.key === mv);
+  return `<section class="card pdday" id="pdday"><h2>${esc(pdLong(d))} · ${units.length} ${units.length === 1 ? (sch ? 'school' : 'visit') : (sch ? 'schools' : 'visits')}</h2>
+    ${mv ? `<p class="warn pdmv">Tap the new day${mvU ? ' for ' + esc(mvU.name) : ''}. <button type="button" class="btn sm" data-pact="pdmove" data-k="${esc(mv)}">Cancel the move</button></p>` : ''}
+    ${units.length ? units.map(row).join('') : '<p class="empty">No visit on this day.</p>'}</section>`;
+}
+function pdTodoCard(m, d, team, centre, dayUnits) {
+  const lbl = pdShort(d), all = route().q.get('pdall') === '1';
+  if (pdSchool(team)) {
+    const S2 = pdSchools(m, team, centre), shown = all ? S2 : S2.slice(0, 12);
+    return `<section class="card pdtodo" id="pdtodo"><h2>Schools to plan · ${S2.length}</h2>${shown.map(o => `<div class="tp"><div><b>${esc(o.school)}</b><span class="sub">${o.kids.length} ${o.kids.length === 1 ? 'pupil' : 'pupils'}${o.withDay ? ', ' + o.withDay + ' with a day' : ''} · ${o.last ? 'last visit ' + esc(fmtDate(o.last)) : 'never visited'}</span></div><div class="tpb"><button type="button" class="btn sm pri" data-pact="pdschool" data-school="${esc(o.school)}" data-d="${d}" data-team="${team}" data-centre="${centre}">Add to ${esc(lbl)}</button></div></div>`).join('') || '<p class="empty">Every school has a day.</p>'}
+      ${S2.length > 12 ? `<p><a href="#" class="btn sm" data-q="pdall=${all ? '' : '1'}">${all ? 'Show fewer' : 'Show all ' + S2.length}</a></p>` : ''}</section>`;
+  }
+  const T = pdTodo(m, team, centre), keys = new Set(dayUnits.map(u => u.c && pdKey(u.c)).filter(Boolean));
+  const near = T.filter(x => { const k = pdKey(x.c); return [...keys].some(k2 => pdNear(k, k2)); });
+  let sugg = '';
+  if (near.length) { const pl = pdPlace(near[0].c); sugg = `<div class="sugg" id="pdsugg"><b>Near each other</b><br>${esc(wfAnd(near.slice(0, 4).map(x => fullName(x.c))))}${near.length > 4 ? ' and ' + (near.length - 4) + ' more' : ''} ${near.length === 1 ? 'lives' : 'live'} in ${esc(pl)}${near.some(x => pdPlace(x.c) !== pl) ? ' or near' : ''}, like a visit of ${esc(lbl)}.<div style="margin-top:6px"><button type="button" class="btn sm pri" data-pact="pdmany" data-ids="${esc(near.map(x => x.c.id).join(','))}" data-d="${d}" data-team="${team}">Put ${near.length === 1 ? 'it' : near.length === 2 ? 'both' : 'all ' + near.length} on ${esc(lbl)}</button></div></div>`; }
+  else if (!dayUnits.length) { const g = {}; for (const x of T) { const k = pdKey(x.c); if (k) (g[k] = g[k] || []).push(x); } const best = Object.values(g).sort((a, b) => b.length - a.length)[0];
+    if (best && best.length >= 2) sugg = `<div class="sugg" id="pdsugg"><b>Near each other</b><br>${best.length} people to plan live in ${esc(pdPlace(best[0].c))}: ${esc(wfAnd(best.slice(0, 4).map(x => fullName(x.c))))}${best.length > 4 ? ' and ' + (best.length - 4) + ' more' : ''}.<div style="margin-top:6px"><button type="button" class="btn sm pri" data-pact="pdmany" data-ids="${esc(best.map(x => x.c.id).join(','))}" data-d="${d}" data-team="${team}">Put them on ${esc(lbl)}</button></div></div>`; }
+  const top = x => !!(x.p || x.refer), L = T.filter(top).concat(near.filter(x => !top(x)), T.filter(x => !top(x) && !near.includes(x))), shown = all ? L : L.slice(0, isPhone() ? 10 : 15);
+  return `<section class="card pdtodo" id="pdtodo"><h2>To plan · ${T.length}</h2>${sugg}${shown.map(x => `<div class="tp${near.includes(x) ? ' near' : ''}${x.refer ? ' refer' : ''}"><div><b>${childLink(x.c)}</b><span class="sub">${esc(pdWhy(x))} · ${esc(pdPlace(x.c) || 'compound not written')}${centre === 'all' ? ' · ' + esc(centreOf(x.c)) : ''}</span></div><div class="tpb"><button type="button" class="btn sm${x.refer || near.includes(x) ? ' pri' : ''}" data-pact="pdadd" data-id="${esc(x.c.id)}" data-d="${d}" data-team="${team}">Add to ${esc(lbl)}</button></div></div>`).join('') || '<p class="empty">Nobody left to plan.</p>'}
+    ${L.length > shown.length || all ? `<p><a href="#" class="btn sm" data-q="pdall=${all ? '' : '1'}">${all ? 'Show fewer' : 'Show all ' + L.length}</a></p>` : ''}</section>`;
+}
+function planDays(m, team, centre) {
+  if (team === 'all') return '';
+  const past = m < thisMonth(), L = planFor(m, team, centre), d = pdSel(m), withDay = L.filter(p => p.day), noDay = L.filter(p => !p.day).length;
+  const on = x => pdUnits(withDay.filter(p => p.day === x), team), dayU = on(d), sch = pdSchool(team);
+  const nDays = new Set(withDay.map(p => p.day)).size, nU = withDay.length && sch ? new Set(withDay.map(p => p.day + schoolOf(child(p.childId)))).size : withDay.length;
+  const lead = `${nU} ${sch ? (nU === 1 ? 'school visit' : 'school visits') : (nU === 1 ? 'visit' : 'visits')} on ${nDays} ${nDays === 1 ? 'day' : 'days'}${noDay ? ` · ${noDay} ${sch ? (noDay === 1 ? 'pupil' : 'pupils') : (noDay === 1 ? 'person' : 'people')} in the plan with no day` : ''}`;
+  let cal;
+  if (isPhone()) { const mon = pdAdd(d, -pdWd(d)), wk = [0, 1, 2, 3, 4, 5, 6].map(i => pdAdd(mon, i));
+    cal = `<div class="pdweek" role="group" aria-label="Days of the week"><button type="button" class="btn sm" data-pact="pdsel" data-d="${pdAdd(mon, -7)}" aria-label="Week before">${dsIcon('left')}</button>${wk.map(x => { const n = on(x).length; return `<button type="button" class="wd${x === d ? ' on' : ''}${x.slice(0, 7) !== m ? ' out' : ''}${UI.pmove ? ' pick' : ''}" data-pact="pdsel" data-d="${x}" aria-pressed="${x === d}" aria-label="${esc(pdLong(x))}${n ? ', ' + n + (n === 1 ? ' visit' : ' visits') : ''}">${PD_WD[pdWd(x)]}<i>${Number(x.slice(8))}</i>${n ? `<em>${n}</em>` : ''}</button>`; }).join('')}<button type="button" class="btn sm" data-pact="pdsel" data-d="${pdAdd(mon, 7)}" aria-label="Week after">${dsIcon('right')}</button></div>`; }
+  else { const D = pdDays(m), lead0 = pdWd(D[0]), cells = [];
+    for (let i = 0; i < lead0; i++) cells.push('<span class="d blank"></span>');
+    for (const x of D) cells.push(pdCell(x, on(x), d, m));
+    cal = `<div class="cal" role="group" aria-label="Days of ${esc(fmtMonth(m))}">${PD_WD.map(w => `<span class="hd">${w}</span>`).join('')}${cells.join('')}</div>`; }
+  return `<div class="pdays" id="pdays"><p class="sec" style="margin:0 0 4px">Days of the visits</p><p class="sub" style="margin:0 0 8px">${esc(lead)}. Tap a day, then add people to it.</p>
+    <div class="plan2"><section class="card pdcal">${cal}</section><div class="pdside">${pdDayCard(d, dayU, team, past)}${past ? '' : pdTodoCard(m, d, team, centre, dayU)}</div></div></div>`;
+}
+
+/* Home: the visits planned for today */
+function planToday() { if (!USER || GUEST) return []; const mt = myTeam(), t = today();
+  return plans().filter(p => p.day === t && child(p.childId) && planStatus(p).k === 'planned' && (mt ? tmatch(planTeam(p), mt === 'Luigi' || mt === 'Counseling' ? 'Others' : mt) && (mt !== 'Luigi' && mt !== 'Counseling' || planTeam(p) === mt) : p.dayBy === USER.id)); }
+function planTodayHref(L) { const p = L[0]; if (L.length === 1 && planTeam(p) !== 'School') return '#/visit/new?child=' + p.childId + '&t=' + planTeam(p); return '#/visits?vtab=plan&m=' + p.month + '&vt=' + (TEAM_KEYS.includes(planTeam(p)) && ['Family', 'School'].includes(planTeam(p)) ? planTeam(p) : 'Others') + '&pd=' + p.day; }
+function planTodayText(L) { const sch = L.every(p => planTeam(p) === 'School'); if (sch) { const s = [...new Set(L.map(p => schoolOf(child(p.childId))))]; return { t: s.length === 1 ? 'school visit planned today' : 'school visits planned today', n: s.length, d: wfAnd(s.slice(0, 3)) }; }
+  return { t: L.length === 1 ? 'visit planned today' : 'visits planned today', n: L.length, d: wfAnd(L.slice(0, 3).map(p => fullName(child(p.childId)))) + (L.length > 3 ? ' and ' + (L.length - 3) + ' more' : '') }; }
+function planTodayHtml() { const L = planToday(); if (!L.length) return ''; const x = planTodayText(L);
+  return `<section class="card soft taskline" id="pdtoday"><span><b>${x.n} ${esc(x.t)}</b> · ${esc(x.d)}</span><span class="tbtns"><a class="btn sm" href="${planTodayHref(L)}">Open</a></span></section>`; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-pact^="pd"]'); if (!b || !USER || GUEST) return; e.preventDefault();
+  const act = b.dataset.pact, sel = route().q, vs = visitSel(sel), m = sel.get('m') || thisMonth();
+  if (act === 'pdsel') { const d = b.dataset.d;
+    if (UI.pmove) { const L = pdUnitPlans(UI.pmove, m, vs.team, vs.centre); UI.pmove = '';
+      if (L.length) { if (d.slice(0, 7) !== m && L.some(p => plans().some(x => x !== p && String(x.childId) === String(p.childId) && x.month === d.slice(0, 7) && planTeam(x) === planTeam(p)))) { render(); return toast('Already in the plan of ' + fmtMonth(d.slice(0, 7)), 'no'); }
+        for (const p of L) planSetDay(p, d); save(); toast('Moved to ' + pdLong(d), 'ok'); } }
+    UI.pday = d; if (d.slice(0, 7) !== m || sel.get('pd')) { const q = new URLSearchParams(location.hash.split('?')[1] || ''); q.set('m', d.slice(0, 7)); q.delete('pd'); history.replaceState(history.state, '', location.hash.split('?')[0] + '?' + q.toString()); }
+    return render(); }
+  if (act === 'pdmove') { UI.pmove = UI.pmove === b.dataset.k ? '' : b.dataset.k; return render(); }
+  if (act === 'pdoff') { const L = pdUnitPlans(b.dataset.k, m, vs.team, vs.centre); for (const p of L) planSetDay(p, ''); UI.pmove = ''; save(); toast(L.length ? 'Off the day. Still in the plan of ' + fmtMonth(m) : 'Nothing to take off', L.length ? 'ok' : ''); return render(); }
+  if (act === 'pdadd' || act === 'pdmany') { const d = b.dataset.d; let n = 0; for (const id of (b.dataset.ids || b.dataset.id || '').split(',').filter(Boolean)) if (planDayAdd(id, d, b.dataset.team)) n++;
+    save(); toast(n ? (act === 'pdadd' ? fullName(child(b.dataset.id)) + ' is' : n + ' people are') + ' on ' + pdLong(d) : 'Already on this day', n ? 'ok' : ''); return render(); }
+  if (act === 'pdschool') { const d = b.dataset.d, kids = planPool('School', b.dataset.centre || 'all').filter(x => schoolOf(x.c) === b.dataset.school).map(x => x.c); let n = 0;
+    for (const c of kids) if (planDayAdd(c.id, d, 'School')) n++; save(); toast(b.dataset.school + ': ' + n + (n === 1 ? ' pupil' : ' pupils') + ' on ' + pdLong(d), n ? 'ok' : ''); return render(); }
+});
+/* ====================================================================
+   Check the register (beta 1.74; the owner, 19/12: "we must fix the registers: that means going into the profiles of the children and
+   changing status, centre, education; this must be super simple. Let's make it easy"). One line for each person of a register, with
+   phase, where the person sleeps (Minsundu), status, school and grade, changed in place. Save writes the same lines as Change status
+   and Edit (moves for the history, the reasons asked by the forms), so the files, the reports and the older versions read them as before.
+   ==================================================================== */
+const RF_STATUS = [['Active', 'Active'], ['Semi-active', 'Semi-active'], ['Follow-up', 'Reintegrated (follow-up)'], ['Closed', 'File closed']];
+const RF_CENTRES = ['Minsundu', 'Nkwazi', 'Luigi'];
+function rfCan(c) { return !!c && !c.ext && kidMine(c); }
+function rfKids(q, centre) { const term = (UI.rfq || '').trim(); return attKids(new URLSearchParams(Object.assign(Object.fromEntries(q), { c: centre, only: '' })), true).filter(c => !c.ext && (!term || wordsIn([c.id, c.name, c.surname, c.nickname].join(' '), term))); }
+function rfMiss(c) { const m = []; if (!c.schoolType) m.push('what the person does by day'); else if (c.schoolType !== 'Not in school' && !schoolNorm(c.schoolName) && !/Nkwazi community|Literacy|Luigi Special/.test(c.schoolType)) m.push('school'); if (c.schoolType && /GRZ|Private|Nkwazi community|Literacy|Luigi Special/.test(c.schoolType) && !c.grade) m.push('grade'); if (SECTIONS[c.section].centre === 'Minsundu' && !c.residence) m.push('where the person sleeps'); return m; }
+function rfRow(c, centre) {
+  const id = esc(c.id), can = rfCan(c), k = SECTIONS[c.section].centre, take = kidTake(c), secs = SECTION_KEYS.filter(s => s === c.section || take.includes(s)), miss = rfMiss(c);
+  const sel = (name, label, opts, val, extra) => `<label class="f rf-f"${extra || ''}><span>${label}</span><select class="in" name="${name}" data-choice="1"${can ? "" : " disabled"}>${opts}</select></label>`;
+  const school = `<label class="f rf-f rf-sn"><span>School</span><input class="in" name="schoolName" list="schoolnames" value="${esc(schoolNorm(c.schoolName) || c.schoolName || '')}" autocomplete="off"${can ? '' : ' disabled'}></label>`;
+  return `<form class="rfrow${miss.length ? ' miss' : ''}" data-form="regfix" data-id="${id}"><input type="hidden" name="id" value="${id}">
+    <div class="rf-who">${avatar(c, 36)}<div><b>${childLink(c)}</b><span class="sub">ID ${id}${c.entryDate ? ' · since ' + esc(fmtDate(c.entryDate)) : ''}</span>${miss.length ? `<span class="rf-miss">Missing: ${esc(wfAnd(miss))}</span>` : ''}</div></div>
+    <div class="rf-fields">
+      ${sel('section', 'Phase', opt(secs.map(s => ({ v: s, l: { UCC: 'UCC (Minsundu)', Youth: 'Youth (Minsundu)', Nkwazi: 'Nkwazi', Luigi: 'Luigi' }[s] || SECTIONS[s].label })), c.section))}
+      ${sel('residence', 'Sleeps', opt(RESID_OPTS, c.residence || '', 'Not written'), c.residence, ` data-rfwhen="Minsundu"${k === 'Minsundu' ? '' : ' hidden'}`)}
+      ${sel('cat', 'Street', opt([{ v: 'A', l: 'A' }, { v: 'B', l: 'B' }], c.streetCat || '', 'Choose'), '', ` data-rfwhen="Luigi"${k === 'Luigi' ? '' : ' hidden'}`)}
+      ${sel('status', 'Status', opt(RF_STATUS.map(([v, l]) => ({ v, l })), c.status))}
+      ${sel('reason', 'Why closed', opt(CLOSE_REASONS.map(v => ({ v, l: reasonLabel(v) })), '', 'Choose'), '', ' data-rfclose hidden')}
+      ${sel('schoolType', 'By day', opt(dayOpts(), dayType(c) || '', 'Not written'))}
+      ${school}
+      <label class="f rf-f rf-gr"><span>Grade</span><input class="in" name="grade" value="${esc(c.grade || '')}" autocomplete="off" inputmode="text"${can ? '' : ' disabled'}></label>
+    </div>
+    ${can ? `<div class="rf-save" hidden><span class="rf-what"></span><button class="btn sm pri">Save</button><button type="button" class="btn sm" data-rfundo>Undo</button></div>` : '<p class="sub rf-ro">You read this file. The people of its centre change it.</p>'}
+  </form>`;
+}
+function vRegFix(r) {
+  const q = r.q, centre = RF_CENTRES.includes(q.get('c')) ? q.get('c') : (RF_CENTRES.find(k => regTake(k) && hasFlag(k)) || defCentre()), grp = attGrp(q, centre);
+  if (!RF_CENTRES.includes(centre)) return `<div class="top"><div><h1>Check the register</h1></div></div><section class="card"><p class="empty">Open it from the register of a centre.</p></section>`;
+  const kids = rfKids(q, centre), tab = ['all', 'miss'].includes(q.get('rf')) ? q.get('rf') : 'chk', nMiss = kids.filter(c => rfMiss(c).length).length;
+  if (UI.rfC !== centre) { UI.rfC = centre; UI.rfDone = []; UI.rfMore = ''; UI.rfLeft = ''; }
+  const CH = rfChkList(kids, centre), L = tab === 'chk' ? CH : tab === 'miss' ? kids.filter(c => rfMiss(c).length) : kids;
+  const lim = q.get('rfall') === '1' ? L.length : 40;
+  const lead = tab === 'chk' ? 'These people are on the register, but the app found a sign that they left or are in another phase. Choose an answer for each one. Went home starts the 2-year follow-up; Left closes the file.' : 'Change what is wrong on a line, then Save that line. Every change goes into the history of the file.';
+  const rows = tab === 'chk' ? L.slice(0, lim).map(x => rfChkRow(x, centre)).join('') : L.slice(0, lim).map(c => rfRow(c, centre)).join('');
+  return `<div class="top"><div><h1>Check the register · ${esc(CENTRE_LABEL[centre])}</h1><p class="lead">${lead}</p></div><a class="btn pgb" href="#/attendance?c=${esc(centre)}">Back</a></div>
+  <section class="card rfbar"><div class="rfctl">${RF_CENTRES.filter(k => regTake(k) || seesOverview()).length > 1 ? `<div class="seg" role="group" aria-label="Register">${RF_CENTRES.filter(k => regTake(k) || seesOverview()).map(k => `<a href="#" data-q="c=${k}&g=&rf=" class="${k === centre ? 'on' : ''}">${esc(CENTRE_LABEL[k])}</a>`).join('')}</div>` : ''}
+    ${attGroups(centre).length > 1 ? `<div class="seg" role="group" aria-label="Group">${attGroups(centre).map(([k, l]) => `<a href="#" data-q="g=${k}" class="${grp === k ? 'on' : ''}">${esc(l)}</a>`).join('')}</div>` : ''}
+    <div class="seg" role="group" aria-label="Which lines"><a href="#" data-q="rf=" class="${tab === 'chk' ? 'on' : ''}">To check · ${CH.length}</a><a href="#" data-q="rf=all" class="${tab === 'all' ? 'on' : ''}">Everyone · ${kids.length}</a><a href="#" data-q="rf=miss" class="${tab === 'miss' ? 'on' : ''}">Something missing · ${nMiss}</a></div>
+    <input class="in qsearch" id="rfq" type="search" placeholder="Type a name" aria-label="Find a person by name" value="${esc(UI.rfq || '')}" autocomplete="off"></div>
+    ${tab === 'chk' ? '' : '<p class="sub" style="margin:8px 0 0">Reintegrated and closed files leave the register when you save. If a person is not on the list, open People and change the file there.</p>'}</section>
+  ${rfDoneHtml()}${schoolList()}<div id="rflist">${rows || `<p class="empty card">${tab === 'chk' ? 'Nobody to check on this register.' : 'Nobody here.'}</p>`}</div>
+  ${L.length > lim ? `<p><a href="#" class="btn" data-q="rfall=1">Show all ${L.length}</a></p>` : ''}`;
+}
+
+/* what a line would change, in words */
+function rfDiff(c, f) {
+  const v = n => f.elements[n] && !f.elements[n].closest('[data-rfwhen][hidden], [data-rfclose][hidden]') ? f.elements[n].value.trim() : null, out = [];
+  if (v('section') && v('section') !== c.section) out.push('phase ' + SECTIONS[v('section')].label);
+  if (v('residence') != null && v('residence') !== (c.residence || '') && SECTIONS[v('section') || c.section].centre === 'Minsundu') out.push(v('residence') ? v('residence').toLowerCase() : 'sleeps not written');
+  if (v('cat') && v('cat') !== (c.streetCat || '')) out.push('street ' + v('cat'));
+  if (v('status') !== c.status) out.push((RF_STATUS.find(x => x[0] === v('status')) || [])[1] || v('status'));
+  if (v('schoolType') !== (dayType(c) || '')) out.push(v('schoolType') ? dayLabel(v('schoolType')) : 'by day not written');
+  if (v('schoolName') !== (schoolNorm(c.schoolName) || c.schoolName || '')) out.push(v('schoolName') ? 'school ' + v('schoolName') : 'no school');
+  if (v('grade') !== String(c.grade || '')) out.push(v('grade') ? 'grade ' + v('grade') : 'no grade');
+  return out;
+}
+function rfShow(f) {
+  const c = child(f.dataset.id); if (!c) return; const k = SECTIONS[f.elements.section.value].centre;
+  for (const d of f.querySelectorAll('[data-rfwhen]')) d.hidden = d.dataset.rfwhen !== k;
+  const cl = f.querySelector('[data-rfclose]'); if (cl) cl.hidden = f.elements.status.value !== 'Closed';
+  const D = rfDiff(c, f), box = f.querySelector('.rf-save'); if (!box) return; box.hidden = !D.length; f.classList.toggle('dirty', !!D.length);
+  box.querySelector('.rf-what').textContent = D.length ? 'Change: ' + D.join(', ') : '';
+}
+document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('form[data-form=regfix]'); if (f) rfShow(f); });
+document.addEventListener('input', e => { if (e.target.id === 'rfq') { UI.rfq = e.target.value; const pos = e.target.selectionStart; render(); const q = document.getElementById('rfq'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } return; }
+  const f = e.target.closest && e.target.closest('form[data-form=regfix]'); if (f) rfShow(f); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rfundo]'); if (!b) return; e.preventDefault(); const f = b.closest('form'); f.reset(); rfShow(f); });
+
+FORMS.regfix = function (o) {
+  const c = child(o.id); if (!c) return render(); if (!rfCan(c)) return toast(RO_WORDS, 'no');
+  const d = today(), sec = SECTIONS[o.section] ? o.section : c.section, toC = SECTIONS[sec].centre, said = [];
+  if (sec !== c.section && !kidTake(c).includes(sec)) return toast('You can only move this person to your own centre', 'no');
+  if (toC === 'Luigi' && sec !== c.section && !['A', 'B'].includes(o.cat)) return toast('Choose the street situation, A or B', 'no');
+  if (o.status === 'Closed' && !o.reason) return toast('Choose why the file is closed', 'no');
+  const g0 = String(o.grade || '').trim(), grade = gradeNorm(g0); if (g0 && !grade) return toast('Write the grade as a number, such as 5, or Form 1', 'no');
+  if (sec !== c.section) { addMove(c.id, 'section', d, { from: c.section, to: sec, note: 'Check the register' }); c.section = sec; c.sectionToCheck = false; said.push('phase');
+    if (toC === 'Luigi' && o.cat !== (c.streetCat || '')) { addMove(c.id, 'street', d, { from: c.streetCat || '', to: o.cat }); c.streetCat = o.cat; }
+    if (toC !== 'Minsundu' && c.residence !== 'Non-resident') { addMove(c.id, 'residence', d, { from: c.residence, to: 'Non-resident' }); c.residence = 'Non-resident'; } }
+  if (toC === 'Minsundu' && o.residence != null && o.residence !== (c.residence || '') && o.residence) { addMove(c.id, 'residence', d, { from: c.residence, to: o.residence, note: 'Check the register' }); c.residence = o.residence; said.push('where the person sleeps'); }
+  if (o.status && o.status !== c.status) {
+    if (o.status === 'Follow-up') { addMove(c.id, 'reintegrated', d, { note: 'Check the register', prev: c.status }); c.status = 'Follow-up'; c.reintegrationDate = d; }
+    else if (o.status === 'Closed') { addMove(c.id, 'closed', d, { reason: o.reason, note: 'Check the register', prev: c.status }); c.status = 'Closed'; c.closeDate = d; c.closeReason = o.reason; }
+    else if (['Active', 'Semi-active'].includes(o.status)) { if (c.status === 'Follow-up') { addMove(c.id, 'status', d, { from: c.status, to: o.status }); c.reintegrationDate = ''; } else addMove(c.id, 'status', d, { from: c.status, to: o.status }); c.status = o.status; }
+    said.push('status'); }
+  const st = String(o.schoolType || ''), sn = String(o.schoolName || '').trim();
+  if (st !== (dayType(c) || '') || sn !== (schoolNorm(c.schoolName) || c.schoolName || '') || String(grade || '') !== String(c.grade || '')) { c.schoolType = st; c.schoolName = sn; c.grade = grade; if (st) { c.schoolTypeToCheck = false; c.alsoAt = ''; } said.push('school'); }
+  if (!said.length) return toast('Nothing changed on this line');
+  c.updatedAt = today(); c.updatedBy = USER.id; UI.rfMore = ''; save(); toast(fullName(c) + ': ' + wfAnd(said) + ' saved', 'ok');
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+};
+
+/* ---------- To check (beta 1.75; the owner, 19/12: "the registers are outdated: they carry files of people who are no longer there or are in
+   another phase; start from there"). The page opens on the people of the register with a reason to look at them: not present on the last
+   days the register was taken, nothing in the app for 3 months (quietData), an age that belongs to another phase. Each line has the answers
+   in one tap: Still comes (event `Register checked`, the line leaves the list for RF_KEEP days), Went home (reintegrated, 2-year follow-up),
+   Left (the file is closed with the reason), Move to the phase of the age, Change more (the line of Everyone). A line done stays on top with
+   Undo while the person is on the page (UI.rfDone): Undo takes the moves back (moveUndo) and cancels them like a record written by mistake. */
+const RF_KEEP = 60, RF_OK = ['P', 'H', 'B', 'S', 'E', 'K', 'W'];
+function rfGk(c, centre) { return centre === 'Minsundu' ? (sleepsHere(c) ? 'R' : 'NR') : 'all'; }
+function rfDays(centre) {
+  const t = today(), kids = S.children.filter(c => isCurrent(c) && centreOf(c) === centre), by = {};
+  for (const d of Object.keys(S.attendance || {})) { if (d > t) continue; const day = S.attendance[d] || {}, n = {};
+    for (const c of kids) if (day[c.id] != null) { const g = rfGk(c, centre); n[g] = (n[g] || 0) + 1; }
+    for (const g in n) if (n[g] >= 3) (by[g] = by[g] || []).push(d); }
+  for (const g in by) by[g] = by[g].sort().slice(-10);
+  return by;
+}
+function rfChecked() { const m = new Map(), t = today(); for (const e of S.events) if (e.type === 'Register checked' && daysBetween(e.date, t) < RF_KEEP) m.set(String(e.childId), e.date); return m; }
+function rfDayList(L) { return L.length === 2 ? fmtDate(L[0]).replace(/ \d{4}$/, '') + ' and ' + fmtDate(L[1]).replace(/ \d{4}$/, '') : 'since ' + fmtDate(L[0]).replace(/ \d{4}$/, ''); }
+function rfPhase(c) { const a = curAge(c); if (a === '') return ''; if (c.section === 'UCC' && a >= 18) return 'Youth'; if (c.section === 'Youth' && a < 16) return 'UCC'; return ''; }
+function rfWhy(c, centre, I) {
+  const why = [], a = curAge(c);
+  if (centre !== 'Luigi') { const L = (I.days[rfGk(c, centre)] || []).filter(d => !c.entryDate || d >= c.entryDate);
+    if (L.length >= 2 && !L.some(d => RF_OK.includes((S.attendance[d] || {})[c.id]))) why.push('Not present on the last ' + L.length + ' days of the register (' + rfDayList(L) + ').'); }
+  const q = I.quiet.get(String(c.id)); if (q && !why.length) why.push(q.last ? 'No register mark and no visit since ' + fmtDate(q.last) + '.' : 'No register mark and no visit in the app.');
+  const ph = rfPhase(c); if (ph) why.push('Age ' + a + ', in ' + c.section + '.');
+  else if (a !== '' && a >= 25) why.push('Age ' + a + '.');
+  return why;
+}
+function rfChkList(kids, centre) {
+  const I = { days: rfDays(centre), quiet: new Map(quietData().map(x => [String(x.c.id), x])) }, chk = rfChecked(), done = new Set((UI.rfDone || []).map(x => x.id));
+  return kids.filter(c => !chk.has(String(c.id)) && !done.has(String(c.id))).map(c => ({ c, why: rfWhy(c, centre, I) })).filter(x => x.why.length).sort((x, y) => y.why.length - x.why.length || fullName(x.c).localeCompare(fullName(y.c)));
+}
+function rfChkRow(x, centre) {
+  const c = x.c, id = esc(c.id), can = rfCan(c), ph = rfPhase(c), a = curAge(c), open = UI.rfLeft === String(c.id);
+  if (UI.rfMore === String(c.id)) return rfRow(c, centre);
+  const goTo = ph && kidTake(c).concat(c.section).includes(ph) ? ph : '';
+  return `<div class="rfchk" data-id="${id}"><div class="rf-who">${avatar(c, 36)}<div><b>${childLink(c)}</b><span class="sub">ID ${id} · ${esc(SECTIONS[c.section].label)}${a !== '' ? ' · age ' + a : ''}</span>${x.why.map(w => `<span class="rf-why">${esc(w)}</span>`).join('')}</div></div>
+    ${can ? `<div class="rfbtns"><button class="btn sm" data-rfa="keep">Still comes</button><button class="btn sm" data-rfa="home">Went home</button><button class="btn sm" data-rfa="left" aria-expanded="${open}">Left</button>${goTo ? `<button class="btn sm" data-rfa="sec" data-to="${goTo}">Move to ${esc(goTo)}</button>` : ''}<button class="btn sm ghost" data-rfa="more">Change more</button></div>
+    ${open ? `<form class="rfleft" data-form="rfleft" data-id="${id}"><input type="hidden" name="id" value="${id}"><label class="f"><span>Why the file is closed</span><select class="in" name="reason" data-choice="1">${opt(CLOSE_REASONS.map(v => ({ v, l: reasonLabel(v) })), '', 'Choose')}</select></label><button class="btn sm pri">Close the file</button></form>` : ''}` : '<p class="sub rf-ro">You read this file. The people of its centre change it.</p>'}</div>`;
+}
+function rfDoneHtml() {
+  const L = (UI.rfDone || []).filter(x => child(x.id)); if (!L.length) return '';
+  return `<section class="card rfdone"><h2>Done now · ${L.length}</h2>${L.map(x => `<div class="rfdl"><span><b>${esc(fullName(child(x.id)))}</b> · ${esc(x.what)}</span><button class="btn sm ghost" data-rfa="undo" data-id="${esc(x.id)}">Undo</button></div>`).join('')}</section>`;
+}
+function rfAct(c, kind, extra) {
+  const d = today(), m0 = S.moves.length, e0 = S.events.length; let what = '';
+  if (kind === 'keep') { S.events.push({ id: uid('e'), childId: String(c.id), type: 'Register checked', centre: centreOf(c), date: d, ts: Date.now(), by: USER.id }); what = 'still comes'; }
+  else if (kind === 'home') { addMove(c.id, 'reintegrated', d, { note: 'Check the register', prev: c.status }); c.status = 'Follow-up'; c.reintegrationDate = d; what = 'went home, 2-year follow-up'; }
+  else if (kind === 'left') { addMove(c.id, 'closed', d, { reason: extra, note: 'Check the register', prev: c.status }); c.status = 'Closed'; c.closeDate = d; c.closeReason = extra; what = 'file closed (' + reasonLabel(extra).toLowerCase() + ')'; }
+  else if (kind === 'sec') { addMove(c.id, 'section', d, { from: c.section, to: extra, note: 'Check the register' }); c.section = extra; c.sectionToCheck = false; what = 'moved to ' + extra; }
+  c.updatedAt = d; c.updatedBy = USER.id;
+  (UI.rfDone = UI.rfDone || []).unshift({ id: String(c.id), what, moves: S.moves.slice(m0).map(m => m.id), events: S.events.slice(e0).map(e => e.id) });
+  UI.rfLeft = ''; save(); toast(fullName(c) + ': ' + what, 'ok'); const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+function rfUndo(id) {
+  const i = (UI.rfDone || []).findIndex(x => x.id === id); if (i < 0) return; const x = UI.rfDone[i], c = child(id);
+  for (const mid of x.moves.slice().reverse()) { const m = S.moves.find(y => y.id === mid); if (m && c) { moveUndo(m); S.events.push({ id: uid('e'), childId: String(id), type: 'Record cancelled', ref: m.id, kind: 'move', date: today(), ts: Date.now(), note: 'Undo on Check the register', by: USER.id }); } }
+  for (const eid of x.events) S.events.push({ id: uid('e'), childId: String(id), type: 'Record cancelled', ref: eid, kind: 'event', date: today(), ts: Date.now(), note: 'Undo on Check the register', by: USER.id });
+  UI.rfDone.splice(i, 1); save(); toast('Undone: ' + (c ? fullName(c) : id), 'ok'); const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-rfa]'); if (!b) return; e.preventDefault();
+  const k = b.dataset.rfa; if (k === 'undo') return rfUndo(b.dataset.id);
+  const row = b.closest('[data-id]'), c = row && child(row.dataset.id); if (!c) return; if (!rfCan(c)) return toast(RO_WORDS, 'no');
+  if (k === 'more') { UI.rfMore = String(c.id); UI.rfLeft = ''; return render(); }
+  if (k === 'left') { UI.rfLeft = UI.rfLeft === String(c.id) ? '' : String(c.id); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (k === 'sec' && !kidTake(c).concat(c.section).includes(b.dataset.to)) return toast('You can only move this person to your own centre', 'no');
+  rfAct(c, k, b.dataset.to);
+});
+FORMS.rfleft = function (o) { const c = child(o.id); if (!c) return render(); if (!rfCan(c)) return toast(RO_WORDS, 'no'); if (!CLOSE_REASONS.includes(o.reason)) return toast('Choose why the file is closed', 'no'); rfAct(c, 'left', o.reason); };
 /* ---------- The end of school (beta 1.45) ----------
    The owner, 10/12: "around September and October the database shows who is finishing the whole school cycle; the School Section decides who goes to college,
    who to skills training, or something else". The last class is Grade 12 until 2028 and Form 4 from 2028 (the same calendar as examGrades).
@@ -8293,6 +8852,12 @@ function taskSees(t) { return !!USER && !GUEST && (seesOverview() || t.by === US
 function taskWho(t) { return (t.teams || []).map(taskTeamLabel).concat((t.staff || []).map(staffName)).join(', ') || 'Nobody'; }
 function taskLate(t) { return !!t.due && t.due < today(); }
 /* beta 1.51 (the owner, 11/12: "who has been assigned the task puts a react to say: on it"): one line "Task on it" for each person who says so */
+/* beta 1.71 (the owner, 18/12: "an option: I'll be able to do it on <date>; who gave it can remind on that date"). Event "Task date": ref, when.
+   The last one of each person counts; who gave the task gets a line on the day said, if the task is still open */
+function taskWhen(t, who) { let w = null; for (const e of S.events) if (e.type === 'Task date' && e.ref === t.id && (!who || e.by === who) && (!w || (e.ts || 0) >= (w.ts || 0))) w = e; return w; }
+function taskWhenLine(t, done) { const w = done ? null : taskWhen(t); if (!w || !w.when) return ''; const due = w.when <= today();
+  return `<span class="twhen${due && t.by === USER.id ? ' due' : ''}">${dsIcon('clock')}<span>${w.by === USER.id ? 'You will' : '<strong>' + esc(byText(w)) + '</strong> will'} do it on <strong>${esc(fmtDate(w.when))}</strong>${due && t.by === USER.id ? '. The day has come: remind if needed' : ''}</span></span>`; }
+function taskPromised() { if (!USER || GUEST) return []; const ends = taskEnds(); return taskAll().filter(t => t.by === USER.id && !taskDone(t, ends)).filter(t => { const w = taskWhen(t); return w && w.when && w.when <= today() && !(taskReminder(t) && taskReminder(t).date >= w.when); }); }
 function taskOnIt(t) { const out = []; for (const e of S.events) if (e.type === 'Task on it' && e.ref === t.id && !out.includes(e.by)) out.push(e.by); return out; }
 /* beta 1.58 (the owner, 15/12: "I want everyone to give a personal opinion about this child: put a box where everyone can give a feedback while receiving the task and send it").
    Who has the task writes an answer under it and sends it (event "Task reply": ref, text). The answers are read by who gave the task, by who has it and by who sees the overview */
@@ -8306,7 +8871,7 @@ function taskGroups(list) { const seen = new Set(), out = []; for (const t of li
 function taskGroupRow(G, ends) {
   if (G.length === 1) return taskRow(G[0], ends);
   const t = G[0], nd = G.filter(x => taskDone(x, ends)).length, all = nd === G.length, late = !all && taskLate(t), can = USER.admin || t.by === USER.id;
-  const who = x => { const d = taskDone(x, ends), on = taskOnIt(x).length; return `<li class="${d ? 'd' : on ? 'o' : ''}">${d ? dsIcon('check') : ''}<b>${esc(taskWho(x))}</b> ${d ? 'done, ' + esc(fmtDate(d.date)) : on ? 'on it' : 'not started'}${!d && taskReminder(x) ? ', reminded ' + esc(fmtDate(taskReminder(x).date)) : ''}${taskReplyList(x)}</li>`; };
+  const who = x => { const d = taskDone(x, ends), on = taskOnIt(x).length; return `<li class="${d ? 'd' : on ? 'o' : ''}">${d ? dsIcon('check') : ''}<b>${esc(taskWho(x))}</b> ${d ? 'done, ' + esc(fmtDate(d.date)) : on ? 'on it' : 'not started'}${!d && taskReminder(x) ? ', reminded ' + esc(fmtDate(taskReminder(x).date)) : ''}${!d && taskWhen(x) ? ', will do it on ' + esc(fmtDate(taskWhen(x).when)) : ''}${taskReplyList(x)}</li>`; };
   return `<div class="trow tgrp${all ? ' done' : late ? ' late' : ''}"><div class="w"><b>${esc(t.title || '')}</b>
       <span>One each · from ${esc(byText(t))}, ${esc(fmtDate(t.date))}</span>${t.note ? `<span class="tnote">${esc(t.note)}</span>` : ''}
       <ul class="tppl">${G.map(who).join('')}</ul></div>
@@ -8329,13 +8894,15 @@ function taskDueChip(t, done) {
 function taskRow(t, ends, o2) {
   o2 = o2 || {}; const done = taskDone(t, ends), kids = taskKids(t).map(child), can = taskMine(t) || USER.admin || t.by === USER.id, on = done ? [] : taskOnIt(t), mineOn = on.includes(USER.id);
   return `<div class="trow${done ? ' done' : taskLate(t) ? ' late' : ''}"><div class="w"><b>${esc(t.title || '')}</b>
-      <span>For: <strong>${esc(taskWho(t))}</strong> · from ${esc(byText(t))}, ${esc(fmtDate(t.date))}${t.repeat ? ' · ' + (t.repeat === 'week' ? 'every week' : 'every month') : ''}${t.changedOn ? ' · changed ' + esc(fmtDate(t.changedOn)) : ''}</span>
+      <span>${taskMine(t) && t.by !== USER.id ? `<strong>${esc(byText(t))}</strong> gives this task to ${(t.staff || []).includes(USER.id) && !(t.teams || []).length ? 'you' : '<strong>' + esc(taskWho(t)) + '</strong>'}, ${esc(fmtDate(t.date))}` : `For: <strong>${esc(taskWho(t))}</strong> · from ${esc(byText(t))}, ${esc(fmtDate(t.date))}`}${t.repeat ? ' · ' + (t.repeat === 'week' ? 'every week' : 'every month') : ''}${t.changedOn ? ' · changed ' + esc(fmtDate(t.changedOn)) : ''}</span>
       ${t.note ? `<span class="tnote">${esc(t.note)}</span>` : ''}${kids.length ? `<span>About: ${kids.map(childLink).join(', ')}</span>` : ''}
-      ${done ? `<span>Done by <strong>${esc(byText(done))}</strong>, ${esc(fmtDate(done.date))}${done.note ? ': ' + esc(done.note) : ''}</span>` : ''}${taskRemLine(t, done)}${on.length ? `<span class="tonit">${dsIcon('check')}<span>On it: <strong>${esc(on.map(id => id === USER.id ? 'you' : staffName(id)).join(', '))}</strong></span></span>` : ''}${taskReplyList(t)}${taskReplyBox(t, done, o2)}</div>
-    <div class="tact">${taskDueChip(t, done)}<div class="tbtns">${done ? (can ? `<button type="button" class="btn" data-tact="reopen" data-id="${esc(t.id)}">Not done</button>` : '') : can ? `${taskMine(t) && !mineOn && t.by !== USER.id ? `<button type="button" class="btn" data-tact="onit" data-id="${esc(t.id)}">On it</button>` : ''}<button type="button" class="btn pri" data-tact="done" data-id="${esc(t.id)}">${dsIcon('check')}Done</button>` : ''}${!done && !o2.home && (USER.admin || t.by === USER.id) ? `<button type="button" class="btn" data-tact="remind" data-id="${esc(t.id)}" aria-label="Remind the task">Remind</button><a class="btn" href="#/tasks/edit?id=${esc(t.id)}" aria-label="Edit the task">Edit</a><button type="button" class="btn" data-tact="cancel" data-id="${esc(t.id)}" aria-label="Delete the task">Delete</button>` : ''}</div></div></div>`; /* beta 1.20 (comment of 2/12): Done, Edit and Cancel are three buttons of one size on one row */
+      ${done ? `<span>Done by <strong>${esc(byText(done))}</strong>, ${esc(fmtDate(done.date))}${done.note ? ': ' + esc(done.note) : ''}</span>` : ''}${taskRemLine(t, done)}${taskWhenLine(t, done)}${on.length ? `<span class="tonit">${dsIcon('check')}<span>On it: <strong>${esc(on.map(id => id === USER.id ? 'you' : staffName(id)).join(', '))}</strong></span></span>` : ''}${taskReplyList(t)}${taskReplyBox(t, done, o2)}</div>
+    <div class="tact">${taskDueChip(t, done)}<div class="tbtns">${done ? (can ? `<button type="button" class="btn" data-tact="reopen" data-id="${esc(t.id)}">Not done</button>` : '') : can ? `${taskMine(t) && !mineOn && t.by !== USER.id ? `<button type="button" class="btn" data-tact="onit" data-id="${esc(t.id)}">On it</button>` : ''}${taskMine(t) && t.by !== USER.id ? `<button type="button" class="btn" data-tact="when" data-id="${esc(t.id)}">${taskWhen(t, USER.id) ? 'Change the day' : "I'll do it on…"}</button>` : ''}<button type="button" class="btn pri" data-tact="done" data-id="${esc(t.id)}">${dsIcon('check')}Done</button>` : ''}${!done && !o2.home && (USER.admin || t.by === USER.id) ? `<button type="button" class="btn" data-tact="remind" data-id="${esc(t.id)}" aria-label="Remind the task">Remind</button><a class="btn" href="#/tasks/edit?id=${esc(t.id)}" aria-label="Edit the task">Edit</a><button type="button" class="btn" data-tact="cancel" data-id="${esc(t.id)}" aria-label="Delete the task">Delete</button>` : ''}</div></div></div>`; /* beta 1.20 (comment of 2/12): Done, Edit and Cancel are three buttons of one size on one row */
 }
 /* Home: the tasks of the person, the ones of the teams included */
 /* with open tasks the box is the first thing on Home; with none it is one line under Start here */
+function taskPromisedHtml() { const P = taskPromised(); if (!P.length) return '';
+  return `<section class="card soft taskline" id="tpromised"><span><b>${P.length === 1 ? 'A task you gave' : P.length + ' tasks you gave'}</b> · the day said has come</span><span class="tbtns"><a class="btn sm" href="#/tasks?v=by">Open</a></span></section>`; }
 function taskHome(top) {
   if (!USER || GUEST) return '';
   const ends = taskEnds(), mine = taskAll().filter(t => taskMine(t) && !taskDone(t, ends)).sort(taskOrder);
@@ -8436,6 +9003,13 @@ document.addEventListener('click', e => {
     if (!open.length) return render(); if (!sibs.length) return toast('Reminded today already', 'no');
     let ts = Date.now(); sibs.forEach((x, i) => S.events.push({ id: uid('e') + i, childId: '', type: 'Task reminder', ref: x.id, date: today(), ts: ts++, by: USER.id }));
     save(); const nm = sibs.map(taskWho); toast('Reminder sent to ' + (nm.length > 3 ? nm.length + ' people' : nm.length > 1 ? wfAnd(nm) : nm[0]), 'ok'); return render(); }
+  if (act === 'when') { if (!taskMine(t)) return; const w0 = taskWhen(t, USER.id);
+    askBox({ title: "I'll do it on", body: t.title + '\n' + byText(t) + ' sees the day and can remind you then.', html: `<label class="f"><span>Day</span><input class="in" type="date" id="twhenin" min="${today()}" value="${esc(w0 ? w0.when : '')}"></label>`, ok: 'Send the day', okCls: 'pri', keep: 'Cancel', read: d => d.querySelector('#twhenin').value })
+      .then(v => { if (v == null) return; if (!/^\d{4}-\d\d-\d\d$/.test(v || '')) return toast('Choose the day', 'no'); if (v < today()) return toast('The day cannot be in the past', 'no');
+        const ts = Date.now(); S.events.push({ id: uid('e'), childId: '', type: 'Task date', ref: t.id, when: v, date: today(), ts, by: USER.id });
+        if (!taskOnIt(t).includes(USER.id)) S.events.push({ id: uid('e'), childId: '', type: 'Task on it', ref: t.id, date: today(), ts: ts + 1, by: USER.id });
+        save(); toast(byText(t) + ' sees that you will do it on ' + fmtDate(v), 'ok'); render(); });
+    return; }
   if (act === 'onit') { if (!taskOnIt(t).includes(USER.id)) { S.events.push({ id: uid('e'), childId: '', type: 'Task on it', ref: t.id, date: today(), ts: Date.now(), by: USER.id }); save(); toast('You are on it', 'ok'); } return render(); }
   if (act === 'done') {
     if (taskDone(t)) return render();
@@ -8458,7 +9032,20 @@ document.addEventListener('click', e => {
    and only the Education office can open them again, with Send back and a note.
    Stored as events, so they travel with the shared database as it is: "Report sent", "Report checked",
    "Report sent back", ref = month|key. The last one decides the state. Marks made before (S.reports) still count. */
-const REP_EV = ['Report sent', 'Report checked', 'Report sent back', 'Report undone'];
+const REP_EV = ['Report sent', 'Report checked', 'Report sent back', 'Report undone', 'Report reviewed', 'Report returned'];
+/* beta 1.75 (the owner, 18/12: "plans and reports of Family and School go to the supervisors of Minsundu, then to the head of department and the co-head, with send back";
+   19/12 on the proposal: the head of department is the head of the Education office, "Monday of the second week" for the review, no deadline
+   for the office yet). The reports of REV_SEC go first to the supervisor and the co-supervisor of Minsundu (revCan): "Report reviewed"
+   (feedback) sends them on to the Education office, "Report sent back" by them goes back to the section; the Education office sends a
+   report back to them with "Report returned". Older versions read the new lines as nothing: for them the report stays sent. */
+const REV_SEC = ['Family', 'School'];
+function repRev(k) { return REV_SEC.includes(k); }
+function revPeople() { return S.staff.filter(s => s.active !== false && !s.left && !s.admin && isSup(s) && staffAreas(s).includes('Minsundu')); }
+function revCan(s) { s = s || USER; return !!s && !GUEST && revPeople().some(x => x.id === s.id); }
+function revWho() { return wfAnd(revPeople().map(s => s.name.split(' ')[0])) || 'the supervisors of Minsundu'; }
+/* Monday of the second week of the month after the report (the owner, 19/12: the report of December by Monday 11 January 2027) */
+function revDueDate(m) { const n = addMonths(m, 1), d = new Date(n + '-01T12:00:00'), first = 1 + ((8 - d.getDay()) % 7); return n + '-' + String(first + 7).padStart(2, '0'); }
+function revLate(m) { return today() > revDueDate(m); }
 const REP_SEC = ['Luigi', 'Nkwazi', 'UCC', 'Youth', 'Family', 'School', 'Counseling'];
 function repLabel(k) { return (REPORTS[k] && (REPORTS[k].short || REPORTS[k].label)) || k; }
 function repEvents(m, k) { const ref = m + '|' + k; return (S.events || []).filter(e => e.ref === ref && REP_EV.includes(e.type)).sort((a, b) => (a.ts || 0) - (b.ts || 0)); }
@@ -8470,9 +9057,9 @@ function repState(m, k) {
   for (const e of ev) { if (e.type === 'Report undone') st.pop(); else st.push(e); }
   const last = st[st.length - 1] || null, sent = st.filter(e => e.type === 'Report sent').pop() || null;
   if (!last) return { state: 'open', sent: null, last: null, ev, prev: null };
-  return { state: last.type === 'Report sent' ? 'sent' : last.type === 'Report checked' ? 'checked' : 'back', sent, last, ev, prev: st[st.length - 2] || null };
+  return { state: last.type === 'Report sent' ? 'sent' : last.type === 'Report checked' ? 'checked' : last.type === 'Report reviewed' ? 'reviewed' : last.type === 'Report returned' ? 'revback' : 'back', sent, last, ev, prev: st[st.length - 2] || null, rev: st.filter(e => e.type === 'Report reviewed').pop() || null };
 }
-function repLocked(m, k) { if (!m || !REP_SEC.includes(k)) return false; const s = repState(m, k).state; return s === 'sent' || s === 'checked'; }
+function repLocked(m, k) { if (!m || !REP_SEC.includes(k)) return false; const s = repState(m, k).state; return s !== 'open' && s !== 'back'; }
 function repLockMsg(m, k) { return `The ${repLabel(k)} report of ${fmtMonth(m)} is with the Education office. To change it, ask the Education office to send it back.`; }
 function repKeyOfChild(c) { return c && REP_SEC.includes(c.section) ? c.section : ''; }
 /* the first locked report among the children, for a day; '' when nothing is locked */
@@ -8481,11 +9068,17 @@ function repStop(mk) { const [m, k] = mk.split('|'); toast(repLockMsg(m, k), 'no
 function repCard(k, m) {
   if (!REP_SEC.includes(k) || GUEST) return '';
   const R = repState(m, k), who = x => x ? esc(byText(x)) + ', ' + esc(fmtDate(x.date)) : '', adm = USER && USER.admin;
-  const btn = (v, l, pri) => `<button class="btn${pri ? ' pri' : ''}" data-act="repflow" data-k="${k}" data-m="${m}" data-v="${v}">${l}</button>`;
+  const btn = (v, l, pri) => `<button type="button" class="btn${pri ? ' pri' : ''}" data-act="repflow" data-k="${k}" data-m="${m}" data-v="${v}">${l}</button>`;
   let tag, line, acts = '';
   /* the Education office can approve a report as it is, sent or not, and take back its last step with Undo (comment of 25/11) */
-  const approve = btn('check', R.state === 'sent' ? 'Approve' : 'Approve as it is', true), undo = adm && R.last && R.last.by && (R.last.type === 'Report checked' || R.last.type === 'Report sent back') ? btn('undo', 'Undo') : '';
+  const approve = btn('check', R.state === 'sent' || R.state === 'reviewed' ? 'Approve' : 'Approve as it is', true), undo = adm && R.last && R.last.by && (R.last.type === 'Report checked' || R.last.type === 'Report sent back') ? btn('undo', 'Undo') : '';
   if (R.state === 'open') { tag = '<span class="cyp-tag">Not sent</span>'; line = adm ? 'The section has not sent it. Approving it closes the records of the month.' : 'Send the report when it is ready. Then the records of the month are closed.'; acts = adm ? approve : repMine(k) ? btn('send', 'Send to the Education office', true) : ''; if (!adm && !repMine(k)) line = 'The people of ' + repLabel(k) + ' send this report when it is ready.'; }
+  else if (repRev(k) && (R.state === 'sent' || R.state === 'revback')) { tag = `<span class="cyp-tag cyp-tag--warn">With ${esc(revWho())}</span>`;
+    line = (R.state === 'revback' ? 'Sent back to ' + esc(revWho()) + ' by ' + who(R.last) + ': <b>' + esc(R.last.note || '') + '</b><br>' : 'Sent by ' + who(R.sent) + '. ') + 'The records of the month are closed. ' + esc(revWho()) + ' write the feedback by ' + esc(fmtDate(revDueDate(m))) + (revLate(m) ? ' (late)' : '') + '.';
+    if (revCan()) acts = `<form class="revform" data-k="${k}" data-m="${m}"><label class="f wide"><span>Your feedback</span><textarea class="in" name="note" rows="3" placeholder="What is good, what to change"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap">${btn('review', 'Send to the Education office', true)}${btn('revback', 'Send back to ' + esc(repLabel(k)))}</div></form>`;
+    else if (adm) acts = btn('check', 'Approve as it is', true); }
+  else if (repRev(k) && R.state === 'reviewed') { tag = '<span class="cyp-tag cyp-tag--warn">With the Education office</span>'; line = 'Sent by ' + who(R.sent) + '. Feedback of ' + who(R.rev) + ': <b>' + esc(R.rev.note || 'none written') + '</b>' + (adm ? '' : '<br>Waiting for the Education office.');
+    if (adm) acts = approve + btn('return', 'Send back to ' + esc(revWho())) + btn('back', 'Send back to ' + esc(repLabel(k))); }
   else if (R.state === 'sent') { tag = '<span class="cyp-tag cyp-tag--warn">Sent</span>'; line = 'Sent by ' + who(R.sent) + '. The records of the month are closed.' + (adm ? '' : ' Waiting for the Education office.'); if (adm) acts = approve + btn('back', 'Send back'); }
   else if (R.state === 'checked') { tag = `<span class="cyp-tag cyp-tag--ok">${dsIcon('check')}Approved</span>`; line = (R.sent ? 'Sent by ' + who(R.sent) + '. ' : 'Not sent by the section. ') + 'Approved by ' + who(R.last) + '. The records of the month are closed.'; if (adm) acts = undo + btn('back', 'Send back'); }
   else { tag = `<span class="cyp-tag cyp-tag--danger">${dsIcon('alert')}Sent back</span>`; line = 'Sent back by ' + who(R.last) + ': <b>' + esc(R.last.note || '') + '</b><br>The records of the month are open. Change them, then send the report again.'; acts = adm ? approve + undo : btn('send', 'Send again to the Education office', true); }
@@ -8500,17 +9093,25 @@ async function repAct(b) {
     const ok = await askBox({ title: 'Send the ' + repLabel(k) + ' report of ' + fmtMonth(m) + '?', body: (repFile(m, k) && repFile(m, k).type === 'Report file' ? 'The Word file you brought back (' + (repFile(m, k).fileName || 'Word file') + ') goes with the report.' : 'The app writes the Word file from this page and sends it.') + '\nAfter this the records of ' + fmtMonth(m) + ' for ' + repLabel(k) + ' cannot be changed. To change it, the Education office sends the report back.', keep: 'Not now', ok: 'Send the report', okCls: 'pri' });
     if (ok == null) return; const wf = await repSendFile(k, m);
     S.events.push(Object.assign({ id: uid('e'), childId: '', type: 'Report sent', ref: m + '|' + k, date: today(), ts: Date.now(), note: '', by: USER.id }, wf ? { file: wf.file, fileName: wf.fileName } : {})); save(); render(); toast(wf ? 'Sent to the Education office with the Word file' : 'Sent to the Education office', 'ok');
-  } else if (v === 'check') { if (!USER.admin || R.state === 'checked') return render(); push('Report checked', R.state === 'sent' ? '' : 'Approved as it is'); toast('Approved', 'ok'); }
+  } else if (v === 'review' || v === 'revback') {
+    if (!revCan() || !repRev(k) || (R.state !== 'sent' && R.state !== 'revback')) return render();
+    const f = b.closest('form'), note = f && f.elements.note ? f.elements.note.value.trim() : '';
+    if (v === 'revback' && !note) { toast('Write what the section should change', 'no'); if (f) f.elements.note.focus(); return; }
+    push(v === 'review' ? 'Report reviewed' : 'Report sent back', note); toast(v === 'review' ? 'Sent to the Education office' : 'Sent back to ' + repLabel(k), 'ok');
+  } else if (v === 'return') { if (!USER.admin || R.state !== 'reviewed') return render();
+    const note = await askBox({ title: 'Send the ' + repLabel(k) + ' report back to ' + revWho() + '?', body: 'Write what to look at again.', why: true, keep: 'Keep it', ok: 'Send back', okCls: 'pri' });
+    if (note == null) return; push('Report returned', note); toast('Sent back to ' + revWho(), 'ok');
+  } else if (v === 'check') { if (!USER.admin || R.state === 'checked') return render(); push('Report checked', R.state === 'sent' || R.state === 'reviewed' ? '' : 'Approved as it is'); toast('Approved', 'ok'); }
   else if (v === 'undo') { if (!USER.admin || !R.last || (R.last.type !== 'Report checked' && R.last.type !== 'Report sent back')) return render(); push('Report undone', R.last.type.replace('Report ', '')); toast('Undone', 'ok'); }
   else if (v === 'back') {
-    if (!USER.admin || (R.state !== 'sent' && R.state !== 'checked')) return render();
+    if (!USER.admin || !['sent', 'checked', 'reviewed', 'revback'].includes(R.state)) return render();
     const note = await askBox({ title: 'Send back the ' + repLabel(k) + ' report of ' + fmtMonth(m) + '?', body: 'Write what to change. The section reads it at the top of the report.', why: true, keep: 'Keep it', ok: 'Send back', okCls: 'pri' });
     if (note == null) return; push('Report sent back', note); toast('Sent back', 'ok');
   }
 }
 /* the reports waiting: for the Education office the ones sent, for a section the ones sent back */
 function repWaiting() { const out = []; const ms = new Set((S.events || []).filter(e => REP_EV.includes(e.type)).map(e => e.ref.split('|')[0])); for (const r of Object.keys(S.reports || {})) ms.add(r);
-  for (const m of ms) for (const k of REP_SEC) { const s = repState(m, k).state; if (s === 'sent' || s === 'back') out.push({ m, k, state: s, R: repState(m, k) }); } return out.sort((a, b) => a.m.localeCompare(b.m)); }
+  for (const m of ms) for (const k of REP_SEC) { const s = repState(m, k).state; if (s === 'sent' || s === 'back' || s === 'reviewed' || s === 'revback') out.push({ m, k, state: s, R: repState(m, k) }); } return out.sort((a, b) => a.m.localeCompare(b.m)); }
 
 /* the lock: a capture listener stops a write to a closed month before any other handler runs */
 (function () {
@@ -9305,7 +9906,7 @@ function plNewFoot(term, a) { return term.trim().length >= 3 ? `<div class="plno
 function vPlayerNew(r) {
   const q = r.q, L = sportsList(), a = L.includes(q.get('a')) ? q.get('a') : (sportsOf()[0] || L[0]), al = a.toLowerCase(), back = `#/players?a=${encodeURIComponent(a)}`;
   if (!actOpen(a)) return `<div class="top"><div><h1>Add a player</h1></div><a class="btn pgb" href="${back}">Back</a></div><p>${esc(actOnly(a))}.</p>`;
-  const dobF = c => (c && c.dob && !c.dobNV) ? '' : field('Date of birth', 'dob', '', 'date', { attrs: ' max="' + today() + '"' }) + field('Age, if the date of birth is not known', 'age', c && curAge(c) !== '' ? curAge(c) : '', 'number', { attrs: ' min="3" max="40" inputmode="numeric"', hint: 'With the age only, the app writes 1 January of the year and "date of birth not verified".' });
+  const dobF = c => (c && c.dob && !c.dobNV) ? '' : field('Date of birth', 'dob', '', 'date', { attrs: ' max="' + today() + '"' }) + field('Age, if the date of birth is not known', 'age', c && curAge(c) !== '' ? curAge(c) : '', 'number', { attrs: ' min="1" max="120" inputmode="numeric"', hint: 'With the age only, the app writes 1 January of the year and "date of birth not verified".' });
   if (q.get('id')) { const c = child(q.get('id')); if (!c || c.status === 'Closed') return `<div class="top"><div><h1>Add a player</h1></div><a class="btn pgb" href="${back}">Back</a></div><p>This file is not open.</p>`;
     if (actOf(c).includes(a)) return `<div class="top"><div><h1>Add a player</h1></div><a class="btn pgb" href="${back}">Back</a></div><p>${esc(fullName(c))} is already a ${esc(al)} player.</p>`;
     return `<div class="top"><div><h1>Add ${esc(fullName(c))} to ${esc(al)}</h1><p class="lead">${esc([(SECTIONS[c.section] || {}).label || '', ageText(c), 'ID ' + c.id].filter(Boolean).join(' · '))}</p></div><a class="btn pgb" href="#/players/new?a=${encodeURIComponent(a)}">Back</a></div>
@@ -9317,7 +9918,7 @@ function vPlayerNew(r) {
     <form class="card" data-form="playernew" style="max-width:720px"><input type="hidden" name="sport" value="${esc(a)}"><div class="fs two">
       ${field('First name', 'name', nm[0] || '', 'text', { req: true })}${field('Surname', 'surname', nm.slice(1).join(' '), 'text', { req: true })}${field('Nickname', 'nickname', '')}
       ${field('Sex', 'sex', '', 'select', { req: true, options: opt([{ v: 'M', l: 'Male' }, { v: 'F', l: 'Female' }], '', 'Choose') })}${dobF(null)}
-      ${field('Centre', 'place', '', 'select', { req: true, options: opt([{ v: 'Luigi|Non-resident', l: 'Luigi' }, { v: 'Nkwazi|Non-resident', l: 'Nkwazi Centre' }, { v: 'UCC|Resident', l: 'Minsundu · UCC, sleeps at Minsundu' }, { v: 'UCC|Non-resident', l: 'Minsundu · UCC, sleeps at home' }, { v: 'Youth|Resident', l: 'Minsundu · Youth, sleeps at Minsundu' }, { v: 'Youth|Non-resident', l: 'Minsundu · Youth, sleeps at home' }], '', 'Choose') })}
+      ${field('Phase', 'place', '', 'select', { req: true, options: opt([{ v: 'Luigi|Non-resident', l: 'Luigi' }, { v: 'Nkwazi|Non-resident', l: 'Nkwazi Centre' }, { v: 'UCC|Resident', l: 'Minsundu · UCC, sleeps at Minsundu' }, { v: 'UCC|Non-resident', l: 'Minsundu · UCC, sleeps at home' }, { v: 'Youth|Resident', l: 'Minsundu · Youth, sleeps at Minsundu' }, { v: 'Youth|Non-resident', l: 'Minsundu · Youth, sleeps at home' }], '', 'Choose') })}
       ${plGroupField(a, '', '')}${field('Grade or class', 'grade', '', 'select', { options: plGradeOpts('') })}</div>
       <button class="btn pri" style="margin-top:12px">Save the new player</button></form>`; }
   const term = UI.pnq != null ? UI.pnq : String(q.get('n') || ''); UI.pnq = term;
@@ -9331,7 +9932,7 @@ document.addEventListener('input', e => { if (e.target.id !== 'pnsearch') return
 /* the age with no date of birth becomes 1 January of the year, not verified (the owner, 15/12: "so the age changes by itself") */
 function plDobPut(c, o) {
   if (o.dob) { if (o.dob > today()) return 'This date of birth is in the future'; c.dob = o.dob; c.dobNV = false; c.age = ''; return ''; }
-  if (o.age !== '' && o.age != null) { const n = Number(o.age); if (isNaN(n) || n < 3 || n > 40) return 'Write the age in years, from 3 to 40'; if (c.dob && !c.dobNV) return ''; if (c.dobNV && curAge(c) === n) return ''; c.dob = (Number(today().slice(0, 4)) - n) + '-01-01'; c.dobNV = true; c.age = ''; c.ageAsOf = ''; }
+  if (o.age !== '' && o.age != null) { const n = Number(o.age); if (isNaN(n) || n < 1 || n > 120) return 'Write the age in years'; if (c.dob && !c.dobNV) return ''; if (c.dobNV && curAge(c) === n) return ''; c.dob = (Number(today().slice(0, 4)) - n) + '-01-01'; c.dobNV = true; c.age = ''; c.ageAsOf = ''; }
   return '';
 }
 FORMS.playeradd = function (o) {
@@ -9345,7 +9946,7 @@ FORMS.playernew = function (o) {
   const a = o.sport; if (!actIsSport(a)) return; if (!actOpen(a)) return toast(actOnly(a), 'no');
   const name = String(o.name || '').replace(/\s+/g, ' ').trim(), surname = String(o.surname || '').replace(/\s+/g, ' ').trim(); if (!name) return toast('Write the first name', 'no');
   if (!['M', 'F'].includes(o.sex)) return toast('Choose the sex', 'no');
-  const [sec, res] = String(o.place || '').split('|'); if (!SECTIONS[sec]) return toast('Choose the centre', 'no');
+  const [sec, res] = String(o.place || '').split('|'); if (!SECTIONS[sec]) return toast('Choose the phase', 'no');
   if (SECTIONS[sec].centre !== 'Luigi' && !surname) return toast('Write the surname', 'no'); /* beta 1.65: the rule of a new file in People */
   if (!o.dob && (o.age === '' || o.age == null)) return toast('Write the date of birth or the age', 'no');
   const c = { id: nextChildId(), status: 'Active', createdAt: today(), createdBy: USER.id, name, surname, nickname: String(o.nickname || '').trim(), sex: o.sex, dob: '', age: '', languages: '', section: sec, residence: SECTIONS[sec].centre === 'Minsundu' ? res : 'Non-resident', entryDate: today(), referredBy: 'Sports Section', responsible: '', programmes: [], support: [], grade: o.grade ? gradeNorm(o.grade) : '' };
@@ -9944,7 +10545,9 @@ function skEnrol(a) {
 }
 
 /* ---------- the report of the month ---------- */
-function skMonth(q) { const m = /^\d{4}-\d{2}$/.test(q.get('m') || '') ? q.get('m') : today().slice(0, 7); return { m, a: m + '-01', b: monthEnd(m), label: fmtMonth(m) }; }
+/* beta 1.71 (comment of the owner, 17/12: "the yearly report has the same format"): the period is a month or a whole year (m = YYYY) */
+function skMonth(q) { const v = q.get('m') || ''; if (/^\d{4}$/.test(v)) return { m: v, a: v + '-01-01', b: v + '-12-31', label: 'Year ' + v, year: true };
+  const m = /^\d{4}-\d{2}$/.test(v) ? v : today().slice(0, 7); return { m, a: m + '-01', b: monthEnd(m), label: fmtMonth(m) }; }
 function skReportData(P) {
   const suf = '@' + SK, days = Object.keys(S.attendance || {}).filter(d => inRange(d, P.a, P.b) && d <= today() && Object.keys(S.attendance[d] || {}).some(k => k.endsWith(suf) && S.attendance[d][k] != null)).sort(), M = OWN_REGS[SK].marks;
   const ids = new Map(skKids().map(c => [String(c.id), c])), marks = {};
@@ -9966,11 +10569,11 @@ function vSkReport(r) {
   const P = skMonth(r.q), D = skReportData(P), words = skWords(P.m), can = skCan(), months = []; for (let i = 0, d = new Date(today().slice(0, 7) + '-01T00:00:00'); i < 12; i++) { months.push(d.toISOString().slice(0, 7)); d.setMonth(d.getMonth() - 1); }
   return `<div class="top"><div><h1>Report · Skills training</h1><p class="lead">${esc(P.label)}</p></div></div>
   ${skTabs('report')}
-  <div class="card filters"><label class="f">Month<select class="in" data-filter="m">${opt(months.map(m => ({ v: m, l: fmtMonth(m) })), P.m)}</select></label></div>
+  <div class="card filters"><label class="f">Period<select class="in" data-filter="m">${opt([0, 1].map(i => String(+today().slice(0, 4) - i)).map(y => ({ v: y, l: 'Year ' + y })).concat(months.map(m => ({ v: m, l: fmtMonth(m) }))), P.m)}</select></label></div>
   <div class="grid g4"><div class="tile"><b>${D.total.n}</b><span>Students</span><span class="sub">M ${D.total.m} · F ${D.total.f}</span></div><div class="tile"><b>${D.days}</b><span>Days with the register</span></div><div class="tile"><b>${D.total.rate == null ? '–' : D.total.rate + '%'}</b><span>Present</span><span class="sub">of ${D.total.tot} marks</span></div><div class="tile"><b>${D.apps.reduce((s, x) => s + x[1], 0)}</b><span>Applicants</span></div></div>
   <section class="card" id="skrep"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>1. Students and attendance by course</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-skact="word">Download in Word</button><button class="btn sm" data-skact="xlreport">Export in Excel</button></div></div>
     ${D.total.n ? tHtml(skAttRows(D), '', 'skatt') : '<p class="empty">No student on the register.</p>'}
-    <h2 style="margin-top:18px">2. Dates of the month</h2>${D.dates.length ? tHtml([['Date', 'Intake', 'What']].concat(D.dates.map(x => [fmtDate(x[0]), x[1], x[2]])), '', 'skdates') : '<p class="empty">No date of an intake in this month.</p>'}
+    <h2 style="margin-top:18px">2. Dates of the ${P.year ? 'year' : 'month'}</h2>${D.dates.length ? tHtml([['Date', 'Intake', 'What']].concat(D.dates.map(x => [fmtDate(x[0]), x[1], x[2]])), '', 'skdates') : '<p class="empty">No date of an intake in this ' + (P.year ? 'year' : 'month') + '.</p>'}
     <h2 style="margin-top:18px">3. Examination results</h2>${D.results.length ? tHtml([['Intake', 'Students', 'Entered', 'Passed', 'Pass rate', 'Certificates collected']].concat(D.results), '', 'skres') : '<p class="empty">No result written.</p>'}
     <h2 style="margin-top:18px">4. Applicants for the next intake</h2>${tHtml([['Course', 'Applicants', 'Male', 'Female']].concat(D.apps), '', 'skapps')}</section>
   <form class="card" data-form="skwords"><input type="hidden" name="month" value="${esc(P.m)}"><h2>The words of the report</h2>
@@ -9978,7 +10581,7 @@ function vSkReport(r) {
 }
 function skWordsSave(o) {
   if (!skCan()) return toast('Only the head of skills training writes this report', 'no');
-  if (!/^\d{4}-\d{2}$/.test(o.month || '')) return;
+  if (!/^\d{4}(-\d{2})?$/.test(o.month || '')) return;
   const parts = {}; for (const [k] of SK_PARTS) parts[k] = String(o[k] || '').trim().slice(0, 6000);
   const was = skWords(o.month); if (SK_PARTS.every(([k]) => !parts[k] && !was[k])) return toast('Write at least one part of the report', 'no');
   if (SK_PARTS.every(([k]) => parts[k] === (was[k] || ''))) return toast('Nothing changed', 'ok');
@@ -9989,7 +10592,7 @@ function skWordFile() {
   const P = skMonth(route().q), D = skReportData(P), w = skWords(P.m), blocks = docxReportHead('Skills training', P.label, 'Report');
   const tab = rows => ({ table: { head: 1, rows: rows.map(r => r.map(v => v == null ? '' : String(v))) } });
   blocks.push({ h: 2, t: '1. Students and attendance by course' }); blocks.push(D.total.n ? tab(skAttRows(D)) : { p: 'No student on the register.' });
-  blocks.push({ h: 2, t: '2. Dates of the month' }); blocks.push(D.dates.length ? tab([['Date', 'Intake', 'What']].concat(D.dates.map(x => [fmtDate(x[0]), x[1], x[2]]))) : { p: 'No date of an intake in this month.' });
+  blocks.push({ h: 2, t: '2. Dates of the ' + (P.year ? 'year' : 'month') }); blocks.push(D.dates.length ? tab([['Date', 'Intake', 'What']].concat(D.dates.map(x => [fmtDate(x[0]), x[1], x[2]]))) : { p: 'No date of an intake in this ' + (P.year ? 'year' : 'month') + '.' });
   blocks.push({ h: 2, t: '3. Examination results' }); blocks.push(D.results.length ? tab([['Intake', 'Students', 'Entered', 'Passed', 'Pass rate', 'Certificates collected']].concat(D.results)) : { p: 'No result written.' });
   blocks.push({ h: 2, t: '4. Applicants for the next intake' }); blocks.push(tab([['Course', 'Applicants', 'Male', 'Female']].concat(D.apps)));
   SK_PARTS.forEach(([k, l], i) => blocks.push({ box: { label: (i + 5) + '. ' + l, t: w[k] || '' } }));
@@ -11017,7 +11620,7 @@ function joinGuess(c) { const n = joinNorm(c), out = []; if (c.sameAs && child(c
 function joinFacts(c) {
   const id = String(c.id), att = Object.values(S.attendance || {}).reduce((s, day) => s + Object.keys(day || {}).filter(k => k === id || k.startsWith(id + '@')).length, 0);
   const sheets = (S.outreach || []).filter(s => (s.children || []).map(String).includes(id)).length;
-  return [['ID', c.id], ['Centre', SECTIONS[c.section] ? SECTIONS[c.section].label : ''], ['Status', STATUS_LABEL[c.status] || c.status || ''], ['Sleeps', c.residence || ''], ['Age', curAge(c) === '' ? '' : curAge(c) + ' years'], ['Date of entry', entryText(c)],
+  return [['ID', c.id], ['Phase', SECTIONS[c.section] ? SECTIONS[c.section].label : ''], ['Status', STATUS_LABEL[c.status] || c.status || ''], ['Sleeps', c.residence || ''], ['Age', curAge(c) === '' ? '' : curAge(c) + ' years'], ['Date of entry', entryText(c)],
     ['Visits', S.visits.filter(v => String(v.childId) === id).length], ['Attendance marks', att], ['Luigi sheets', sheets], ['Counselling sessions', S.sessions.filter(s => (s.children || []).map(String).includes(id)).length], ['Documents', (c.docs || []).length]];
 }
 function vJoin(c, r) {
@@ -11456,6 +12059,9 @@ function tdMine() {
   const out = [], tasks = taskOpenFor(USER), late = tasks.filter(taskLate).length, mon = wpMon();
   const rem = tasks.filter(t => taskReminder(t)).length; /* beta 1.65: a task reminded by who gave it is said on Home */
   if (tasks.length) out.push(tdRow(`<span class="oqn ${late || rem ? 'red' : 'orange'}">${tasks.length}</span>`, tasks.length === 1 ? 'task for you' : 'tasks for you', [rem ? (rem === 1 ? '1 reminder' : rem + ' reminders') : '', late ? late + ' late' : rem ? '' : 'None late'].filter(Boolean).join(' · '), '#/tasks'));
+  { const P = taskPromised(); if (P.length) out.push(tdRow(`<span class="oqn orange">${P.length}</span>`, P.length === 1 ? 'task you gave: the day said has come' : 'tasks you gave: the day said has come', P[0].title, '#/tasks?v=by')); } /* beta 1.71 */
+  { const L = planToday(); if (L.length) { const x = planTodayText(L); out.push(tdRow(`<span class="oqn orange">${x.n}</span>`, x.t, x.d, planTodayHref(L))); } } /* beta 1.73 */
+  { const A = referAnswers(); if (A.length) out.push(tdRow(`<span class="oqn orange">${A.length}</span>`, A.length === 1 ? 'answer to your referral' : 'answers to your referrals', 'Close or send back', '#/referrals/' + A[0].id)); } /* beta 1.72 */
   for (const c of WK_UNITS) { const e = wpGet(c, mon); if (!e) continue; const M = wpMarks(e.ref), open = wpTop(e).filter(x => x.who === USER.id && !M[x.id]); if (open.length) out.push(tdRow(`<span class="oqn orange">${open.length}</span>`, (open.length === 1 ? 'priority activity' : 'priority activities') + ' of the week for you', wkLabel(c) + ': ' + open[0].w, `#/week/${c}?w=${mon}`)); }
   return out;
 }
