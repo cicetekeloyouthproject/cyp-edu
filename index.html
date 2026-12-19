@@ -2738,7 +2738,7 @@ const WEB_BUILD = true;
 'use strict';
 /* Cicetekelo Youth Project records - alpha 0.1
    One file, works offline. Data is kept in this browser (IndexedDB) on this computer. */
-const VERSION = 'beta 1.75';
+const VERSION = 'beta 1.76';
 const BUILD_DATE = '2026-12-01'; /* the day this version was made: a device with an earlier date has a wrong clock */
 const SECTIONS = {
   Luigi:  { phase: 1, centre: 'Luigi',    label: 'Luigi',                     color: '#3A5EA8', ink: '#14213D' },
@@ -2955,7 +2955,7 @@ function inCareOn(c, d) {
 const RES3 = ['Resident', 'In transit', 'Non-resident'];
 /* beta 1.71 (the owner, 18/12: a list of the computer showed its words cut): the choice is one word, what it means is under the list */
 const RESID_OPTS = [{ v: 'Resident', l: 'Resident' }, { v: 'In transit', l: 'In transit' }, { v: 'Non-resident', l: 'Non-resident' }];
-const RESID_HINT = 'Resident sleeps at Minsundu Centre. In transit stays there a few days. Non-resident sleeps at home.';
+const RESID_HINT = 'A resident sleeps at Minsundu Centre, a child in transit sleeps there for a few days, and a non-resident sleeps at home.';
 /* beta 1.55 (the owner, 11/12: "Nkwazi as a phase of the project: no, they are non-residents"): only Minsundu has residents; a resident of Minsundu can still go by day to the community school at Nkwazi */
 function sleepsHere(c) { return centreOf(c) === 'Minsundu' && (c.residence === 'Resident' || c.residence === 'In transit'); }
 function addMove(childId, type, date, extra) {
@@ -2980,14 +2980,14 @@ function needsVisits(c) { return FAMILY_SECTIONS.includes(c.section) && (isCurre
 
 /* ---------- record checks ---------- */
 const ISSUES = {
-  section: 'UCC or Youth by age. Confirm it.',
+  section: 'The app chose UCC or Youth from the age, so check it.',
   compound: 'No compound or address',
   guardian: 'No guardian or contact',
   entry: 'No date of entry',
   school: 'No school type (under 18)',
   sex: 'No sex recorded',
   exit: 'Reintegrated or closed without a date',
-  files: 'The two Nkwazi files disagree or miss a field. See the note in the file.',
+  files: 'The two Nkwazi files disagree or miss a field, and the note in the file says which.',
   dob: 'No date of birth (age only, or nothing)'
 };
 function issuesOf(c) {
@@ -3144,7 +3144,7 @@ async function unzipEntries(buf) {
       const ln = dv.getUint16(e.off + 26, true), lx = dv.getUint16(e.off + 28, true);
       const data = u8.subarray(e.off + 30 + ln + lx, e.off + 30 + ln + lx + e.csize);
       if (e.method === 0) return dec.decode(data);
-      if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open Excel files. Use Edge or Chrome.');
+      if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open Excel files, so use Edge or Chrome.');
       const ds = new DecompressionStream('deflate-raw');
       const stream = new Blob([data]).stream().pipeThrough(ds);
       return await new Response(stream).text();
@@ -3849,7 +3849,7 @@ function vChildForm(c) {
      the Education office sees both. For the others the two parts are not in the form and what the file holds is kept */
   const streetOn = true, supportOn = true;
   const srcs = NKZ_SOURCES.concat(['District Social Welfare Office']), refOther = !!c.referredBy && !srcs.includes(c.referredBy);
-  return `<div class="top"><div><h1>${isNew ? 'Add a person' : 'Edit ' + esc(fullName(c))}</h1><p class="lead">${isNew ? 'Fields with * are needed. Everything else can be added later.' : 'ID ' + esc(c.id)}</p></div></div>
+  return `<div class="top"><div><h1>${isNew ? 'Add a person' : 'Edit ' + esc(fullName(c))}</h1><p class="lead">${isNew ? 'Fill the fields with * to save the file; everything else can be added later.' : 'ID ' + esc(c.id)}</p></div></div>
   <form data-form="child" class="card" style="display:flex;flex-direction:column;gap:18px">
     <input type="hidden" name="id" value="${esc(c.id || '')}">
     <div><p class="sec">Identity</p><fieldset class="fs">
@@ -4440,37 +4440,36 @@ function vHelp() {
   return `<div class="top"><div><h1>How it works</h1><p class="lead">CYP EDU ${VERSION}</p></div></div>
   ${centreGuide(true)}
   ${secExplain()}
-  <section class="card"><h2>Tasks</h2><p style="margin:8px 0 0">A task goes to a person, to several people or to a team. It stays in their Home until one of them taps Done. The giver and the Education office see who did it and when.</p></section>
+  <section class="card"><h2>Tasks</h2><p style="margin:8px 0 0">A task goes to a person, to several people or to a team, and it stays in their Home until one of them taps Done. The person who gave it and the Education office then see who did it and when.</p></section>
   <section class="card"><h2>Who sees what</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6"><li><b>Health, disabilities and notes of a person:</b> the staff of the person's centre, the staff member who follows the person, the counsellors, the Education office.</li><li><b>Child protection concerns and what is said in counselling:</b> the person who wrote it, the staff member who follows the person, the head of the person's centre, the counsellors, the Education office.</li><li>Everyone else sees "${HIDDEN_TXT}".</li><li>The Education office can tick "Confidential" in Staff and settings for a person who needs to see more.</li><li><b>Access:</b> site admins change the app (staff, PIN, data, shared database); the Education office sees everything, validates the visits and checks the reports; the Administration sees everything and follows tasks and people; the staff of Sports see a shorter file of the child.</li></ul></section>
-  <section class="card"><h2>Where the records are kept</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6"><li>On this phone or computer, so the app works without internet.</li><li>In the shared database, in the Google account of the project. Every phone shows the same records.</li><li>With the lock on (More, Shared database), the phone locks the records before sending them. Google keeps them and cannot read them. Only a phone opened with the staff link reads them.</li><li>Do not forward the staff link. If a phone is lost, tell the Education office the same day.</li></ul></section>
+  <section class="card"><h2>Where the records are kept</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6"><li>On this phone or computer, so the app works without internet.</li><li>In the shared database, in the Google account of the project, so every phone and computer shows the same records.</li><li>With the lock on (More, Shared database), the phone locks the records before sending them, so Google keeps them without being able to read them. Only a phone opened with the staff link reads them.</li><li>Do not forward the staff link, and when a phone is lost, tell the Education office the same day.</li></ul></section>
   <div class="grid g2" style="align-items:start">
     <section class="card"><h2>Every day</h2><ol style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
-      'Open the app and tap your name. Staff names ask for the staff PIN.',
+      'Open the app, tap your name and sign in with Google.',
       'Start from Home, in the box of your centre or section.',
-      'Record what you did (attendance, a visit, a session, something that happened).',
+      'Record what you did during the day: the register, a visit, a session or something that happened.',
       'To do shows what is still open.',
-      'On a phone the menu is at the bottom: Home, Attendance, Monitoring, Children, More.'])}</ol></section>
+      'On a phone the menu is at the bottom of the screen, and More holds the pages that are not in it.'])}</ol></section>
     <section class="card"><h2>Without internet</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
       'The app opens and saves without internet.',
-      'When internet is back, what you recorded is sent by itself and what the others recorded arrives.',
+      'When internet is back, the app sends what you recorded and receives what the others recorded in the meantime.',
       'Photos and documents wait on the device until they are sent.',
       'Text half written stays on the device until you save it.'])}</ul></section>
     <section class="card"><h2>Visits</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
-      'Each section plans and records its own visits. Home visits for Minsundu and Nkwazi are made by the Family Section.',
-      'The Education office opens the report of each visit and validates it, or sends it back.',
-      'Open a visit sent back, add what is missing and send it again.',
+      'Each section plans and records its own visits, while the home visits of the children of Minsundu and Nkwazi are made by the Family Section.',
+      'The Education office reads the report of each visit of the Family and School Sections and validates it, or sends it back when something is missing.',
+      'Open each visit sent back, add what is missing and send it again, so the Education office can validate it.',
       'The reports count the validated visits.',
-      'Until a visit is validated, Change the report in its report changes it.',
-      'Cancel this visit, in its report, removes a visit recorded by mistake.'])}</ul></section>
+      'Until a visit is validated, you can correct it with Change the report, in the report of the visit.',
+      'When a visit was recorded by mistake, open its report and tap Cancel this visit.'])}</ul></section>
     <section class="card"><h2>The file of a person</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
-      'One file per child, with the same ID at Luigi, Minsundu and Nkwazi.',
+      'Each person has one file, with the same ID at Luigi, Minsundu and Nkwazi, so every centre reads what the others wrote about the child.',
       'The file holds the path between the centres, school and term results, monthly reports, documents, referrals and history.',
       'A file is closed and reopened, never deleted.',
-      'A line written by mistake: Cancel, next to the line in the history.',
-      'Guest (first name on the opening screen) hides names, photos and personal details and changes nothing.'])}</ul></section>
+      'To take back a line written by mistake, tap Cancel next to that line in the history.',
+      'A guest (first name on the opening screen) sees no names, photos or personal details and cannot change anything.'])}</ul></section>
     <section class="card"><h2>Reports</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
-      'The monthly table of each section is counted from what is recorded.',
-      'Copy it into the Word report, or download it for Excel.',
+      'The app counts the monthly table of each section from what the staff record, and you can download it in Word or for Excel.',
       'Clinic and kitchen data are not in the app yet.'])}</ul></section>
     <section class="card soft"${IS_DEMO ? ' style="border:2px solid var(--orange)"' : ''}><h2>Tell us</h2><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6">${li([
       'The Comment button, on every page, is for writing what is wrong or missing on that page.',
@@ -4522,7 +4521,7 @@ function vReview() {
     <div class="tw"><table><thead><tr><th><input type="checkbox" data-act="checkall" aria-label="Select all"></th><th>Person</th><th>Centre</th><th>Residence</th><th>Why it is listed</th><th></th></tr></thead><tbody>
     ${list.map(x => `<tr><td><input type="checkbox" name="ids" value="${esc(x.c.id)}"${x.s.strong ? ' checked' : ''}></td><td>${childLink(x.c)}<div class="sub">ID ${esc(x.c.id)}${curAge(x.c) !== '' ? ' · ' + esc(curAge(x.c)) + ' years' : ''}</div></td><td>${secChip(x.c.section)}</td><td>${esc(x.c.residence || '')}</td><td>${x.s.why.map(w => `<div>${esc(w)}</div>`).join('')}</td><td><button type="button" class="btn sm" data-act="keepopen" data-id="${esc(x.c.id)}" title="Still in the programme: remove from this list">Still active</button></td></tr>`).join('')}
     </tbody></table></div>
-    <div class="fs" style="grid-template-columns:1fr 1fr 2fr;padding:14px 10px 6px">${field('Reason', 'reason', '', 'select', { options: opt(CLOSE_REASONS.map(v => ({ v, l: reasonLabel(v) })), 'Left the programme, no longer comes') })}${field('Closing date', 'date', today(), 'date', { req: true })}${field('Note', 'note', 'Closed in the review of old records. Left before this app was used.')}</div>
+    <div class="fs" style="grid-template-columns:1fr 1fr 2fr;padding:14px 10px 6px">${field('Reason', 'reason', '', 'select', { options: opt(CLOSE_REASONS.map(v => ({ v, l: reasonLabel(v) })), 'Left the programme, no longer comes') })}${field('Closing date', 'date', today(), 'date', { req: true })}${field('Note', 'note', 'Closed in the review of old records, because the person left before this app was used.')}</div>
     <div style="padding:6px 10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri">Close the selected files</button><span class="sub">Ticked already: the files where the notes say clearly that the youth left. Check the others with the section before ticking them. A closed file can be reopened at any time.</span></div>
   </form>` : '<div class="ok">No open file looks inactive.</div>'}`;
 }
@@ -4790,7 +4789,7 @@ function draftRestore() {
   if ((d.hid || '') !== draftHid(f)) return;
   if (d.vals.childId && !cq && f.querySelector('.cpick') && child(d.vals.childId)) { const cp = f.querySelector('.cpick'); cp.innerHTML = `<span>${cp.querySelector('span') ? cp.querySelector('span').innerHTML : ''}</span>` + childPickInner(cp.dataset.name, d.vals.childId); }
   const n = formFill(f, d.vals);
-  if (n && UI.draftTold !== d.at) { UI.draftTold = d.at; toast(d.photo && !UI.photoPending ? 'Your text is back. Choose the photo again.' : 'Your text is back'); /* beta 1.65: a photo chosen and not saved does not come back, and nothing said so */ }
+  if (n && UI.draftTold !== d.at) { UI.draftTold = d.at; toast(d.photo && !UI.photoPending ? 'Your text is back, but choose the photo again.' : 'Your text is back'); /* beta 1.65: a photo chosen and not saved does not come back, and nothing said so */ }
 }
 function formFill(f, vals) {
   let n = 0;
@@ -4935,7 +4934,7 @@ document.addEventListener('change', e => {
     const rd = new FileReader();
     rd.onload = async () => {
       try { let d = JSON.parse(rd.result);
-        if (d && d.locked && d.box) { try { d = JSON.parse(await lockOpen(d.box, (syncCfg() || {}).enc)); } catch (e) { throw new Error('This copy is locked. It opens only on a device connected to the shared database with the same staff link'); } }
+        if (d && d.locked && d.box) { try { d = JSON.parse(await lockOpen(d.box, (syncCfg() || {}).enc)); } catch (e) { throw new Error('This copy is locked, so it opens only on a device connected to the shared database with the same staff link'); } }
         if (!d || !Array.isArray(d.children)) throw new Error('not a backup of this app'); if (!confirm('Replace all data on this ' + (isPhone() ? 'phone' : 'computer') + ' with this backup (' + d.children.length + ' people)?')) return; noStamp(); S = Object.assign(blankState(), d); mergeStaff(); save(); USER = S.staff.find(s => s.id === (USER && USER.id)) || null; toast('Backup restored', 'ok'); render(); }
       catch (err) { toast('Could not restore: ' + err.message, 'no'); }
     };
@@ -6063,7 +6062,7 @@ function mgmtOnly(s) { s = s || USER; return !!s && isMgmt(s) && !s.admin && !is
 /* beta 1.69 (the owner, 17/12, on the proposal of the role types): the Administration reads the records and gives tasks; the people of the centres and sections write them.
    After each drawing the forms of records are taken out of its pages, and the links to a new record are hidden; the save refuses too */
 const MG_FORMS = ['task', 'pinlogin', 'synclink', 'pin'];
-const MG_WORDS = 'The Administration reads the records. The people of the centres and of the sections write them.';
+const MG_WORDS = 'The Administration reads the records, while the people of the centres and of the sections write them.';
 function mgmtRead() { const app = document.getElementById('app'); if (!app) return; let said = false;
   app.querySelectorAll('form[data-form]').forEach(f => { if (MG_FORMS.includes(f.dataset.form)) return; if (said) return f.remove(); said = true; const n = document.createElement('p'); n.className = 'note mgro'; n.textContent = MG_WORDS; f.replaceWith(n); });
   app.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (/^#\/(?!tasks)[\w/]*\/(new|ext|refer|player)(\?|$)/.test(h)) a.style.display = "none"; });
@@ -6243,11 +6242,11 @@ function regDropBox(k) {
 function regNamesBtn(k) { return ownReg(k) && !GUEST ? `<a class="btn" href="#/attendance?c=${esc(k)}&names=1">Students · ${regKids(k).length}</a>` : ''; }
 function vRegNames(k) {
   const key = 'reg' + k; UI.regSel = UI.regSel && UI.regSel.k === k ? UI.regSel : { k, sel: new Set(regKids(k).filter(c => !c.ext).map(c => String(c.id))) };
-  const draw = () => { const el = document.getElementById('regpick'); if (el) el.innerHTML = pickHtml(key, { sel: UI.regSel.sel, def: 'Minsundu', label: 'Tick the students', empty: 'Nobody matches. Change the register or type a name.' }); const n = document.getElementById('regn'); if (n) n.textContent = UI.regSel.sel.size; };
+  const draw = () => { const el = document.getElementById('regpick'); if (el) el.innerHTML = pickHtml(key, { sel: UI.regSel.sel, def: 'Minsundu', label: 'Tick the students', empty: 'Nobody matches, so change the register or type another name.' }); const n = document.getElementById('regn'); if (n) n.textContent = UI.regSel.sel.size; };
   PICK_ON[key] = { sel: () => UI.regSel.sel, draw };
   return `<div class="top"><div><h1>Students · ${esc(CENTRE_LABEL[k])} ${regDraft(k)}</h1><p class="lead">Tick the students of this course. An unticked name leaves the course. The file in People stays.</p></div><a class="btn pgb" href="${ownReg(k).classes ? '#/class/students' : ownReg(k).home || '#/attendance?c=' + esc(k)}">Back</a></div>
   <form class="card" data-form="regnames" style="max-width:760px"><input type="hidden" name="k" value="${esc(k)}">
-    <div id="regpick">${pickHtml(key, { sel: UI.regSel.sel, def: 'Minsundu', label: 'Tick the students', empty: 'Nobody matches. Change the register or type a name.' })}</div>
+    <div id="regpick">${pickHtml(key, { sel: UI.regSel.sel, def: 'Minsundu', label: 'Tick the students', empty: 'Nobody matches, so change the register or type another name.' })}</div>
     <button class="btn pri" style="margin-top:14px">Save the students · <span id="regn">${UI.regSel.sel.size}</span></button></form>`;
 }
 function regNamesSave(o) {
@@ -6307,7 +6306,7 @@ function pickHtml(key, o) {
     <div class="cyp-field"><label for="pickq-${key}">Name</label><input class="cyp-input" type="search" autocomplete="off" data-pick="${key}" data-pf="q" id="pickq-${key}" value="${esc(F.q)}"></div>
     <div class="cyp-picker__bar"><span>${sel.size} ticked</span>${shown.length ? `<button type="button" class="cyp-btn" data-pick="${key}" data-pact="all">Tick all ${shown.length}</button>` : ''}${sel.size ? `<button type="button" class="cyp-btn" data-pick="${key}" data-pact="none">Untick all</button>` : ''}</div>
     ${ticked.length || shown.length ? `<fieldset class="cyp-checklist cyp-picker__list"><legend class="cyp-sr">People</legend><div class="cyp-checklist__rows">${list.map(row).join('')}</div></fieldset>` : ''}
-    ${rest.length > PICK_MAX ? `<p class="sub" style="margin:0">${rest.length} not ticked: the first ${PICK_MAX} are shown. Type a name to find the others.</p>` : !rest.length && !ticked.length ? `<p class="sub" style="margin:0">${esc(o.empty || 'No person matches. Change the register or type a name.')}</p>` : ''}</div>`;
+    ${rest.length > PICK_MAX ? `<p class="sub" style="margin:0">${rest.length} not ticked: the first ${PICK_MAX} are shown. Type a name to find the others.</p>` : !rest.length && !ticked.length ? `<p class="sub" style="margin:0">${esc(o.empty || 'No person matches, so change the register or type another name.')}</p>` : ''}</div>`;
 }
 /* PICK_ON[key] = { sel: () => Set, draw: keepFocus => redraw } */
 function pickDraw(key, focus) { const P = PICK_ON[key]; if (!P) return; P.draw(); if (focus) { const i = document.getElementById('pickq-' + key); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } }
@@ -7415,16 +7414,16 @@ function photoSmall(file) {
 }
 function photoBadText(f) {
   const n = String((f && f.name) || '') + ' ' + String((f && f.type) || '');
-  if (/hei[cf]/i.test(n)) return 'This is a HEIC photo of an iPhone. Choose a JPG photo, or take the photo with the camera';
+  if (/hei[cf]/i.test(n)) return 'This is a HEIC photo of an iPhone, so choose a JPG photo or take the photo with the camera';
   if (f && !f.size) return 'This file is empty';
   return 'Could not read this picture. Choose a JPG or PNG photo';
 }
 function photoSet(data) { UI.photoPending = data; UI.photoFor = draftKey(); const pv = $('#photoprev'); if (pv) pv.innerHTML = `<img src="${data}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`; }
 /* beta 1.71 (the owner, 18/12: "ask access to the webcam to take a photo from the computer") */
 async function photoCam() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('This browser cannot open the camera. Choose a photo file', 'no');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('This browser cannot open the camera, so choose a photo file', 'no');
   let st; try { st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 } }, audio: false }); }
-  catch (e) { return toast(e && e.name === 'NotAllowedError' ? 'The camera is not allowed. Allow it in the browser, left of the address' : 'No camera found on this computer', 'no'); }
+  catch (e) { return toast(e && e.name === 'NotAllowedError' ? 'The camera is not allowed, so allow it in the browser, left of the address' : 'No camera found on this computer', 'no'); }
   const ask = askBox({ title: 'Take a photo', html: '<video autoplay playsinline muted class="camv"></video>', ok: 'Take the photo', okCls: 'pri', keep: 'Cancel',
     read: d => { const v = d.querySelector('video'); try { return v && v.videoWidth ? photoShrink(v, v.videoWidth, v.videoHeight) : ''; } catch (e) { return ''; } } });
   const v = document.querySelector('#dlg video'); if (v) v.srcObject = st;
@@ -8635,7 +8634,7 @@ function docsBox(c) {
 FORMS.docadd = function (o) {
   const c = child(o.id); if (!c) return; if (!FILE_PICK.doc) return toast('Choose the file first', 'no');
   const rec = fileKeep('doc', c.id, o.kind); c.docs = (c.docs || []).concat({ id: rec.id, kind: o.kind, name: rec.name, mime: rec.mime, size: rec.size, date: o.date || today(), note: (o.note || '').trim(), by: USER.id });
-  c.updatedAt = today(); save(); toast(syncOn() && navigator.onLine ? 'Document added' : 'Document added. It is sent when internet is back', 'ok'); render();
+  c.updatedAt = today(); save(); toast(syncOn() && navigator.onLine ? 'Document added' : 'Document added, and it is sent when internet is back', 'ok'); render();
 };
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-dact]'); if (!b) return; e.preventDefault();
@@ -9060,7 +9059,7 @@ function repState(m, k) {
   return { state: last.type === 'Report sent' ? 'sent' : last.type === 'Report checked' ? 'checked' : last.type === 'Report reviewed' ? 'reviewed' : last.type === 'Report returned' ? 'revback' : 'back', sent, last, ev, prev: st[st.length - 2] || null, rev: st.filter(e => e.type === 'Report reviewed').pop() || null };
 }
 function repLocked(m, k) { if (!m || !REP_SEC.includes(k)) return false; const s = repState(m, k).state; return s !== 'open' && s !== 'back'; }
-function repLockMsg(m, k) { return `The ${repLabel(k)} report of ${fmtMonth(m)} is with the Education office. To change it, ask the Education office to send it back.`; }
+function repLockMsg(m, k) { return `The ${repLabel(k)} report of ${fmtMonth(m)} is with the Education office, so ask them to send it back if you need to change it.`; }
 function repKeyOfChild(c) { return c && REP_SEC.includes(c.section) ? c.section : ''; }
 /* the first locked report among the children, for a day; '' when nothing is locked */
 function repLockKids(d, kids) { const m = String(d || '').slice(0, 7); for (const c of kids) { const k = repKeyOfChild(c); if (k && repLocked(m, k)) return m + '|' + k; } return ''; }
@@ -9072,7 +9071,7 @@ function repCard(k, m) {
   let tag, line, acts = '';
   /* the Education office can approve a report as it is, sent or not, and take back its last step with Undo (comment of 25/11) */
   const approve = btn('check', R.state === 'sent' || R.state === 'reviewed' ? 'Approve' : 'Approve as it is', true), undo = adm && R.last && R.last.by && (R.last.type === 'Report checked' || R.last.type === 'Report sent back') ? btn('undo', 'Undo') : '';
-  if (R.state === 'open') { tag = '<span class="cyp-tag">Not sent</span>'; line = adm ? 'The section has not sent it. Approving it closes the records of the month.' : 'Send the report when it is ready. Then the records of the month are closed.'; acts = adm ? approve : repMine(k) ? btn('send', 'Send to the Education office', true) : ''; if (!adm && !repMine(k)) line = 'The people of ' + repLabel(k) + ' send this report when it is ready.'; }
+  if (R.state === 'open') { tag = '<span class="cyp-tag">Not sent</span>'; line = adm ? 'The section has not sent it yet; when you approve it, the records of the month are closed.' : 'When the report is ready, tap Send, so the Education office receives it and the records of the month are closed.'; acts = adm ? approve : repMine(k) ? btn('send', 'Send to the Education office', true) : ''; if (!adm && !repMine(k)) line = 'The people of ' + repLabel(k) + ' send this report when it is ready.'; }
   else if (repRev(k) && (R.state === 'sent' || R.state === 'revback')) { tag = `<span class="cyp-tag cyp-tag--warn">With ${esc(revWho())}</span>`;
     line = (R.state === 'revback' ? 'Sent back to ' + esc(revWho()) + ' by ' + who(R.last) + ': <b>' + esc(R.last.note || '') + '</b><br>' : 'Sent by ' + who(R.sent) + '. ') + 'The records of the month are closed. ' + esc(revWho()) + ' write the feedback by ' + esc(fmtDate(revDueDate(m))) + (revLate(m) ? ' (late)' : '') + '.';
     if (revCan()) acts = `<form class="revform" data-k="${k}" data-m="${m}"><label class="f wide"><span>Your feedback</span><textarea class="in" name="note" rows="3" placeholder="What is good, what to change"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap">${btn('review', 'Send to the Education office', true)}${btn('revback', 'Send back to ' + esc(repLabel(k)))}</div></form>`;
@@ -9884,7 +9883,7 @@ document.addEventListener('click', e => {
     for (const c of S.children) { if (c.status === 'Closed' || !actOf(c).includes(a) || (set && !set.includes(actTeamOf(c, a)))) continue; const k = c.id + '@act:' + a; if (S.attendance[d][k] != null) continue; touchAtt(d, k); S.attendance[d][k] = v; n++; }
     save(); toast(n + (v === 'A' ? ' marked absent' : ' marked present'), 'ok'); return render(); }
   if (act === 'out') { e.preventDefault(); const c = child(b.dataset.id), a = b.dataset.a; if (!c) return; if (!actOpen(a)) return toast(actOnly(a), 'no');
-    return askBox({ title: 'Remove ' + fullName(c) + ' from ' + a.toLowerCase() + '?', body: 'The file stays in People. The trainings and the profile stay in the file.', why: true, whyLabel: 'Why the player leaves', ok: 'Remove from ' + a.toLowerCase(), keep: 'Back' }).then(v => { if (v == null) return;
+    return askBox({ title: 'Remove ' + fullName(c) + ' from ' + a.toLowerCase() + '?', body: 'The file stays in People, with the trainings and the profile of the player.', why: true, whyLabel: 'Why the player leaves', ok: 'Remove from ' + a.toLowerCase(), keep: 'Back' }).then(v => { if (v == null) return;
       actEnrolSet(c, a, false, v); save(); toast(fullName(c) + ' is off the ' + a.toLowerCase() + ' list', 'ok'); if (route().path === 'players') render(); else go('#/players?a=' + encodeURIComponent(a)); }); }
 });
 
@@ -10248,7 +10247,7 @@ document.addEventListener('click', e => {
   if (act === 'xlstudents') return downloadXlsx('computer-class-students', [{ name: 'Students', rows: [['ID', 'Name', 'Class', 'Comes from', 'Sex', 'Age']].concat(ccStudents(route().q).map(c => [c.ext ? '' : c.id, fullName(c), ccClass(c), ccFrom(c) + (c.ext && c.from ? ', ' + c.from : ''), c.sex || '', c.ext ? '' : curAge(c)])), filter: true }]);
   if (!ccCan()) return toast('Only who keeps this register changes it', 'no');
   if (act === 'off') { const c = attChild(b.dataset.id); if (!c) return;
-    askBox({ title: 'Take ' + fullName(c) + ' off the computer class?', body: (c.ext ? '' : 'The file in People stays open. ') + 'The marks already on the register stay in the reports. Put the name back from Add students.', ok: 'Take off the register', okCls: 'pri', keep: 'Keep on the register' }).then(ok => { if (ok == null) return; regPut(CC, c.id, false, 'Taken off the list'); save(); toast(fullName(c) + ' taken off the computer class', 'ok'); render(); }); }
+    askBox({ title: 'Take ' + fullName(c) + ' off the computer class?', body: (c.ext ? '' : 'The file in People stays open. ') + 'The marks already on the register stay in the reports, and you can put the name back from Add students.', ok: 'Take off the register', okCls: 'pri', keep: 'Keep on the register' }).then(ok => { if (ok == null) return; regPut(CC, c.id, false, 'Taken off the list'); save(); toast(fullName(c) + ' taken off the computer class', 'ok'); render(); }); }
   else if (act === 'testoff') { const t = ccTests().find(x => x.tid === b.dataset.id); if (!t) return;
     askBox({ title: 'Cancel the test "' + t.name + '"?', body: fmtDate(t.date) + '. The marks of this test leave the report.', ok: 'Cancel the test', keep: 'Keep the test' }).then(ok => { if (ok == null) return; S.events.push(Object.assign({}, t, { id: uid('e'), off: true, ts: Date.now(), changedBy: USER.id })); save(); toast('Test cancelled', 'ok'); go('#/class/tests'); }); }
 });
@@ -10618,7 +10617,7 @@ document.addEventListener('click', e => {
   if (act === 'xlapps') return downloadXlsx('skills-training-applicants', [{ name: 'Applicants', rows: [['Name', 'Surname', 'Sex', 'Course', 'Comes from', 'Date', 'Enrolled']].concat(skState().apps.map(a => [a.name, a.surname, a.sex, a.course, a.from, a.date, a.enrolled ? 'Yes' : ''])), filter: true }]);
   if (!skCan()) return toast('Only the head of skills training changes these records', 'no');
   if (act === 'off') { const c = attChild(b.dataset.id); if (!c) return;
-    askBox({ title: 'Take ' + fullName(c) + ' off the skills training?', body: (c.ext ? '' : 'The file in People stays open. ') + 'The marks and the results already written stay. Put the name back from Add students.', ok: 'Take off the register', okCls: 'pri', keep: 'Keep on the register' }).then(ok => { if (ok == null) return; regPut(SK, c.id, false, 'Taken off the list'); save(); toast(fullName(c) + ' taken off the skills training', 'ok'); render(); }); }
+    askBox({ title: 'Take ' + fullName(c) + ' off the skills training?', body: (c.ext ? '' : 'The file in People stays open. ') + 'The marks and the results already written stay, and you can put the name back from Add students.', ok: 'Take off the register', okCls: 'pri', keep: 'Keep on the register' }).then(ok => { if (ok == null) return; regPut(SK, c.id, false, 'Taken off the list'); save(); toast(fullName(c) + ' taken off the skills training', 'ok'); render(); }); }
   else if (act === 'intakeoff') { const i = skIntake(b.dataset.id); if (!i) return; const n = skInIntake(i).length;
     askBox({ title: 'Delete the intake "' + i.name + '"?', body: n ? n + ' students are in it. They stay on the register with no intake, and their results of this intake leave the reports.' : 'No student is in it.', ok: 'Delete the intake', keep: 'Keep the intake' }).then(ok => { if (ok == null) return; S.events.push(Object.assign({}, i, { id: uid('e'), off: 1, ts: Date.now(), changedBy: USER.id })); save(); toast('Intake deleted', 'ok'); go('#/skills/intakes'); }); }
   else if (act === 'appoff') { const a = skState().apps.find(x => x.aid === b.dataset.id); if (!a) return; S.events.push(Object.assign({}, a, { id: uid('e'), off: 1, ts: Date.now(), changedBy: USER.id })); save(); toast(a.name + ' ' + a.surname + ' taken off the applicants', 'ok'); render(); }
@@ -10933,7 +10932,7 @@ function vWeekEdit(centre, mon) {
   ${st.read ? `<div class="note" id="wfnote">${st.read.n ? st.read.n + (st.read.n === 1 ? ' activity' : ' activities') + ' read from ' + esc(st.read.name) + '. Check the days, then send the plan.' + (st.read.unsure ? ' ' + st.read.unsure + (st.read.unsure === 1 ? ' line holds' : ' lines hold') + ' several activities, because the times and the activities of the file are not side by side.' : '') + (st.read.left ? ' ' + st.read.left + (st.read.left === 1 ? ' line' : ' lines') + ' of the file with no day ' + (st.read.left === 1 ? 'was' : 'were') + ' left out.' : '') : 'No activity could be read from ' + esc(st.read.name) + '. Write the days here, or send the file as it is.'}${wpUndoHtml() ? '<div class="wpundo">' + wpUndoHtml() + '</div>' : ''}</div>` : st.from ? `<div class="note wfcopy" id="wfnote"><span>This is the plan of the week of ${esc(wpShort(st.from))}. Change what is different, then send it.</span><button type="button" class="btn sm" data-wact="empty">Start from an empty plan</button></div>` : dr ? `<div class="note">Draft saved by ${esc(byText(dr))}, ${esc(wpWhen(dr))}. Not sent yet.</div>` : ''}
   ${!st.from && !was && wpBefore(centre, mon) ? `<div class="wpacts" id="wpdup">${wpDupBtn(centre, mon)}</div>` : ''}
   <form data-form="weekplan" class="wkform"><input type="hidden" name="centre" value="${centre}"><input type="hidden" name="mon" value="${mon}"><input type="hidden" name="rev" value="r${++WP_REV}">
-  <section class="card wkfile"><h2>The plan as a file</h2><label class="f wpf"><span>Word, PDF or photo, up to 3 MB</span><input class="in" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*" data-file="wk"><span class="hint" data-fileinfo="wk">${typeof FILE_PICK === 'object' && FILE_PICK.wk ? 'Ready: ' + esc(FILE_PICK.wk.name) + ' · ' + kb(FILE_PICK.wk.size) : st.fileName ? 'Now: ' + esc(st.fileName) + '. A new file takes its place.' : 'A Word file fills the days below. A PDF or a photo is sent as it is.'}</span></label>${(() => { const pk = typeof FILE_PICK === 'object' && FILE_PICK.wk, has = pk || st.file, btns = (st.file && !pk && /\.docx?$/i.test(st.fileName || '') ? '<button type="button" class="btn" data-wact="fromfile">Fill the days from this file</button>' : '') + (has ? '<button type="button" class="btn" data-wact="rmfile">Take the file off</button>' : '') + (!st.read ? wpUndoHtml() : ''); return btns ? `<div class="wpadd wkfbtns">${btns}</div>` : ''; })()}</section>
+  <section class="card wkfile"><h2>The plan as a file</h2><label class="f wpf"><span>Word, PDF or photo, up to 3 MB</span><input class="in" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*" data-file="wk"><span class="hint" data-fileinfo="wk">${typeof FILE_PICK === 'object' && FILE_PICK.wk ? 'Ready: ' + esc(FILE_PICK.wk.name) + ' · ' + kb(FILE_PICK.wk.size) : st.fileName ? 'Now: ' + esc(st.fileName) + '. A new file takes its place.' : 'A Word file fills the days below, while a PDF or a photo is sent as it is.'}</span></label>${(() => { const pk = typeof FILE_PICK === 'object' && FILE_PICK.wk, has = pk || st.file, btns = (st.file && !pk && /\.docx?$/i.test(st.fileName || '') ? '<button type="button" class="btn" data-wact="fromfile">Fill the days from this file</button>' : '') + (has ? '<button type="button" class="btn" data-wact="rmfile">Take the file off</button>' : '') + (!st.read ? wpUndoHtml() : ''); return btns ? `<div class="wpadd wkfbtns">${btns}</div>` : ''; })()}</section>
   ${WP_DAYS.map(day).join('')}
   <div class="wkend"><button class="btn pri">${was ? 'Send the changed plan' : 'Send the plan'}</button><button type="button" class="btn" data-wact="draft">Save the draft</button><span class="sub">Send gives the plan to the Education office and the Administration. Only the supervisors of the centre see a draft.</span></div></form>`;
 }
@@ -11398,8 +11397,8 @@ FORMS.tgpropose = o => {
    and it would receive only the question, the name of the page and these texts, never the records. The place for it is askMiss(). */
 const ASK = [
   { k: 'start', t: 'Opening the app', q: [
-    ['How do I enter?', ['Open the app.', 'Tap your name.', 'Type the staff PIN.']],
-    ['Somebody else used this phone. How do I enter with my name?', ['Tap More.', 'Tap Sign out.', 'Tap your name and type the PIN.']],
+    ['How do I enter?', ['Open the app.', 'Tap your name.', 'Sign in with Google.']],
+    ['Somebody else used this phone. How do I enter with my name?', ['Tap More.', 'Tap Sign out.', 'Tap your name and sign in with Google.']],
     ['Does it work without internet?', ['Yes. The app opens and saves without internet.', 'When internet is back, the app sends what you recorded.', 'It receives what the others recorded at the same time.']],
     ['Something is not clear or is wrong. How do I say it?', ['Tap More, then Comment.', 'The app goes back to the page you were on.', 'Tap the word or the place you want to comment and write.']] ] },
   { k: 'home', t: 'Home', q: [
@@ -12198,10 +12197,10 @@ function stPages(D) {
    Figures of the annual report 2025 are shown beside, as they were printed. */
 /* beta 1.19 (comment of 2/12): the report says what CYP is and what each part does before its figures. From the CYP leaflet of the project */
 const ST_WHAT = {
-  cyp: 'The Cicetekelo Youth Project of the Association Pope John XXIII started in Ndola in 1997. It works with girls and boys from 9 to 22 years who live or work on the street, and with other vulnerable children of Ndola.',
-  luigi: 'Luigi meets the children who live or work on the street, at the drop-in centre and in the streets of Ndola by day and by night.',
-  minsundu: 'Minsundu is the residential centre. Children taken from the street or sent by Luigi live in the UCC section, youth up to grade 12 in the Youth section.',
-  cschool: 'Nkwazi Centre works on prevention. Its community school prepares vulnerable children for the government schools.',
+  cyp: 'The Association Pope John XXIII started the Cicetekelo Youth Project in Ndola in 1997, and today it works with girls and boys from 9 to 22 years who live or work on the street, and with other vulnerable children of Ndola, in four phases and three centres.',
+  luigi: 'In phase 1, Luigi meets the children who live or work on the street, at the drop-in centre and in the streets of Ndola by day and by night, and looks for their families.',
+  minsundu: 'Minsundu holds phase 2 and phase 4. In phase 2 the Children Section (UCC) is a temporary home for the children who choose to leave the street, and in phase 4 the Youth Centre follows young people, resident and non-resident, through secondary school or skills training.',
+  cschool: 'In phase 3, Nkwazi Children Centre works on prevention with the vulnerable children of the compounds, and its community school prepares them for the government schools.',
   family: 'The Family Section visits the families at home and follows the children who went back to their families.',
   school: 'The School Section pays school fees, books and uniforms and visits the pupils at their schools.',
   counsel: 'Counselling meets the children alone, in groups and with their families.',
@@ -13009,7 +13008,7 @@ function repFixFoot(k, m) { return m && USER && !GUEST ? '<p class="sub noprint 
    otherwise they mess up everything; things must be fixed at the source"): a figure is no longer changed in the report. A tap on it says where it comes from,
    with the names counted and the pages where the records are written: a record changed there changes the report, the Excel, the Word file and the longer periods.
    A correction saved by hand before (event Report figure) still counts and can be taken off; none was in the shared database on 16/12 */
-const REP_SRC_HINT = 'A figure comes from the records. Tap it to see who is counted and where to change a record.';
+const REP_SRC_HINT = 'Each figure comes from the records, so tap it to see who is counted and where to change a record.';
 function repSrcLink(k, m, row, label, j, cl, was, t, cls, ni) { return `<a href="#" role="button" class="rnum${cls}" data-rfact="src" data-k="${esc(k)}" data-m="${esc(m)}" data-row="${esc(row)}" data-col="${j}" data-was="${esc(String(was))}" data-label="${esc(label)}" data-cl="${esc(cl)}" data-cur="${t}"${ni !== '' ? ` data-ni="${ni}"` : ''} aria-label="${esc(label)}, ${esc(cl)}: ${t}. Where it comes from">${t}</a>`; }
 function repSrcPages(k, m) {
   const one = !m.includes('~'), a = m.split('~')[0], mon = one ? ' of ' + fmtMonth(a) : '', mq = one ? '&m=' + a : '';
@@ -13027,7 +13026,7 @@ function repSrcAsk(b) {
   const k = b.dataset.k, m = b.dataset.m, ni = b.dataset.ni, R = ni != null && REPORTS[k] && REPORTS[k].rows ? REPORTS[k].rows(m)[Number(ni)] : null, /* counted again at the tap: no list is kept from one drawing to the next */ K = repSrcKids(R, b.dataset.cl || '', b.dataset.was), kids = K && K.kids;
   const names = kids ? (kids.length ? `<p class="sec" style="margin:0">${K.row ? 'People of this row' : 'People counted'} · ${kids.length}</p><div class="rsrcn">${kids.slice(0, 60).map(c => `<a href="#/child/${esc(c.id)}">${esc(fullName(c))}</a>`).join('')}${kids.length > 60 ? `<span class="sub">and ${kids.length - 60} more. Export in Excel with names lists them all.</span>` : ''}</div>` : '<p class="sub" style="margin:0">Nobody is counted.</p>') : '';
   const pages = repSrcPages(k, m).map(([l, h]) => `<a class="btn" href="${esc(h)}">${esc(l)}</a>`).join('');
-  askBox({ title: (b.dataset.label || '') + ' · ' + (b.dataset.cl || '') + ': ' + (b.dataset.cur || ''), body: 'CYP EDU counts this figure from the records. A wrong figure means a record is missing or wrong. Change the record and the report changes by itself.' + (m.includes('~') ? ' This figure adds several months.' : '') + (kids && kids.length ? ' A name opens the file.' : ''),
+  askBox({ title: (b.dataset.label || '') + ' · ' + (b.dataset.cl || '') + ': ' + (b.dataset.cur || ''), body: 'CYP EDU counts this figure from the records, so a wrong figure means that a record is missing or wrong. When you change the record, the report changes by itself.' + (m.includes('~') ? ' This figure adds several months.' : '') + (kids && kids.length ? ' A name opens the file.' : ''),
     html: `${names}${pages ? `<p class="sec" style="margin:8px 0 0">Where the records are written</p><div class="rsrcp">${pages}</div>` : ''}`, ok: 'Close', okCls: 'pri', one: true });
 }
 function repNum(v) { const s = String(v == null ? '' : v).trim(); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null; }
@@ -13275,10 +13274,10 @@ function vMinReg() {
   return `<div class="top"><div><p class="kick">Data</p><h1>Minsundu registers</h1><p class="lead">${(UI.minreg.kids || []).length} people in the registers of ${esc(fmtDate(P.asOf))}. Nothing is saved before Apply.</p></div><a class="btn pgb" href="#/staff/data" data-mract="drop">Back</a></div>
   <div class="grid g4 mrtiles"><div class="tile"><b>${withCh.length}</b><span>Files to update</span></div><div class="tile"><b>${P.check.length}</b><span>Similar name, to check</span></div><div class="tile"><b>${P.fresh.length}</b><span>Not in the app</span></div><div class="tile"><b>${P.tool.length}</b><span>Only in the Minsundu tool</span></div></div>
   ${card('mrsame', 'Files to update · ' + withCh.length, 'Ticked lines are written. An empty field is filled; a different value is replaced.' + (P.same.length > withCh.length ? ' ' + mrN(P.same.length - withCh.length, 'more person of the registers already matches', 'more people of the registers already match') + ' the file.' : ''), withCh.map(sameRow))}
-  ${card('mrcheck', 'Similar name · ' + P.check.length, 'The name is written differently in the register and in the app. Choose for each.', P.check.map(checkRow))}
-  ${card('mrfresh', 'Not in the app · ' + P.fresh.length, 'A new file for each ticked person, in UCC under 18 and in Youth from 18. Check the section on the file.', P.fresh.map(freshRow))}
-  ${card('mrtool', 'Only in the Minsundu tool · ' + P.tool.length, 'In the old tool and in no register and no file of the app.', P.tool.map(toolRow))}
-  ${card('mrsays', 'What the register says · ' + P.says.length, 'Nothing is changed for these: change the status of the file by hand if the register is right.', P.says.map(s => `<div class="cyp-row mrrow"><span><b>${esc(s.k.full)}</b> <span class="sub">${esc(s.text)}</span></span></div>`))}
+  ${card('mrcheck', 'Similar name · ' + P.check.length, 'The name is written differently in the register and in the app, so choose the right file for each.', P.check.map(checkRow))}
+  ${card('mrfresh', 'Not in the app · ' + P.fresh.length, 'Each ticked person gets a new file, in UCC under 18 and in Youth from 18; check the section on the file afterwards.', P.fresh.map(freshRow))}
+  ${card('mrtool', 'Only in the Minsundu tool · ' + P.tool.length, 'These people are in the old tool but in no register and no file of the app.', P.tool.map(toolRow))}
+  ${card('mrsays', 'What the register says · ' + P.says.length, 'The app changes nothing for these, so change the status of the file by hand when the register is right.', P.says.map(s => `<div class="cyp-row mrrow"><span><b>${esc(s.k.full)}</b> <span class="sub">${esc(s.text)}</span></span></div>`))}
   <section class="card mrgo"><button type="button" class="btn pri" data-mract="apply">Apply the ticked changes</button></section>`;
 }
 document.addEventListener('change', e => {
@@ -13712,7 +13711,7 @@ function parseLink(text) { const t = String(text || '').trim(), h = t.indexOf('#
    Google keeps what it receives and cannot read it. In clear stay only what the database needs to give the IDs:
    the ID and the random code of each child, the times, the sizes. Names of staff and of files are not sent. */
 const LOCK_FORMAT = 'cyp-edu-locked', LOCK_FILE = 'locked';
-const LOCK_MSG = { locked: 'This device has no key of the shared database. Paste the new staff link in More, Shared database.', lockkey: 'The key on this device does not open the shared database. Paste the new staff link in More, Shared database.', nolock: 'This browser cannot lock the records. Open the app in Chrome.' };
+const LOCK_MSG = { locked: 'This device has no key of the shared database, so paste the new staff link in More, Shared database.', lockkey: 'The key on this device does not open the shared database, so paste the new staff link in More, Shared database.', nolock: 'This browser cannot lock the records, so open the app in Chrome.' };
 function lockOn(cfg) { cfg = cfg || syncCfg(); return !!(cfg && cfg.enc); }
 function lockCan() { return typeof crypto !== 'undefined' && !!crypto.subtle && typeof TextEncoder !== 'undefined'; }
 function bytesB64(u8) { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t); }
@@ -13826,7 +13825,7 @@ async function syncNow() {
       const r = await syncPost({ action: 'sync', device: devId(), user: USER ? USER.name : '', since: m.cursor || 0, gen: m.gen || '', changes: send });
       if (!r.ok) { if (r.error === 'reset' || r.error === 'empty') {
           if (r.error === 'reset' && f.empty) { await syncLoad(); SY.state = 'ok'; SY.err = ''; SY.last = Date.now(); render(); return; }
-          SY.state = 'err'; SY.err = 'The shared database was replaced. Open "Shared database" in More.'; troubleNote('sync', 'replaced'); syncBadge(); return; }
+          SY.state = 'err'; SY.err = 'The shared database was replaced, so open "Shared database" in More.'; troubleNote('sync', 'replaced'); syncBadge(); return; }
         throw new Error(r.error || 'error'); }
       if (r.gen && !m.gen) m.gen = r.gen;
       _NOSTAMP = true;
@@ -13891,7 +13890,7 @@ function vSync() {
     ${SY.state === 'err' && SY.lock ? `<section class="card" style="border:2px solid var(--red)"><h2>${SY.lock === 'nolock' ? 'This browser cannot lock the records' : 'This ' + dev + ' needs the new staff link'}</h2><p class="sub" style="margin:4px 0 10px">${SY.lock === 'nolock' ? 'Open the app in Chrome.' : 'The shared database is locked. The key is in the staff link. Ask the Education office for the new link.'}</p>${SY.lock === 'nolock' ? '<button class="btn" data-sact="now">Try again</button>' : linkAsk('Paste the new staff link')}</section>` : SY.state === 'err' ? `<section class="card" style="border:2px solid var(--red)"><h2>The shared database was replaced</h2><p class="sub" style="margin:4px 0 10px">${txt ? 'Not sent from this ' + dev + ': ' + esc(txt) + '. They are lost if you continue. ' : ''}This ${dev} has to take the new shared database.</p><button class="btn pri" data-sact="load">Use the shared database</button></section>` : ''}
     ${isSite() ? `<details class="card more"><summary>After an import on this ${dev}: replace the shared database</summary><p class="sub" style="margin:8px 0">Use it only when a starter pack or an import was loaded on this ${dev} after the shared database was started. The records of this ${dev} become the shared database and every other device takes them at its next exchange.</p><button class="btn" data-sact="restart">Replace the shared database with the records of this ${dev}</button></details>` : ''}
     ${isSite() && !window.CYP_SYNC && SY.state !== 'err' ? `<details class="card more" id="lockbox"><summary>${lockOn() ? 'Change the key of the lock' : 'Lock the shared database'}</summary>
-      <p class="sub" style="margin:8px 0">${lockOn() ? 'For a lost phone or a person who leaves the project. The old staff link stops opening the records.' : 'With the lock, each phone and computer locks the records before sending them. Google keeps them and cannot read them. The key is in the staff link.'}</p>
+      <p class="sub" style="margin:8px 0">${lockOn() ? 'Use this when a phone is lost or a person leaves the project, so the old staff link stops opening the records.' : 'With the lock, each phone and computer locks the records before sending them, so Google keeps them without being able to read them. The key is in the staff link.'}</p>
       <ol class="sub" style="margin:0 0 10px;padding-left:20px;line-height:1.6"><li>Do it when every phone shows "Up to date": records not sent yet from the other phones are lost.</li><li>After it, send the new staff link to every person (the card "Invite the staff" on this page).</li><li>Keep a copy of the new staff link in a safe place. Without the link, the copy on Google cannot be opened.</li></ol>
       <button class="btn" data-sact="lock">${lockOn() ? 'Change the key' : 'Lock the shared database'}</button></details>` : ''}
     ${isSite() && !window.CYP_SYNC ? `<details class="card more"><summary>Disconnect this ${dev}</summary><p class="sub" style="margin:8px 0">The records stay on this ${dev}, but nothing is sent or received any more.</p><button class="btn danger" data-sact="disconnect">Disconnect</button></details>` : ''}`; }
@@ -14084,7 +14083,7 @@ async function gaGot(resp) {
   UI.gaBusy = true; UI.gaErr = ''; render();
   try {
     const r = await syncPost({ action: 'signin', idToken: resp && resp.credential });
-    if (!r.ok && r.pending) { UI.gaPend = { pending: r.pending, email: r.email, taken: r.taken || [], until: Date.now() + 55 * 60000 }; if (!syncOn() || !activeStaff().length) { try { await syncLoad(); } catch (e) { UI.gaErr = 'The staff list could not be loaded. Check the internet, then try again.'; UI.gaPend = null; troubleNote('sync', 'signin load ' + String(e && e.message || e)); } } if (UI.gaPend) { await syncNow(); /* a name added after the last copy of the records comes with the changes; nothing of this device is sent before a person signs in */
+    if (!r.ok && r.pending) { UI.gaPend = { pending: r.pending, email: r.email, taken: r.taken || [], until: Date.now() + 55 * 60000 }; if (!syncOn() || !activeStaff().length) { try { await syncLoad(); } catch (e) { UI.gaErr = 'The staff list could not be loaded, so check the internet and try again.'; UI.gaPend = null; troubleNote('sync', 'signin load ' + String(e && e.message || e)); } } if (UI.gaPend) { await syncNow(); /* a name added after the last copy of the records comes with the changes; nothing of this device is sent before a person signs in */
         const w = UI.gaWho, st = w && activeStaff().find(x => x.id === w.id), p = UI.gaPend;
         if (w && p) { UI.gaBusy = false;
           if (!st) UI.gaErr = w.name + ' is not on this ' + (isPhone() ? 'phone' : 'computer') + ' yet. Choose your name below.';
@@ -14092,7 +14091,7 @@ async function gaGot(resp) {
           else if (gaMail(st.email) || (p.taken || []).includes(st.id)) UI.gaErr = st.name + ' has another Google account. Choose your name or ask a site admin.';
           else { render(); if (await gaClaim(st.id)) return; UI.gaErr = ''; }
           UI.gaWho = null; render(); return; } } }
-    else if (!r.ok) { troubleNote('sync', 'signin ' + r.error); UI.gaErr = r.error === 'not_allowed' ? (r.email || 'This Google account') + ' is not in CYP EDU. Ask a site admin to write this address in Staff and settings.' : r.error === 'key' ? 'This device has an old staff link. Paste the new staff link.' : 'Google did not confirm the account. Try again.'; }
+    else if (!r.ok) { troubleNote('sync', 'signin ' + r.error); UI.gaErr = r.error === 'not_allowed' ? (r.email || 'This Google account') + ' is not in CYP EDU. Ask a site admin to write this address in Staff and settings.' : r.error === 'key' ? 'This device has an old staff link, so paste the new staff link.' : 'Google did not confirm the account. Try again.'; }
     else {
       gaSet({ session: r.session, email: r.email, staffId: r.staffId || '', site: !!r.site, until: r.until }); UI.gaTaken = r.taken || null;
       if (!syncOn()) await syncLoad(); /* a device with the link and no records yet takes the shared database */
@@ -14243,7 +14242,7 @@ function installKind() { const ua = navigator.userAgent || ''; if (/iPhone|iPad|
 /* where the icon is once the app is on the device */
 function installWhere() {
   const k = installKind(), ua = navigator.userAgent || '';
-  if (k === 'ios') return 'Look for the CYP EDU icon on the Home Screen. On the last pages too: swipe left.';
+  if (k === 'ios') return 'Look for the CYP EDU icon on the Home Screen, and swipe left to look on the last pages too.';
   if (/Android/.test(ua)) return 'Look for the CYP EDU icon among all the apps: swipe up on the home screen and type CYP. Press and hold the icon, then drag it to the home screen.';
   if (k === 'safari') return 'Look for the CYP EDU icon in the Dock or in Launchpad.';
   return 'Look for CYP EDU among the apps of the computer, or type chrome://apps in the address bar.';
@@ -14294,10 +14293,10 @@ document.addEventListener('click', async e => {
   else if (act === 'retry') { UI.syncPing = null; UI.syncMsg = ''; render(); syncAuto(); }
   else if (act === 'linkpaste') { let t = ''; try { t = await navigator.clipboard.readText(); } catch (x) { return toast('The phone did not give the copied link. Paste it in the box.', 'no'); } if (!parseLink(t)) return toast('What you copied is not the staff link. Copy the link from the message.', 'no'); FORMS.synclink({ link: t }); }
   else if (act === 'copylink') { const t = staffLink(appUrl()); try { await navigator.clipboard.writeText(t); toast('Link copied'); } catch (x) { const i = document.getElementById('stafflink'); if (i) { i.select(); document.execCommand('copy'); toast('Link copied'); } } }
-  else if (act === 'sharelink') { try { await navigator.share({ title: 'CYP EDU', text: 'CYP EDU, the records of the Education Department. Open this link once with internet. Then it opens without internet too.', url: staffLink(appUrl()) }); } catch (x) {} }
+  else if (act === 'sharelink') { try { await navigator.share({ title: 'CYP EDU', text: 'CYP EDU, the records of the Education Department. Open this link once with internet, and after that it opens without internet too.', url: staffLink(appUrl()) }); } catch (x) {} }
 });
 FORMS.appurl = function (o) { const u = String(o.appUrl || '').trim(); if (u && !/^https:\/\//.test(u)) return toast('The address must start with https://', 'no'); S.settings.appUrl = u; save(); toast('Saved', 'ok'); render(); };
-function inviteText(link) { return ['CYP EDU, the app of the Education Department.', '', '1. Open this link on your phone or computer, with internet:', link, '', '2. Keep it on the phone or computer.', 'iPhone: Share button, then Add to Home Screen. If the app asks for the link, copy the link above and tap Paste the link.', 'Android: three dots, then Install app.', 'Computer with Chrome or Edge: icon at the right of the address bar, then Install.', 'Mac with Safari: File, then Add to Dock.', '', '3. Tap your name and type the PIN. The PIN comes in another message.', '', 'Do not forward this link. It opens the records of the people.'].join('\n'); }
+function inviteText(link) { return ['CYP EDU, the app of the Education Department.', '', '1. Open this link on your phone or computer, with internet:', link, '', '2. Keep it on the phone or computer.', 'iPhone: Share button, then Add to Home Screen. If the app asks for the link, copy the link above and tap Paste the link.', 'Android: three dots, then Install app.', 'Computer with Chrome or Edge: icon at the right of the address bar, then Install.', 'Mac with Safari: File, then Add to Dock.', '', '3. Tap your name and type the PIN. The PIN comes in another message.', '', 'Do not forward this link, because it opens the records of the people.'].join('\n'); }
 function pinText() { return 'CYP EDU PIN: ' + pinValue(); }
 function staffLinkCard() {
   if (!isSite() || !syncOn()) return '';
